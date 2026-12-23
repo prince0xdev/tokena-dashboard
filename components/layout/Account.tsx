@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Avatar, Button, Dropdown, Label } from "@heroui/react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, LogOut } from "lucide-react";
 import { useDemo } from "@/lib/demo/use-demo";
 import { MENU } from "@/lib/menu";
 
@@ -43,6 +43,10 @@ export function Account({ onNavigate }: { onNavigate?: () => void }) {
               <Label>{name}</Label>
             </Dropdown.Item>
           ))}
+          <Dropdown.Item id="/SignIn" textValue="Sign out">
+            <LogOut aria-hidden="true" className="size-4 text-muted" />
+            <Label>Sign out</Label>
+          </Dropdown.Item>
         </Dropdown.Menu>
       </Dropdown.Popover>
     </Dropdown>

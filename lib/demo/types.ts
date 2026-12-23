@@ -68,7 +68,7 @@ export interface Demo {
   invoices: Invoice[];
   tickets: Ticket[];
   plan: { id: string; yearly: boolean; cardId: string };
-  profile: { name: string; email: string; phone: string };
+  profile: { name: string; email: string; phone: string; team?: string };
   alerts: Record<NoticeKind, boolean>;
   twoStep: boolean;
   wallet: { name: string; address: string } | null;

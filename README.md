@@ -10,6 +10,8 @@ A financial dashboard with live crypto prices, built from a Figma design.
 
 | Page          | What you can do                                                                             |
 | ------------- | ------------------------------------------------------------------------------------------- |
+| Sign in       | Sign in or create an account with an email or Google. This is a simulation                  |
+| Welcome       | Answer 4 questions: the use, the team, the currency and the design of the card              |
 | Dashboard     | Follow 100 coins with live prices, search, sort, open a chart, deposit and withdraw         |
 | News          | Read, like and save short guides, by topic                                                  |
 | Activities    | Search every payment and download the list                                                  |
@@ -23,11 +25,15 @@ A financial dashboard with live crypto prices, built from a Figma design.
 
 **Coin prices are real, the money is a simulation.** The account of John Doe is an example kept in your browser. The pages share it: a payment on the Card page changes the balance, the activities, the reports and the notifications. "Start the demo again" in the settings brings everything back.
 
+**Signing in is a simulation too.** Any email and password work, the password is never stored, and the dashboard stays open to every visitor.
+
 The site has a light and a dark theme, four currencies (US dollar, euro, CFA franc and naira), and works on a phone.
 
 | Reports                      | Card                   | Spin a 3D card by hand, choose one of 4 designs, try a payment, freeze it, change its limit |
 | ---------------------------- | ---------------------- | ------------------------------------------------------------------------------------------- |
 | ![Reports](docs/reports.png) | ![Card](docs/card.png) | ![News](docs/news.png)                                                                      |
+
+![The four questions after the sign up](docs/welcome.png)
 
 | Coin details                      | Dark theme                   | Phone                                |
 | --------------------------------- | ---------------------------- | ------------------------------------ |
@@ -58,6 +64,7 @@ The site works without a key. CoinGecko accepts more requests with one: copy `.e
 ```
 app/
   (dashboard)/          One folder per page, with the menu and the top bar
+  (auth)/               Sign in, sign up and the first questions, without the menu
   api/                  Coin details, price history and market as JSON
   *.css                 Colours, corners and scrollbars of the whole site
 components/

@@ -30,6 +30,7 @@ export function Profile() {
           onChange={set("phone")}
           placeholder="+229 01 00 00 00 00"
         />
+        <TextInput label="Team (optional)" optional value={profile.team ?? ""} onChange={set("team")} />
         <Button type="submit">Save</Button>
       </Form>
     </Panel>
