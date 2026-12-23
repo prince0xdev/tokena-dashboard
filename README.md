@@ -13,7 +13,7 @@ A financial dashboard with live crypto prices, built from a Figma design.
 | Dashboard     | Follow 100 coins with live prices, search, sort, open a chart, deposit and withdraw |
 | News          | Read, like and save short guides, by topic                                          |
 | Activities    | Search every payment and download the list                                          |
-| Card          | Try a payment, freeze a card, change its limit                                      |
+| Card          | Turn a 3D card, choose one of 4 designs, try a payment, freeze it, change its limit |
 | Reports       | See the balance, the income and the spending over 1, 3 or 6 months                  |
 | Notifications | Read, filter and delete what happened on the account                                |
 | Billing       | Change the plan                                                                     |
@@ -25,9 +25,9 @@ A financial dashboard with live crypto prices, built from a Figma design.
 
 The site has a light and a dark theme, four currencies (US dollar, euro, CFA franc and naira), and works on a phone.
 
-| Reports                      | Card                   | News                   |
-| ---------------------------- | ---------------------- | ---------------------- |
-| ![Reports](docs/reports.png) | ![Card](docs/card.png) | ![News](docs/news.png) |
+| Reports                      | Card                   | Turn a 3D card, choose one of 4 designs, try a payment, freeze it, change its limit |
+| ---------------------------- | ---------------------- | ----------------------------------------------------------------------------------- |
+| ![Reports](docs/reports.png) | ![Card](docs/card.png) | ![News](docs/news.png)                                                              |
 
 | Coin details                      | Dark theme                   | Phone                                |
 | --------------------------------- | ---------------------------- | ------------------------------------ |
@@ -74,6 +74,8 @@ lib/
 ```
 
 Each code file has 100 lines at most. `npm run check` refuses a longer one.
+
+**The payment card is made with CSS and SVG only.** `lib/card-patterns.ts` draws the engraved patterns with a few formulas, `data/card-designs.ts` gives them their colours, and `app/card.css` holds the 3D. To add a design, add an entry to `data/card-designs.ts`.
 
 **To change the example account**, edit the files in `data/`. **To add a page**, create `app/(dashboard)/Name/page.tsx` and add it to `lib/menu.ts`.
 

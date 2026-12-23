@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@heroui/styles";
 @import "./corners.css";
+@import "./card.css";
 @import "./scrollbar.css";
 
 /* HeroUI reads these variables: the colours of the Figma design are set here, for every component. */

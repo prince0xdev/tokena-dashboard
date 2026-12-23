@@ -1,3 +1,5 @@
+import type { DesignId } from "@/data/card-designs";
+
 export type TransactionKind = "deposit" | "withdrawal" | "card" | "trade" | "bill";
 
 export interface Transaction {
@@ -30,7 +32,7 @@ export interface PaymentCard {
   number: string;
   expires: string;
   code: string;
-  color: string;
+  design: DesignId;
   frozen: boolean;
   online: boolean;
   /** Most that can be spent in 30 days. */

@@ -10,9 +10,11 @@ import { Panel } from "@/components/ui/Panel";
 import { updateCard } from "@/lib/demo/actions";
 import { fullDate } from "@/lib/demo/dates";
 import { lastDays, moneyOut } from "@/lib/demo/reports";
+import type { PaymentCard } from "@/lib/demo/types";
 import { useDemo } from "@/lib/demo/use-demo";
 import { CardControls } from "./CardControls";
-import { CardFace } from "./CardFace";
+import { Card3D } from "./Card3D";
+import { DesignPicker } from "./DesignPicker";
 import { PayWindow } from "./PayWindow";
 
 export function Cards() {
@@ -25,6 +27,7 @@ export function Cards() {
   const payments = transactions.filter(({ cardId }) => cardId === card.id);
   const spent = moneyOut(lastDays(payments, 30));
   const names = Object.fromEntries(cards.map(({ id, name }) => [id, name]));
+  const update = (edit: Partial<PaymentCard>) => change((demo) => updateCard(demo, card.id, edit));
   const choose = (next: string) => {
     setId(next);
     setVisible(false);
@@ -34,9 +37,9 @@ export function Cards() {
     <>
       <Filter label="Card" options={names} value={card.id} onChange={choose} />
       <div className="grid gap-6 xl:grid-cols-2">
-        <Panel>
-          <CardFace card={card} owner={profile.name} isVisible={isVisible} />
-          <div className="mt-4 flex flex-wrap gap-3">
+        <Panel className="flex flex-col justify-center">
+          <Card3D card={card} owner={profile.name} isFlipped={isVisible} />
+          <div className="flex flex-wrap justify-center gap-3">
             <Button onPress={() => setPaying(true)}>
               <ShoppingBag />
               Try a payment
@@ -47,11 +50,12 @@ export function Cards() {
             </Button>
           </div>
         </Panel>
-        <CardControls
-          card={card}
-          spent={spent}
-          onChange={(update) => change((demo) => updateCard(demo, card.id, update))}
-        />
+        <div className="space-y-6">
+          <Panel title="Design">
+            <DesignPicker value={card.design} onChange={(design) => update({ design })} />
+          </Panel>
+          <CardControls card={card} spent={spent} onChange={update} />
+        </div>
       </div>
       <Panel title="Latest payments">
         {payments.length === 0 && <Empty>This card has not been used yet.</Empty>}
