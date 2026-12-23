@@ -15,6 +15,7 @@ export const activities = {
   file: "tokena-activities.csv",
   list: "Activities",
   empty: "No activity matches.",
+  none: "Nothing yet. Your deposits and payments will appear here.",
   activity: "Activity",
   date: "Date",
   category: "Category",

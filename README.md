@@ -8,22 +8,22 @@ A financial dashboard with live crypto prices, built from a Figma design.
 
 ## What it does
 
-| Page          | What you can do                                                                             |
-| ------------- | ------------------------------------------------------------------------------------------- |
-| Sign in       | Sign in or create an account with Google, a wallet or a code sent by email                  |
-| Welcome       | Answer 4 questions: the use, the team, the currency and the design of the card              |
-| Dashboard     | Follow 100 coins with live prices, search, sort, open a chart, deposit and withdraw         |
-| News          | Read, like and save short guides, by topic                                                  |
-| Activities    | Search every payment and download the list                                                  |
-| Card          | Spin a 3D card by hand, choose one of 4 designs, try a payment, freeze it, change its limit |
-| Reports       | See the balance, the income and the spending over 1, 3 or 6 months                          |
-| Notifications | Read, filter and delete what happened on the account                                        |
-| Billing       | Change the plan                                                                             |
-| Invoices      | Create, pay and download invoices                                                           |
-| Help Center   | Search the answers or write to the support                                                  |
-| Settings      | Change the profile, the alerts, the language, the currency and the theme                    |
+| Page          | What you can do                                                                                    |
+| ------------- | -------------------------------------------------------------------------------------------------- |
+| Sign in       | Sign in or create an account with Google, a wallet or a code sent by email                         |
+| Welcome       | Answer 4 questions: the use, the team, the currency and the design of the card                     |
+| Dashboard     | Follow 100 coins with live prices, search, sort, open a chart, see your card, deposit and withdraw |
+| News          | Read, like and save short guides, by topic                                                         |
+| Activities    | Search every payment and download the list                                                         |
+| Card          | Spin a 3D card by hand, choose one of 4 designs, try a payment, freeze it, change its limit        |
+| Reports       | See the balance, the income and the spending over 1, 3 or 6 months                                 |
+| Notifications | Read, filter and delete what happened on the account                                               |
+| Billing       | Change the plan                                                                                    |
+| Invoices      | Create, pay and download invoices                                                                  |
+| Help Center   | Search the answers or write to the support                                                         |
+| Settings      | Change the profile, the alerts, the language, the currency and the theme                           |
 
-**Coin prices are real, the money is a simulation.** Each person has their own account, which starts with example money, payments and invoices. The pages share it: a payment on the Card page changes the balance, the activities, the reports and the notifications.
+**Coin prices are real, the money is a simulation.** A visitor sees an example account with money, payments and invoices. A member has their own account, which starts at zero and fills with test deposits. The pages share it: a payment on the Card page changes the balance, the activities, the reports and the notifications.
 
 **Everything a member does is saved in a Postgres database**, from the first questions to the last notification, so the account is the same on every device. A visitor can also try the whole site without an account: the example of John Doe is then kept in their browser only.
 

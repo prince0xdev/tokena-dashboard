@@ -25,29 +25,34 @@ export function Trending({ market, onOpen }: { market: Market; onOpen: (id: stri
           {all ? t("dashboard.viewLess") : t("dashboard.viewMore")}
         </Button>
       </div>
-      <ul className="mt-2 grid flex-1 auto-rows-fr grid-cols-2 gap-3 md:grid-cols-4">
-        {market.trending.slice(0, all ? undefined : SHOWN).map((coin) => (
-          <li key={coin.id} className="min-w-0">
-            <Button
-              variant="outline"
-              className="flex h-full w-full flex-col items-stretch gap-2 p-3 text-left text-base font-normal whitespace-normal"
-              onPress={() => onOpen(coin.id)}
-            >
-              <span className="flex items-center gap-2">
-                <CoinIcon coin={coin} className="size-6" />
-                <span className="min-w-0 flex-1 text-sm">
-                  <span className="block truncate text-foreground">{coin.name}</span>
-                  <span className="block truncate text-muted">{coin.symbol}</span>
+      {/* On a large screen the full list scrolls, so that the balance next to it keeps its height. */}
+      <div className="relative mt-2 flex flex-1 flex-col">
+        <ul
+          className={`grid flex-1 grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-2 ${all ? "xl:absolute xl:inset-0 xl:overflow-y-auto xl:pr-2" : "auto-rows-fr"}`}
+        >
+          {market.trending.slice(0, all ? undefined : SHOWN).map((coin) => (
+            <li key={coin.id} className="min-w-0">
+              <Button
+                variant="outline"
+                className="flex h-full w-full flex-col items-stretch gap-2 p-3 text-left text-base font-normal whitespace-normal"
+                onPress={() => onOpen(coin.id)}
+              >
+                <span className="flex items-center gap-2">
+                  <CoinIcon coin={coin} className="size-6" />
+                  <span className="min-w-0 flex-1 text-sm">
+                    <span className="block truncate text-foreground">{coin.name}</span>
+                    <span className="block truncate text-muted">{coin.symbol}</span>
+                  </span>
                 </span>
-              </span>
-              <span className="flex flex-col items-start gap-1">
-                <span className="text-foreground">{write(coin.price)}</span>
-                <Change value={coin.change24h} withIcon />
-              </span>
-            </Button>
-          </li>
-        ))}
-      </ul>
+                <span className="flex flex-col items-start gap-1">
+                  <span className="text-foreground">{write(coin.price)}</span>
+                  <Change value={coin.change24h} withIcon />
+                </span>
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

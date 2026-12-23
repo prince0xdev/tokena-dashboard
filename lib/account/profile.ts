@@ -1,4 +1,4 @@
-import { ACCOUNT } from "@/data/account";
+import { ACCOUNT, NEW_ACCOUNT } from "@/data/account";
 import { DESIGNS, type DesignId } from "@/data/card-designs";
 import { updateCard } from "@/lib/demo/actions";
 import type { Demo } from "@/lib/demo/demo";
@@ -67,6 +67,6 @@ export const profile = {
   restart(demo: Demo, _: object): Demo {
     if (!demo.wallet) return ACCOUNT;
     const { wallet, profile, lang, currency, welcomed } = demo;
-    return { ...ACCOUNT, wallet, profile, lang, currency, welcomed };
+    return { ...NEW_ACCOUNT, wallet, profile, lang, currency, welcomed };
   },
 };

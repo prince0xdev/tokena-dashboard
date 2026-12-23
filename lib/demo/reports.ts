@@ -6,13 +6,14 @@ const sum = (list: Transaction[]) => list.reduce((total, { amount }) => total + 
 const since = (list: Transaction[], from: number) => list.filter(({ date }) => Date.parse(date) >= from);
 
 export const moneyIn = (list: Transaction[]) => sum(list.filter(({ amount }) => amount > 0));
-export const moneyOut = (list: Transaction[]) => -sum(list.filter(({ amount }) => amount < 0));
+export const moneyOut = (list: Transaction[]) => 0 - sum(list.filter(({ amount }) => amount < 0));
 export const lastDays = (list: Transaction[], days: number) => since(list, Date.now() - days * DAY);
 
-/** How much the balance changed in 30 days, in percent. */
+/** How much the balance changed in 30 days, in percent. Null when there was nothing 30 days ago. */
 export function monthChange({ balance, transactions }: Demo) {
   const gained = sum(lastDays(transactions, 30));
-  return (gained / (balance - gained)) * 100;
+  const before = balance - gained;
+  return before < 0.01 ? null : (gained / before) * 100;
 }
 
 /** Money in and out, in equal periods from the oldest to the newest. */

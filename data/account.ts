@@ -52,7 +52,7 @@ const INVOICES: Invoice[] = BILLS.map(([client, way, subject, amount, sent, due,
   paid,
 }));
 
-/** The account every visitor starts with. */
+/** The account every visitor starts with, to see what the site can do. */
 export const ACCOUNT: Demo = {
   balance: 63_375_200,
   transactions: TRANSACTIONS,
@@ -71,4 +71,14 @@ export const ACCOUNT: Demo = {
   favorites: [],
   likedNews: [],
   savedNews: [],
+};
+
+/** The account of a new member: the money and the lists are their own from the first day. */
+export const NEW_ACCOUNT: Demo = {
+  ...ACCOUNT,
+  balance: 0,
+  transactions: [],
+  notices: [],
+  invoices: [],
+  plan: { id: "free", yearly: false, until: null, way: "balance", renews: false },
 };

@@ -7,9 +7,8 @@ import { AmountInput } from "@/components/ui/AmountInput";
 import { Choice } from "@/components/ui/Choice";
 import { FormWindow } from "@/components/ui/FormWindow";
 import { useSend } from "@/lib/account/use-send";
-import { useMoney, useRates } from "@/lib/currency";
+import { useMoney } from "@/lib/currency";
 import { useAccount } from "@/lib/stores/account";
-import { useCurrency } from "@/lib/stores/preferences";
 
 type Way = "bank" | "card" | "mobile";
 
@@ -21,9 +20,8 @@ export function WithdrawWindow({ isOpen, onClose }: { isOpen: boolean; onClose: 
   const send = useSend();
   const [typed, setAmount] = useState(NaN);
   const [method, setMethod] = useState<Way>("bank");
-  const rate = useRates()[useCurrency()];
   // The balance on the screen is rounded: typing it means taking everything.
-  const amount = Math.abs(typed - demo.balance) * rate < 1 ? demo.balance : typed;
+  const amount = typed > 0 && write(typed) === write(demo.balance) ? demo.balance : typed;
   const tooMuch = amount > demo.balance;
 
   const submit = async () => {

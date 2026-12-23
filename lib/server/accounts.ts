@@ -1,6 +1,6 @@
 import "server-only";
 import type { PoolClient } from "pg";
-import { ACCOUNT } from "@/data/account";
+import { NEW_ACCOUNT } from "@/data/account";
 import { Refusal } from "@/lib/account/check";
 import type { Demo } from "@/lib/demo/demo";
 import { renewPlan } from "@/lib/demo/plan";
@@ -66,14 +66,14 @@ export async function openedAccount(db: PoolClient, userId: string) {
   return after;
 }
 
-/** Gives the account of an address. A new one starts with a copy of the example account. */
+/** Gives the account of an address. A new one starts empty. */
 export async function openAccount(
   db: PoolClient,
   person: { address: string; name: string; email: string; lang: Lang; currency: Currency },
 ) {
   const { address, name, email, lang, currency } = person;
   const start: Demo = {
-    ...ACCOUNT,
+    ...NEW_ACCOUNT,
     profile: { name, email, phone: "" },
     lang,
     currency,

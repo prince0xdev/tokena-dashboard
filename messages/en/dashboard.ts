@@ -1,6 +1,9 @@
 export const dashboard = {
   balance: "Balance",
   lastMonth: "vs Last Month",
+  start: "Make a deposit to start.",
+  myCard: "My card",
+  manageCard: "Manage my card",
   deposit: "Deposit",
   withdraw: "Withdraw",
   trending: "Trending",

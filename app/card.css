@@ -2,7 +2,7 @@
 .card-stage {
   display: grid;
   place-items: center;
-  padding: 2.5rem 1rem 3.5rem;
+  padding: var(--stage, 2.5rem 1rem 3.5rem);
   touch-action: pan-y;
   cursor: grab;
   user-select: none;

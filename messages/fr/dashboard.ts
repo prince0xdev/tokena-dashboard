@@ -3,6 +3,9 @@ import type { Messages } from "..";
 export const dashboard = {
   balance: "Solde",
   lastMonth: "vs mois dernier",
+  start: "Faites un dépôt pour commencer.",
+  myCard: "Ma carte",
+  manageCard: "Gérer ma carte",
   deposit: "Déposer",
   withdraw: "Retirer",
   trending: "Tendances",

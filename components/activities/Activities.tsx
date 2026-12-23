@@ -86,7 +86,7 @@ export function Activities() {
           label={t("activities.list")}
           columns={columns(t, say, longDate)}
           items={found.slice((page - 1) * ROWS, page * ROWS)}
-          emptyText={t("activities.empty")}
+          emptyText={transactions.length ? t("activities.empty") : t("activities.none")}
           onOpen={setOpen}
         />
         <Pages page={page} pages={Math.ceil(found.length / ROWS)} onChange={setPage} />

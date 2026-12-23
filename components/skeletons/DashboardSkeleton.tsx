@@ -4,15 +4,22 @@ import { Block, Line, TableRows, times } from "./parts";
 export const DashboardSkeleton = () => (
   <div aria-hidden="true" className="flex flex-col gap-10 pt-5">
     <div className="flex flex-col gap-6 xl:flex-row">
-      <Block title={false} className="flex flex-col gap-4 xl:w-[36%]">
-        <Line className="h-6 w-24" />
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Line className="h-8 w-48" />
+      <Block title={false} className="flex flex-col gap-6 md:flex-row xl:w-[60%]">
+        <div className="flex flex-1 flex-col gap-4">
+          <Line className="h-6 w-24" />
+          <Line className="h-8 w-48 max-w-full" />
           <Line className="h-5 w-36" />
+          <div className="mt-auto flex gap-3 md:flex-col">
+            <Line className="h-10 flex-1 md:h-9 md:flex-none" />
+            <Line className="h-10 flex-1 md:h-9 md:flex-none" />
+          </div>
         </div>
-        <div className="mt-auto flex gap-3">
-          <Line className="h-10 flex-1 md:h-9" />
-          <Line className="h-10 flex-1 md:h-9" />
+        <div className="md:w-[52%]">
+          <div className="flex justify-between">
+            <Line className="h-6 w-24" />
+            <Line className="h-4 w-32" />
+          </div>
+          <Skeleton className="mx-3 mt-7 mb-6 aspect-[1.586] max-w-[27rem] rounded-xl" />
         </div>
       </Block>
       <div className="flex min-w-0 flex-1 flex-col">
@@ -20,7 +27,7 @@ export const DashboardSkeleton = () => (
           <Line className="h-6 w-28" />
           <Line className="h-4 w-20" />
         </div>
-        <div className="mt-2 grid flex-1 grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="mt-2 grid flex-1 grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-2">
           {times(4).map((i) => (
             <Block key={i} title={false} className="space-y-3">
               <div className="flex items-center gap-2">
