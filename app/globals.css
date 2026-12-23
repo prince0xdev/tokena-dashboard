@@ -1,19 +1,166 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "@heroui/styles";
 
-@layer utilities {
-  .scrollbar-hidden {
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* Internet Explorer 10+ */
+/* HeroUI reads these variables, so this is where the look of the whole site is set. */
+@layer base {
+  :root,
+  [data-theme="light"] {
+    --radius: 0.625rem;
+    --accent: #0a5cff;
+    --accent-foreground: #fff;
+    --background: #f4f6fa;
+    --foreground: #0b1530;
+    --muted: #5a6684;
+    --default: #e6eaf3;
+    --default-foreground: var(--foreground);
+    --surface-secondary: #eceff6;
+    --border: #d8deeb;
+    --separator: #e1e6f0;
+    --surface-shadow: none;
+    --field-shadow: 0 0 0 1px var(--border);
+
+    /* A price going up is blue, going down is coral. Three strengths each, grey when flat. */
+    --up: #0a50e0;
+    --down: #c0321a;
+    --flat: var(--muted);
+    --map-0: #dde2ec;
+    --map-0-ink: #0b1530;
+    --map-up-1: #c2d7ff;
+    --map-up-1-ink: #0b1530;
+    --map-up-2: #7eaaff;
+    --map-up-2-ink: #0b1530;
+    --map-up-3: #0a5cff;
+    --map-up-3-ink: #fff;
+    --map-down-1: #ffd2c7;
+    --map-down-1-ink: #35100a;
+    --map-down-2: #ff9b84;
+    --map-down-2-ink: #35100a;
+    --map-down-3: #c9361d;
+    --map-down-3-ink: #fff;
   }
-  .scrollbar-hidden::-webkit-scrollbar {
-    display: none; /* Webkit browsers */
+
+  [data-theme="dark"] {
+    --background: #0a0f1d;
+    --foreground: #eef2fb;
+    --muted: #97a3c0;
+    --default: #1d2640;
+    --default-foreground: var(--foreground);
+    --surface: #121a2e;
+    --surface-secondary: #172038;
+    --overlay: #121a2e;
+    --field-background: #121a2e;
+    --segment: #2b375a;
+    --border: #26314f;
+    --separator: #1f2943;
+    --surface-shadow: none;
+    --field-shadow: 0 0 0 1px var(--border);
+
+    --up: #5a90ff;
+    --down: #f0694f;
+    --map-0: #26304a;
+    --map-0-ink: #eef2fb;
+    --map-up-1: #16336f;
+    --map-up-1-ink: #eef2fb;
+    --map-up-2: #1c4cb0;
+    --map-up-2-ink: #fff;
+    --map-up-3: #2468f5;
+    --map-up-3-ink: #fff;
+    --map-down-1: #55221a;
+    --map-down-1-ink: #ffe9e4;
+    --map-down-2: #8a3020;
+    --map-down-2-ink: #fff;
+    --map-down-3: #cc3f24;
+    --map-down-3-ink: #fff;
   }
 }
 
+@theme inline {
+  --font-sans: var(--font-mona);
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --color-flat: var(--flat);
+}
 
-:root {
-  --foreground-rgb: 0, 0, 0;
-  
+@layer utilities {
+  /* Mona Sans has a width axis: titles use its wide end. */
+  .wide {
+    font-stretch: 118%;
+    letter-spacing: -0.025em;
+  }
+  .page {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 88rem;
+    padding-inline: clamp(1rem, 3vw, 2.5rem);
+  }
+}
+
+/* HeroUI buttons are pills. Here they share the soft corners of the tiles. */
+@layer components {
+  .button,
+  .toggle-button,
+  .toggle-button-group {
+    border-radius: 0.75rem;
+  }
+  .toggle-button-group .toggle-button {
+    border-radius: 0;
+  }
+  .toggle-button-group .toggle-button:first-child {
+    border-start-start-radius: 0.75rem;
+    border-end-start-radius: 0.75rem;
+  }
+  .toggle-button-group .toggle-button:last-child {
+    border-start-end-radius: 0.75rem;
+    border-end-end-radius: 0.75rem;
+  }
+}
+
+/* The map is wide on a computer and tall on a phone: one is drawn for each, and one is shown. */
+@layer components {
+  .map-tile {
+    position: absolute;
+    display: block;
+    inset: 1px;
+    container-type: size;
+    overflow: hidden;
+    border-radius: 0.375rem;
+    text-align: start;
+    transition: filter 0.15s;
+  }
+  .map-tile:hover {
+    filter: brightness(1.06);
+  }
+  .map-tile:focus-visible {
+    outline: 3px solid var(--foreground);
+    outline-offset: -3px;
+  }
+  .map-label {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(0.25rem, 6cqmin, 1.5rem);
+    font-size: clamp(0.6875rem, 17cqmin, 1.125rem);
+    line-height: 1.2;
+  }
+  /* A tile too small for its text shows it in the tooltip and the table instead. */
+  @container (width < 34px) or (height < 22px) {
+    .map-label {
+      display: none;
+    }
+  }
+  @container (height < 44px) or (width < 48px) {
+    .map-change {
+      display: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
