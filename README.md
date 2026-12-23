@@ -1,3 +1,5 @@
+> This is the first version of Tokena, kept for reference. The current one is on the [`main`](../../tree/main) branch.
+
 # Week 2 of #FigmaToCode
 
 ![Next.js](https://img.shields.io/badge/Next.js-black?logo=next.js\&logoColor=white)
