@@ -21,7 +21,7 @@ The crypto market at a glance: a map of the 40 largest coins, live prices, and a
 
 ## Run it
 
-You need Node.js 20.9 or later.
+You need Node.js 24.
 
 ```bash
 npm install
