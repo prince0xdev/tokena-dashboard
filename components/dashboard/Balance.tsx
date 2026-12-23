@@ -7,14 +7,14 @@ import { DepositWindow } from "@/components/deposit/DepositWindow";
 import { WithdrawWindow } from "@/components/wallet/WithdrawWindow";
 import { useMoney } from "@/lib/currency";
 import { monthChange } from "@/lib/demo/reports";
-import { useDemo } from "@/lib/demo/use-demo";
+import { useAccount } from "@/lib/account/store";
 import { Change } from "./Change";
 import { useText } from "@/lib/i18n/text";
 
 export function Balance() {
   const write = useMoney();
   const texts = useText().t.dashboard;
-  const [demo] = useDemo();
+  const demo = useAccount();
   const [transfer, setTransfer] = useState<"deposit" | "withdrawal" | null>(null);
   return (
     <Card className="w-full gap-3 rounded-lg border border-border p-4 xl:w-[36%]">

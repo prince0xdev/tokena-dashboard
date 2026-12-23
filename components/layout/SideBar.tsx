@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Coins } from "lucide-react";
-import { useDemo } from "@/lib/demo/use-demo";
+import { useAccount } from "@/lib/account/store";
 import { LangButton } from "./LangButton";
 import { WalletButton } from "@/components/wallet/WalletButton";
 import { MENU, menuItemOf } from "@/lib/menu";
@@ -13,7 +13,7 @@ import { useText } from "@/lib/i18n/text";
 
 export function SideBar({ onNavigate }: { onNavigate?: () => void }) {
   const current = menuItemOf(usePathname());
-  const [{ notices }] = useDemo();
+  const { notices } = useAccount();
   const { t } = useText();
   const unread = notices.filter(({ read }) => !read).length;
   return (

@@ -17,7 +17,7 @@ function subscribe(listener: () => void) {
   };
 }
 
-function read<T>(key: string, fallback: T): T {
+export function readStored<T>(key: string, fallback: T): T {
   let text: string | null = null;
   try {
     text = localStorage.getItem(key);
@@ -36,25 +36,26 @@ function read<T>(key: string, fallback: T): T {
   return value;
 }
 
+export function writeStored<T>(key: string, value: T) {
+  const text = JSON.stringify(value);
+  try {
+    localStorage.setItem(key, text);
+  } catch {
+    return;
+  }
+  cache.set(key, { text, value });
+  listeners.forEach((listener) => listener());
+}
+
 /** Like useState, but remembered. The server and the first render use `fallback`, which must be a constant. */
 export function useStored<T>(key: string, fallback: T) {
   const value = useSyncExternalStore(
     subscribe,
-    () => read(key, fallback),
+    () => readStored(key, fallback),
     () => fallback,
   );
   const set = useCallback(
-    (change: (previous: T) => T) => {
-      const next = change(read(key, fallback));
-      const text = JSON.stringify(next);
-      try {
-        localStorage.setItem(key, text);
-      } catch {
-        return;
-      }
-      cache.set(key, { text, value: next });
-      listeners.forEach((listener) => listener());
-    },
+    (change: (previous: T) => T) => writeStored(key, change(readStored(key, fallback))),
     [key, fallback],
   );
   return [value, set] as const;

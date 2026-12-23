@@ -1,10 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Avatar, Button, Dropdown, Label } from "@heroui/react";
+import { Avatar, Button, Dropdown, Label, toast } from "@heroui/react";
 import { ChevronDown, LogOut } from "lucide-react";
 import { useWallet } from "@/components/wallet/context";
-import { useDemo } from "@/lib/demo/use-demo";
+import { useAccount } from "@/lib/account/store";
+import { Refusal } from "@/lib/account/check";
 import { useText } from "@/lib/i18n/text";
 import { MENU } from "@/lib/menu";
 
@@ -15,7 +16,16 @@ export function Account({ onNavigate }: { onNavigate?: () => void }) {
   const router = useRouter();
   const { t } = useText();
   const { signOut } = useWallet();
-  const [{ profile }] = useDemo();
+  const { profile } = useAccount();
+  const go = (href: string) => {
+    onNavigate?.();
+    router.push(href);
+  };
+  const leave = () =>
+    signOut().then(
+      () => go(SIGN_OUT),
+      (error) => void toast.danger(t.errors[error instanceof Refusal ? error.code : "notSaved"]),
+    );
   const initials = profile.name.split(" ").map((word) => word.slice(0, 1));
   return (
     <Dropdown>
@@ -40,11 +50,7 @@ export function Account({ onNavigate }: { onNavigate?: () => void }) {
       <Dropdown.Popover placement="top">
         <Dropdown.Menu
           aria-label={t.common.account}
-          onAction={(href) => {
-            onNavigate?.();
-            if (href === SIGN_OUT) signOut();
-            router.push(String(href));
-          }}
+          onAction={(href) => (href === SIGN_OUT ? leave() : go(String(href)))}
         >
           {LINKS.map(({ id, href, icon: Icon }) => (
             <Dropdown.Item key={href} id={href} textValue={t.pages[id].title}>

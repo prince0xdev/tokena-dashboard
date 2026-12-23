@@ -1,12 +1,13 @@
+import { useState } from "react";
 import { Button, toast } from "@heroui/react";
 import { Download } from "lucide-react";
 import { Facts } from "@/components/ui/Facts";
 import { Window } from "@/components/ui/Window";
 import { useMoney } from "@/lib/currency";
-import { settleInvoice } from "@/lib/demo/actions";
 import { useDates } from "@/lib/demo/dates";
 import { useSay } from "@/lib/demo/say";
-import { useDemo } from "@/lib/demo/use-demo";
+import { useAccount } from "@/lib/account/store";
+import { useSend } from "@/lib/account/use-send";
 import { download } from "@/lib/download";
 import { fill } from "@/lib/i18n/fill";
 import { useText } from "@/lib/i18n/text";
@@ -17,7 +18,9 @@ export function InvoiceWindow({ id, onClose }: { id: string | null; onClose: () 
   const texts = useText().t.invoices;
   const { say } = useSay();
   const { longDate } = useDates();
-  const [{ invoices, balance }, change] = useDemo();
+  const { invoices } = useAccount();
+  const send = useSend();
+  const [isBusy, setBusy] = useState(false);
   const invoice = invoices.find((other) => other.id === id);
   if (!invoice) return null;
 
@@ -30,10 +33,12 @@ export function InvoiceWindow({ id, onClose }: { id: string | null; onClose: () 
     [texts.due, longDate(invoice.due)],
     [texts.amount, write(invoice.amount)],
   ];
-  const settle = () => {
-    if (received && invoice.amount > balance) return toast.danger(texts.tooLow);
-    change((demo) => settleInvoice(demo, invoice));
-    toast.success(fill(received ? texts.isPaid : texts.clientPaid, { number, client: invoice.client }));
+  const settle = async () => {
+    setBusy(true);
+    const isDone = await send("settleInvoice", { id: invoice.id });
+    setBusy(false);
+    if (isDone)
+      toast.success(fill(received ? texts.isPaid : texts.clientPaid, { number, client: invoice.client }));
   };
   const save = () => {
     const lines = [...facts, [texts.status, texts.statuses[statusOf(invoice).id]]].map(
@@ -48,7 +53,11 @@ export function InvoiceWindow({ id, onClose }: { id: string | null; onClose: () 
         <Download />
         {texts.download}
       </Button>
-      {!invoice.paid && <Button onPress={settle}>{received ? texts.pay : texts.mark}</Button>}
+      {!invoice.paid && (
+        <Button isPending={isBusy} onPress={settle}>
+          {received ? texts.pay : texts.mark}
+        </Button>
+      )}
     </>
   );
   return (

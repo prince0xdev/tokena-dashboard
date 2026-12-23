@@ -20,7 +20,7 @@ export const settings = {
   themes: { light: "Clair", dark: "Sombre" },
   security: "Sécurité",
   code: "Se connecter avec un code",
-  codeText: "Demander un code de votre téléphone en plus du mot de passe.",
+  codeText: "Demander aussi un code envoyé sur votre téléphone.",
   restart: "Recommencer la démo",
   restartTitle: "Tout recommencer ?",
   restartText: "Vos paiements, factures, messages et réglages de la démo seront effacés.",

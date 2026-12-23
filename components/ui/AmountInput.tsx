@@ -1,5 +1,6 @@
+import { useAccount } from "@/lib/account/store";
 import { Description, Label, NumberField } from "@heroui/react";
-import { useCurrency, useRates } from "@/lib/currency";
+import { useRates } from "@/lib/currency";
 import { fill } from "@/lib/i18n/fill";
 import { useText } from "@/lib/i18n/text";
 
@@ -13,7 +14,7 @@ interface Props {
 /** An amount typed in the visitor's currency. */
 export function AmountInput({ label, onChange, hint }: Props) {
   const { common } = useText().t;
-  const [currency] = useCurrency();
+  const { currency } = useAccount();
   const rate = useRates()[currency];
   return (
     <NumberField

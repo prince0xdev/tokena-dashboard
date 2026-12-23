@@ -12,7 +12,7 @@ import { Stat } from "@/components/ui/Stat";
 import { useMoney } from "@/lib/currency";
 import { balanceHistory, categories, flow, lastDays, moneyIn, moneyOut } from "@/lib/demo/reports";
 import { useDates } from "@/lib/demo/dates";
-import { useDemo } from "@/lib/demo/use-demo";
+import { useAccount } from "@/lib/account/store";
 import { percent } from "@/lib/format";
 import { fill } from "@/lib/i18n/fill";
 import { useText } from "@/lib/i18n/text";
@@ -26,7 +26,7 @@ export function Reports() {
   const { lang, t } = useText();
   const texts = t.reports;
   const { shortDate } = useDates();
-  const [demo] = useDemo();
+  const demo = useAccount();
   const [period, setPeriod] = useState<"30" | "90" | "180">("90");
   const days = Number(period);
   const list = lastDays(demo.transactions, days);

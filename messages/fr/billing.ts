@@ -8,7 +8,6 @@ export const billing = {
   cardEnding: "{card}, se termine par {number}",
   change: "Passer à {plan}",
   confirm: "Confirmer",
-  frozen: "Paiement refusé. Votre {card} est bloquée.",
   changed: "Vous avez maintenant la formule {plan}",
   willPay: "{amount} seront payés maintenant avec votre {card}. La facture sera rangée dans vos factures.",
   free: "Rien à payer. Vous gardez vos données.",

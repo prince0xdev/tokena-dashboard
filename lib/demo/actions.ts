@@ -1,9 +1,9 @@
-import type { Demo, Invoice, Notice, PaymentCard, Transaction } from "./types";
+import type { Demo } from "./demo";
+import type { Invoice, Notice, PaymentCard, Transaction } from "./types";
 
 /** Each function takes the account and returns the account after the change. */
 
-let count = 0;
-export const newId = () => `${Date.now().toString(36)}-${count++}`;
+export const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 const now = () => new Date().toISOString();
 
 type NewTransaction = Omit<Transaction, "id" | "date"> & { id?: string };
@@ -58,5 +58,17 @@ export function settleInvoice(demo: Demo, { id, client, way, amount, number }: I
   });
 }
 
-export const toggle = (list: string[], id: string) =>
-  list.includes(id) ? list.filter((other) => other !== id) : [...list, id];
+/** Adds a deposit paid at FedaPay. Doing it again with the same payment changes nothing. */
+export function deposited(demo: Demo, payment: string, amount: number): Demo {
+  const id = `fedapay-${payment}`;
+  if (demo.transactions.some((known) => known.id === id)) return demo;
+  const paid = record(demo, {
+    id,
+    label: { key: "deposit" },
+    category: "transfer",
+    kind: "deposit",
+    amount,
+    method: "fedapay",
+  });
+  return notify(paid, { kind: "payments", note: "deposited", values: { amount }, href: "/Activities" });
+}

@@ -9,12 +9,6 @@ export const money = {
     hint: "Paid with mobile money, in CFA francs.",
     test: "This is a test payment, no real money moves.",
     numbers: "Use the number 0166000001 for a payment that works, any other number for one that is refused.",
-    errors: {
-      setup: "Test deposits are not set up on this site.",
-      amount: "This amount cannot be deposited.",
-      silent: "FedaPay does not answer. Try again in a moment.",
-      unknown: "The deposit could not start",
-    },
     added: "{amount} added to your balance.",
     results: {
       checking: { title: "Checking your payment", text: "FedaPay confirms it in a few seconds." },
@@ -36,7 +30,6 @@ export const money = {
   },
   wallet: {
     connect: "Connect Wallet",
-    connected: "Your wallet is connected",
     signedIn: "You are signed in as {name}",
     failed: "The wallet window could not open",
   },

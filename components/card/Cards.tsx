@@ -5,12 +5,12 @@ import { Empty } from "@/components/ui/Empty";
 import { Filter } from "@/components/ui/Filter";
 import { Money } from "@/components/ui/Money";
 import { Panel } from "@/components/ui/Panel";
-import { updateCard } from "@/lib/demo/actions";
 import { useDates } from "@/lib/demo/dates";
 import { lastDays, moneyOut } from "@/lib/demo/reports";
 import { useSay } from "@/lib/demo/say";
 import type { PaymentCard } from "@/lib/demo/types";
-import { useDemo } from "@/lib/demo/use-demo";
+import { useAccount } from "@/lib/account/store";
+import { useSend } from "@/lib/account/use-send";
 import { useText } from "@/lib/i18n/text";
 import { CardActions } from "./CardActions";
 import { CardControls } from "./CardControls";
@@ -23,7 +23,8 @@ export function Cards() {
   const texts = t.card;
   const { say } = useSay();
   const { fullDate } = useDates();
-  const [{ cards, transactions, profile }, change] = useDemo();
+  const { cards, transactions, profile } = useAccount();
+  const send = useSend();
   const [id, setId] = useState(cards[0].id);
   const [isVisible, setVisible] = useState(false);
   const [isFlipped, setFlipped] = useState(false);
@@ -36,7 +37,7 @@ export function Cards() {
     PaymentCard["id"],
     string
   >;
-  const update = (edit: Partial<PaymentCard>) => change((demo) => updateCard(demo, card.id, edit));
+  const update = (edit: Partial<PaymentCard>) => send("editCard", { ...edit, id: card.id });
   const show = (next: boolean) => {
     setVisible(next);
     setFlipped(next);
@@ -92,7 +93,7 @@ export function Cards() {
           ))}
         </ul>
       </Panel>
-      <PayWindow card={card} spent={spent} isOpen={isPaying} onClose={() => setPaying(false)} />
+      <PayWindow card={card} isOpen={isPaying} onClose={() => setPaying(false)} />
     </>
   );
 }

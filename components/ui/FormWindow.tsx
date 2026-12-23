@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { Button, Form } from "@heroui/react";
 import { Window } from "./Window";
 import { useText } from "@/lib/i18n/text";
@@ -8,24 +8,24 @@ interface Props {
   submit: string;
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: () => void;
+  /** The window stays open when this gives false. */
+  onSubmit: () => Promise<boolean>;
   isReady: boolean;
-  /** Keeps the window open after the form is sent. */
-  staysOpen?: boolean;
   children: React.ReactNode;
 }
 
-/** A window with a form. It closes by itself once the form is sent, unless `staysOpen`. */
+/** A window with a form. It closes by itself once the form is saved. */
 export function FormWindow(props: Props) {
-  const { title, submit, isOpen, onClose, onSubmit, isReady, staysOpen, children } = props;
+  const { title, submit, isOpen, onClose, onSubmit, isReady, children } = props;
   const id = useId();
+  const [isBusy, setBusy] = useState(false);
   const { cancel } = useText().t.common;
   const footer = (
     <>
       <Button variant="outline" onPress={onClose}>
         {cancel}
       </Button>
-      <Button type="submit" form={id} isDisabled={!isReady}>
+      <Button type="submit" form={id} isDisabled={!isReady} isPending={isBusy}>
         {submit}
       </Button>
     </>
@@ -35,11 +35,13 @@ export function FormWindow(props: Props) {
       <Form
         id={id}
         className="space-y-5"
-        onSubmit={(event) => {
+        onSubmit={async (event) => {
           event.preventDefault();
-          if (!isReady) return;
-          onSubmit();
-          if (!staysOpen) onClose();
+          if (!isReady || isBusy) return;
+          setBusy(true);
+          const isDone = await onSubmit();
+          setBusy(false);
+          if (isDone) onClose();
         }}
       >
         {children}

@@ -1,0 +1,20 @@
+/** What the API answers when it cannot do something. It sends the name, the page shows the text. */
+export const errors = {
+  input: "Some of the information is missing or not valid. Check it and try again.",
+  amount: "This amount is not possible.",
+  email: "This email address is not valid.",
+  missing: "This item does not exist any more. Reload the page.",
+  lowBalance: "Your balance is too low.",
+  cardFrozen: "The card is frozen. Unfreeze it on the Card page, then try again.",
+  alreadyPaid: "This invoice is already paid.",
+  tooMany: "This list is full. Take something out of it first.",
+  signedOut: "Your session has ended. Sign in again to continue.",
+  notSaved: "This change could not be saved. Try again.",
+  network: "The site does not answer. Check your connection and try again.",
+  setup: "Accounts are not set up on this site yet.",
+  database: "Your account cannot be reached right now. Try again in a moment.",
+  depositSetup: "Test deposits are not set up on this site.",
+  depositSilent: "FedaPay does not answer. Try again in a moment.",
+  reownRefused: "Reown did not confirm this sign in. Try again.",
+  reownSilent: "Reown does not answer. Try again in a moment.",
+};

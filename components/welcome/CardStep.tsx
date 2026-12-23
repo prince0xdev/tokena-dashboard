@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Card3D } from "@/components/card/Card3D";
 import { DesignPicker } from "@/components/card/DesignPicker";
-import { useDemo } from "@/lib/demo/use-demo";
+import { useAccount } from "@/lib/account/store";
 import type { StepProps } from "./answers";
 
 export function CardStep({ answers, onChange }: StepProps) {
-  const [{ cards, profile }] = useDemo();
+  const { cards, profile } = useAccount();
   const [isFlipped, setFlipped] = useState(false);
   return (
     <>

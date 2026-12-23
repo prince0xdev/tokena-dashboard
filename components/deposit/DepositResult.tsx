@@ -6,8 +6,8 @@ import { CircleCheck, CircleX, Clock } from "lucide-react";
 import { Panel } from "@/components/ui/Panel";
 import { useMoney } from "@/lib/currency";
 import { useDeposit } from "@/lib/deposit";
-import { notify, record } from "@/lib/demo/actions";
-import { useDemo } from "@/lib/demo/use-demo";
+import { getVisitor, setMember, setVisitor } from "@/lib/account/store";
+import { deposited } from "@/lib/demo/actions";
 import { fill } from "@/lib/i18n/fill";
 import { useText } from "@/lib/i18n/text";
 import { usePayment } from "./use-payment";
@@ -25,30 +25,12 @@ export function DepositResult() {
   const router = useRouter();
   const write = useMoney();
   const texts = useText().t.money.deposit;
-  const [, change] = useDemo();
   const [deposit] = useDeposit();
 
-  const { state, again } = usePayment(deposit?.id, () => {
-    if (!deposit) return;
-    const id = `fedapay-${deposit.id}`;
-    change((demo) => {
-      // Opening the page again must not add the money twice.
-      if (demo.transactions.some((known) => known.id === id)) return demo;
-      const paid = record(demo, {
-        id,
-        label: { key: "deposit" },
-        category: "transfer",
-        kind: "deposit",
-        amount: deposit.dollars,
-        method: "fedapay",
-      });
-      return notify(paid, {
-        kind: "payments",
-        note: "deposited",
-        values: { amount: deposit.dollars },
-        href: "/Activities",
-      });
-    });
+  const { state, again } = usePayment(deposit?.id, (account) => {
+    // The API has already added the money of a member. A visitor keeps theirs in the browser.
+    if (account) setMember(account);
+    else if (deposit) setVisitor(deposited(getVisitor(), deposit.id, deposit.dollars));
   });
 
   const shown = deposit ? state : "none";

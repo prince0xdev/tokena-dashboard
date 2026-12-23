@@ -18,7 +18,7 @@ export const settings = {
   themes: { light: "Light", dark: "Dark" },
   security: "Security",
   code: "Sign in with a code",
-  codeText: "Ask for a code from your phone as well as the password.",
+  codeText: "Also ask for a code from your phone.",
   restart: "Start the demo again",
   restartTitle: "Start again?",
   restartText: "Your payments, invoices, messages and settings of the demo will be erased.",

@@ -5,16 +5,16 @@ import { ChevronsUpDown, Menu, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Choice } from "@/components/ui/Choice";
 import { WalletButton } from "@/components/wallet/WalletButton";
-import { useCurrency } from "@/lib/currency";
-import { useDemo } from "@/lib/demo/use-demo";
+import { useSend } from "@/lib/account/use-send";
+import { useAccount } from "@/lib/account/store";
 import { currencyNames } from "@/lib/format";
 import { useMounted } from "@/lib/storage";
 import { LangButton } from "./LangButton";
 import { useText } from "@/lib/i18n/text";
 
 export function Header({ title, onOpenMenu }: { title: string; onOpenMenu: () => void }) {
-  const [{ profile }] = useDemo();
-  const [currency, setCurrency] = useCurrency();
+  const { profile, currency } = useAccount();
+  const send = useSend();
   const { t } = useText();
   return (
     <header className="sticky top-0 z-20 flex h-20 items-center justify-between gap-3 border-b border-border bg-background px-4 md:px-5">
@@ -43,7 +43,7 @@ export function Header({ title, onOpenMenu }: { title: string; onOpenMenu: () =>
           hideLabel
           options={currencyNames(t)}
           value={currency}
-          onChange={setCurrency}
+          onChange={(currency) => send("saveSettings", { currency })}
           text={currency}
           icon={<ChevronsUpDown />}
           className="w-20 sm:w-24"

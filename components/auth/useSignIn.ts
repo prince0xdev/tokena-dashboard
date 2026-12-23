@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@heroui/react";
 import { useWallet } from "@/components/wallet/context";
-import { useDemo } from "@/lib/demo/use-demo";
+import { useAccount } from "@/lib/account/store";
 import { fill } from "@/lib/i18n/fill";
 import { useText } from "@/lib/i18n/text";
 import { openPopup } from "@/lib/popup";
@@ -10,16 +10,15 @@ import type { Next } from "@/lib/sign-in";
 
 type Step = "form" | Exclude<Next, "done">;
 
-/** Signs in through Reown, then opens the next page. */
-export function useSignIn(next: string) {
+/** Signs in through Reown, then opens the dashboard, or the questions the first time. */
+export function useSignIn() {
   const router = useRouter();
-  const { signIn } = useWallet();
-  const [{ wallet }] = useDemo();
+  const { signIn, enter } = useWallet();
+  const { wallet, welcomed } = useAccount();
   const { errors } = useText().t.auth;
   const [step, setStep] = useState<Step>("form");
   const [isBusy, setBusy] = useState(false);
   const [isWrong, setWrong] = useState(false);
-  const isStarted = useRef(false);
   const google = useRef<AbortController>(null);
 
   useEffect(() => {
@@ -29,14 +28,14 @@ export function useSignIn(next: string) {
 
   const isIn = wallet !== null;
   useEffect(() => {
-    if (isIn) router.replace(isStarted.current ? next : "/Dashboard");
-  }, [isIn, next, router]);
+    if (isIn) router.replace(welcomed ? "/Dashboard" : "/Welcome");
+  }, [isIn, welcomed, router]);
 
   const run = async (work: () => Promise<void>, failed: string = errors.failed) => {
-    isStarted.current = true;
     setBusy(true);
     try {
       await work();
+      await enter();
     } catch (error) {
       const seconds = /after (\d+) seconds/.exec(String(error))?.[1];
       toast.danger(seconds ? fill(errors.wait, { seconds }) : failed);
@@ -50,7 +49,6 @@ export function useSignIn(next: string) {
     isWrong,
     clear: () => setWrong(false),
     back: () => setStep("form"),
-    start: () => void (isStarted.current = true),
     sendCode: (email: string, name?: string) =>
       run(async () => {
         const reown = await signIn(name);

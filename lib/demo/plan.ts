@@ -1,7 +1,7 @@
 import { priceOf, type Plan } from "@/data/plans";
 import { addInvoice, notify, record } from "./actions";
 import type { Say } from "./say";
-import type { Demo } from "./types";
+import type { Demo } from "./demo";
 
 /** Changes the plan, pays for it and files the invoice. */
 export function changePlan(demo: Demo, plan: Plan, yearly: boolean): Demo {

@@ -7,42 +7,45 @@ import { Choice } from "@/components/ui/Choice";
 import { Panel } from "@/components/ui/Panel";
 import { Toggle } from "@/components/ui/Toggle";
 import { Window } from "@/components/ui/Window";
-import { useCurrency } from "@/lib/currency";
-import type { NoticeKind } from "@/lib/demo/types";
-import { restart } from "@/lib/demo/restart";
-import { useDemo } from "@/lib/demo/use-demo";
+import { useAccount } from "@/lib/account/store";
+import { useChangeLang } from "@/lib/account/use-change-lang";
+import { useSend } from "@/lib/account/use-send";
+import { ALERTS } from "@/lib/account/profile";
 import { currencyNames } from "@/lib/format";
 import { LANG_NAMES } from "@/lib/i18n/lang";
-import { changeLang, useText } from "@/lib/i18n/text";
+import { useText } from "@/lib/i18n/text";
 import { Profile } from "./Profile";
-
-const ALERTS: NoticeKind[] = ["payments", "prices", "news", "security"];
 
 export function Settings() {
   const { lang, t } = useText();
   const texts = t.settings;
-  const [{ alerts, twoStep, wallet }, change] = useDemo();
-  const [currency, setCurrency] = useCurrency();
+  const { alerts, twoStep, wallet, currency } = useAccount();
+  const send = useSend();
+  const changeLang = useChangeLang();
   const { resolvedTheme, setTheme } = useTheme();
   const [isResetting, setResetting] = useState(false);
+  const [isBusy, setBusy] = useState(false);
   const [resets, setResets] = useState(0);
-  const reset = () => {
-    change(restart);
+  const reset = async () => {
+    setBusy(true);
+    const isDone = await send("restart", {});
+    setBusy(false);
     setResetting(false);
+    if (!isDone) return;
     setResets(resets + 1);
     toast.success(texts.restarted);
   };
   return (
     <div className="grid gap-6 xl:grid-cols-2">
       {/* The key shows the new profile after a reset or a sign in. */}
-      <Profile key={`${resets} ${wallet?.email}`} />
+      <Profile key={`${resets} ${wallet?.address}`} />
       <Panel title={texts.notifications}>
         {ALERTS.map((kind) => (
           <Toggle
             key={kind}
             {...texts.alerts[kind]}
             value={alerts[kind]}
-            onChange={(on) => change((demo) => ({ ...demo, alerts: { ...demo.alerts, [kind]: on } }))}
+            onChange={(on) => send("saveSettings", { alert: kind, on })}
           />
         ))}
       </Panel>
@@ -52,7 +55,7 @@ export function Settings() {
           label={t.common.currency}
           options={currencyNames(t)}
           value={currency}
-          onChange={setCurrency}
+          onChange={(currency) => send("saveSettings", { currency })}
         />
         <Choice
           label={texts.theme}
@@ -66,7 +69,7 @@ export function Settings() {
           name={texts.code}
           text={texts.codeText}
           value={twoStep}
-          onChange={(on) => change((demo) => ({ ...demo, twoStep: on }))}
+          onChange={(twoStep) => send("saveSettings", { twoStep })}
         />
         <Button variant="danger-soft" className="mt-3" onPress={() => setResetting(true)}>
           {texts.restart}
@@ -77,7 +80,7 @@ export function Settings() {
         isOpen={isResetting}
         onClose={() => setResetting(false)}
         footer={
-          <Button variant="danger" onPress={reset}>
+          <Button variant="danger" isPending={isBusy} onPress={reset}>
             {texts.restartConfirm}
           </Button>
         }

@@ -1,24 +1,27 @@
-import { NextResponse } from "next/server";
+import { Refusal, refuseIf } from "@/lib/account/check";
+import { getMarket } from "@/lib/coingecko/market";
 import { MAX_FRANCS, MIN_FRANCS } from "@/lib/deposit-limits";
 import { createPayment, isFedapayReady } from "@/lib/fedapay";
-import type { Messages } from "@/messages";
-
-/** The page writes the error in the visitor's language, from its name in messages/. */
-const refuse = (error: keyof Messages["money"]["deposit"]["errors"], status: number) =>
-  NextResponse.json({ error }, { status });
+import { transaction } from "@/lib/server/db";
+import { rememberDeposit } from "@/lib/server/deposits";
+import { route } from "@/lib/server/handle";
+import { currentUser, hasSession } from "@/lib/server/sessions";
 
 /** Creates a test payment and gives the address of its FedaPay page. */
-export async function POST(request: Request) {
-  if (!isFedapayReady()) return refuse("setup", 503);
-  const body = (await request.json().catch(() => null)) as { francs?: unknown } | null;
-  const francs = body?.francs;
-  if (typeof francs !== "number" || !Number.isInteger(francs) || francs < MIN_FRANCS || francs > MAX_FRANCS)
-    return refuse("amount", 400);
-  try {
-    const { id, payment_url } = await createPayment(francs, new URL("/Deposit", request.url).href);
-    return NextResponse.json({ id: String(id), url: payment_url });
-  } catch (error) {
-    console.error(error);
-    return refuse("silent", 502);
-  }
-}
+export const POST = route(async (input, request) => {
+  refuseIf(!isFedapayReady(), "depositSetup", 503);
+  const francs = input.francs as number;
+  refuseIf(!Number.isInteger(francs) || francs < MIN_FRANCS || francs > MAX_FRANCS, "amount");
+  // A visitor without an account can also try a deposit. It is then kept in their browser only.
+  const userId = (await hasSession()) ? await transaction(currentUser) : null;
+  const { rates } = await getMarket();
+  const { id, payment_url } = await createPayment(francs, new URL("/Deposit", request.url).href).catch(
+    (error: Error) => {
+      console.error(error);
+      throw new Refusal("depositSilent", 502);
+    },
+  );
+  const dollars = Math.round((francs / rates.XOF) * 100) / 100;
+  if (userId) await rememberDeposit(userId, String(id), francs, dollars);
+  return { id: String(id), url: payment_url, dollars };
+});

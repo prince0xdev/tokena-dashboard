@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { Label, Slider } from "@heroui/react";
 import { Panel } from "@/components/ui/Panel";
 import { Toggle } from "@/components/ui/Toggle";
+import { LIMITS } from "@/lib/account/lists";
 import { useMoney } from "@/lib/currency";
 import type { PaymentCard } from "@/lib/demo/types";
 import { fill } from "@/lib/i18n/fill";
@@ -18,6 +20,8 @@ export function CardControls({ card, spent, onChange }: Props) {
   const write = useMoney();
   const { lang, t } = useText();
   const texts = t.card;
+  // The limit is saved when the finger leaves the slider, not at each step.
+  const [dragged, setDragged] = useState<number | null>(null);
   const share = Math.min(100, (spent / card.limit) * 100);
   return (
     <Panel title={texts.security}>
@@ -35,14 +39,20 @@ export function CardControls({ card, spent, onChange }: Props) {
       />
       <Slider
         className="mt-3 w-full"
-        minValue={5_000}
-        maxValue={200_000}
+        minValue={LIMITS.min}
+        maxValue={LIMITS.max}
         step={5_000}
-        value={card.limit}
-        onChange={(limit) => onChange({ limit: Number(limit) })}
+        value={dragged ?? card.limit}
+        onChange={(limit) => setDragged(Number(limit))}
+        onChangeEnd={(limit) => {
+          onChange({ limit: Number(limit) });
+          setDragged(null);
+        }}
       >
         <Label className="text-base">{texts.limit}</Label>
-        <Slider.Output className="text-base font-semibold normal-nums">{write(card.limit)}</Slider.Output>
+        <Slider.Output className="text-base font-semibold normal-nums">
+          {write(dragged ?? card.limit)}
+        </Slider.Output>
         <Slider.Track>
           <Slider.Fill />
           <Slider.Thumb />

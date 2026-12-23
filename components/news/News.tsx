@@ -8,8 +8,8 @@ import { Filter } from "@/components/ui/Filter";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { Window } from "@/components/ui/Window";
 import { newsIn, type Article, type Topic } from "@/data/news";
-import { toggle } from "@/lib/demo/actions";
-import { useDemo } from "@/lib/demo/use-demo";
+import { useAccount } from "@/lib/account/store";
+import { useSend } from "@/lib/account/use-send";
 import { useText } from "@/lib/i18n/text";
 import { ArticleCard } from "./ArticleCard";
 import { Cover } from "./Cover";
@@ -20,12 +20,14 @@ export function News() {
   const { t } = useText();
   const texts = t.news;
   const filters = { all: texts.all, ...texts.topics, saved: texts.saved };
-  const [{ likedNews, savedNews }, change] = useDemo();
+  const { likedNews, savedNews } = useAccount();
+  const send = useSend();
   const [filter, setFilter] = useState<Topic | "all" | "saved">("all");
   const [search, setSearch] = useState("");
   const [showAll, setShowAll] = useState(false);
   const [open, setOpen] = useState<Article | null>(null);
 
+  const mark = (list: "likes" | "saved", id: string, on: boolean) => send("mark", { list, id, on });
   const words = search.trim().toLowerCase();
   const found = newsIn(t.articles).filter(
     ({ id, topic, title, text }) =>
@@ -49,8 +51,8 @@ export function News() {
             article={article}
             isLiked={likedNews.includes(article.id)}
             isSaved={savedNews.includes(article.id)}
-            onLike={() => change((demo) => ({ ...demo, likedNews: toggle(demo.likedNews, article.id) }))}
-            onSave={() => change((demo) => ({ ...demo, savedNews: toggle(demo.savedNews, article.id) }))}
+            onLike={() => mark("likes", article.id, !likedNews.includes(article.id))}
+            onSave={() => mark("saved", article.id, !savedNews.includes(article.id))}
             onOpen={() => setOpen(article)}
           />
         ))}

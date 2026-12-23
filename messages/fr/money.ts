@@ -11,12 +11,6 @@ export const money = {
     test: "C'est un paiement de test, aucun argent réel ne circule.",
     numbers:
       "Utilisez le numéro 0166000001 pour un paiement accepté, et tout autre numéro pour un paiement refusé.",
-    errors: {
-      setup: "Les dépôts de test ne sont pas configurés sur ce site.",
-      amount: "Ce montant ne peut pas être déposé.",
-      silent: "FedaPay ne répond pas. Réessayez dans un instant.",
-      unknown: "Le dépôt n'a pas pu commencer",
-    },
     added: "{amount} ajoutés à votre solde.",
     results: {
       checking: {
@@ -41,7 +35,6 @@ export const money = {
   },
   wallet: {
     connect: "Connecter un wallet",
-    connected: "Votre wallet est connecté",
     signedIn: "Vous êtes connecté au compte de {name}",
     failed: "La fenêtre du wallet n'a pas pu s'ouvrir",
   },

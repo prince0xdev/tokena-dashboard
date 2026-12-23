@@ -1,5 +1,6 @@
 import { daysAgo } from "@/lib/demo/days";
-import type { Demo, Invoice, PaymentCard } from "@/lib/demo/types";
+import type { Demo } from "@/lib/demo/demo";
+import type { Invoice, PaymentCard } from "@/lib/demo/types";
 import type { Messages } from "@/messages";
 import { NOTICES } from "./notices";
 import { TRANSACTIONS } from "./transactions";
@@ -64,6 +65,10 @@ export const ACCOUNT: Demo = {
   alerts: { payments: true, prices: true, news: true, security: true },
   twoStep: false,
   wallet: null,
+  currency: "USD",
+  lang: "en",
+  welcomed: false,
+  favorites: [],
   likedNews: [],
   savedNews: [],
 };

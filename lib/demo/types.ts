@@ -72,29 +72,8 @@ export interface Profile {
   phone: string;
   team?: string;
   photo?: string;
+  use?: string;
+  size?: string;
 }
 
 export type PlanId = keyof Messages["billing"]["plans"];
-
-export interface Demo {
-  balance: number;
-  transactions: Transaction[];
-  notices: Notice[];
-  cards: PaymentCard[];
-  invoices: Invoice[];
-  tickets: Ticket[];
-  plan: { id: PlanId; yearly: boolean; cardId: PaymentCard["id"] };
-  profile: Profile;
-  alerts: Record<NoticeKind, boolean>;
-  twoStep: boolean;
-  wallet: {
-    address: string;
-    /** The email of a Google, GitHub or email sign in, and the profile that comes back after it. */
-    email?: string;
-    guest?: Profile;
-  } | null;
-  /** The last person who signed out. */
-  last?: { email: string; name: string };
-  likedNews: string[];
-  savedNews: string[];
-}

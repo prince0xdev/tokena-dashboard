@@ -3,9 +3,8 @@
 import { createAppKit } from "@reown/appkit/react";
 import { sepolia } from "@reown/appkit/networks";
 import { EthersAdapter } from "@reown/appkit-adapter-ethers";
-
-/** Public: it names the project at Reown and is sent by every browser. */
-const PROJECT_ID = "7b607c23f8a786bb004d96f6eca6fe52";
+import { authentication } from "./authentication";
+import { PROJECT_ID } from "./reown-project";
 
 /** The wallet window. Sepolia is a test network: its coins are free and worth nothing. */
 export const wallet = createAppKit({
@@ -13,6 +12,7 @@ export const wallet = createAppKit({
   networks: [sepolia],
   defaultNetwork: sepolia,
   projectId: PROJECT_ID,
+  siwx: authentication,
   metadata: {
     name: "Tokena",
     description: "A financial dashboard with live crypto prices.",

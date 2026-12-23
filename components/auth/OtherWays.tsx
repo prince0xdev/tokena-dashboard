@@ -7,18 +7,12 @@ import { GoogleLogo } from "./GoogleLogo";
 interface Props {
   isDisabled: boolean;
   onGoogle: () => void;
-  /** The window of Reown takes over from here. */
-  onStart: () => void;
 }
 
 /** Google and wallets, above the email. */
-export function OtherWays({ isDisabled, onGoogle, onStart }: Props) {
+export function OtherWays({ isDisabled, onGoogle }: Props) {
   const { open } = useWallet();
   const texts = useText().t.auth;
-  const withWallet = () => {
-    onStart();
-    open();
-  };
   return (
     <>
       <div className="space-y-3">
@@ -32,13 +26,7 @@ export function OtherWays({ isDisabled, onGoogle, onStart }: Props) {
           <GoogleLogo />
           {texts.google}
         </Button>
-        <Button
-          fullWidth
-          variant="outline"
-          className="h-12 text-base"
-          isDisabled={isDisabled}
-          onPress={withWallet}
-        >
+        <Button fullWidth variant="outline" className="h-12 text-base" isDisabled={isDisabled} onPress={open}>
           <Wallet aria-hidden="true" />
           {texts.wallet}
         </Button>

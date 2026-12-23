@@ -13,14 +13,13 @@ import { Shapes } from "./Shapes";
 import { useSignIn } from "./useSignIn";
 
 const PATHS = {
-  signIn: { other: "/SignUp", next: "/Dashboard" },
-  signUp: { other: "/SignIn", next: "/Welcome" },
+  signIn: "/SignUp",
+  signUp: "/SignIn",
 };
 
 /** Sign in and sign up. Reown keeps the accounts, so there is no password here. */
 export function AuthForm({ mode }: { mode: keyof typeof PATHS }) {
-  const { other, next } = PATHS[mode];
-  const account = useSignIn(next);
+  const account = useSignIn();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const texts = useText().t.auth;
@@ -46,7 +45,7 @@ export function AuthForm({ mode }: { mode: keyof typeof PATHS }) {
         ) : (
           <>
             <h1 className="text-center text-3xl font-semibold tracking-tight text-balance">{title}</h1>
-            <OtherWays isDisabled={account.isBusy} onGoogle={account.withGoogle} onStart={account.start} />
+            <OtherWays isDisabled={account.isBusy} onGoogle={account.withGoogle} />
             <Form onSubmit={send} className="space-y-3">
               {isNew && <BigField label={texts.name} value={name} onChange={setName} autoComplete="name" />}
               <BigField
@@ -63,7 +62,7 @@ export function AuthForm({ mode }: { mode: keyof typeof PATHS }) {
             </Form>
             <p className="text-center">
               <span className="text-muted">{question} </span>
-              <Link href={other} className="font-semibold text-brand-text hover:underline">
+              <Link href={PATHS[mode]} className="font-semibold text-brand-text hover:underline">
                 {link}
               </Link>
             </p>

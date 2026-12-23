@@ -6,6 +6,7 @@ import { card } from "./card";
 import { common } from "./common";
 import { dashboard } from "./dashboard";
 import { categories, demo, methods } from "./demo";
+import { errors } from "./errors";
 import { help } from "./help";
 import { invoices } from "./invoices";
 import { money } from "./money";
@@ -26,6 +27,7 @@ export const fr = {
   common,
   dashboard,
   demo,
+  errors,
   help,
   invoices,
   methods,

@@ -6,7 +6,6 @@ export const billing = {
   cardEnding: "{card}, ending in {number}",
   change: "Change to {plan}",
   confirm: "Confirm",
-  frozen: "Payment refused. Your {card} is frozen.",
   changed: "You are now on the {plan} plan",
   willPay: "{amount} will be paid now with your {card}. The invoice will be in your invoices.",
   free: "Nothing to pay. You keep your data.",

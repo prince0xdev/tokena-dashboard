@@ -8,7 +8,9 @@ import { useMoney, useRates } from "@/lib/currency";
 import { amount } from "@/lib/format";
 import { fill } from "@/lib/i18n/fill";
 import { useText } from "@/lib/i18n/text";
-import { useDeposit } from "@/lib/deposit";
+import { Refusal } from "@/lib/account/check";
+import { request } from "@/lib/account/request";
+import { useDeposit, type Deposit } from "@/lib/deposit";
 import { MAX_FRANCS, MIN_FRANCS } from "@/lib/deposit-limits";
 
 export function DepositWindow({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
@@ -18,37 +20,32 @@ export function DepositWindow({ isOpen, onClose }: { isOpen: boolean; onClose: (
   const rate = useRates().XOF;
   const [, remember] = useDeposit();
   const [dollars, setDollars] = useState(NaN);
-  const [isSending, setSending] = useState(false);
+  const [isLeaving, setLeaving] = useState(false);
   const francs = Math.round(dollars * rate);
   const isAllowed = francs >= MIN_FRANCS && francs <= MAX_FRANCS;
   const wrong = dollars > 0 && !isAllowed;
 
+  /** The window stays open while the page of FedaPay loads. */
   const pay = async () => {
-    setSending(true);
     try {
-      const response = await fetch("/api/deposits", { method: "POST", body: JSON.stringify({ francs }) });
-      const answer = (await response.json()) as { id: string; url: string; error?: string };
-      if (!response.ok) throw new Error(answer.error);
-      remember(() => ({ id: answer.id, dollars }));
+      const answer = await request<Deposit & { url: string }>("POST", "/api/deposits", { francs });
+      remember(() => ({ id: answer.id, dollars: answer.dollars }));
+      setLeaving(true);
       window.location.assign(answer.url);
     } catch (error) {
-      setSending(false);
-      const reason = error instanceof Error ? error.message : "";
-      toast.danger(
-        reason in texts.errors ? texts.errors[reason as keyof typeof texts.errors] : texts.errors.unknown,
-      );
+      toast.danger(t.errors[error instanceof Refusal ? error.code : "notSaved"]);
     }
+    return false;
   };
 
   return (
     <FormWindow
       title={texts.title}
-      submit={isSending ? texts.opening : texts.submit}
+      submit={isLeaving ? texts.opening : texts.submit}
       isOpen={isOpen}
       onClose={onClose}
       onSubmit={pay}
-      staysOpen
-      isReady={isAllowed && !isSending}
+      isReady={isAllowed && !isLeaving}
     >
       <AmountInput
         onChange={setDollars}

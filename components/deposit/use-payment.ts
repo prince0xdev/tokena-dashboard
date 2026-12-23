@@ -1,12 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { request } from "@/lib/account/request";
+import type { Demo } from "@/lib/demo/demo";
 import type { PaymentState } from "@/lib/fedapay";
 
 const TRIES = 10;
 
+interface Answer {
+  state: PaymentState;
+  account?: Demo;
+}
+
 /** Follows a payment until FedaPay accepts or refuses it, for 30 seconds at most. */
-export function usePayment(id: string | undefined, onPaid: () => void) {
+export function usePayment(id: string | undefined, onPaid: (account?: Demo) => void) {
   const [state, setState] = useState<PaymentState | "checking" | "error">("checking");
   const [round, setRound] = useState(0);
 
@@ -15,15 +22,13 @@ export function usePayment(id: string | undefined, onPaid: () => void) {
     let timer: ReturnType<typeof setTimeout>;
     let isGone = false;
     const check = async (left: number) => {
-      const answer = await fetch(`/api/deposits/${id}`)
-        .then((response) => (response.ok ? (response.json() as Promise<{ state: PaymentState }>) : null))
-        .catch(() => null);
+      const answer = await request<Answer>("POST", `/api/deposits/${id}`).catch(() => null);
       if (isGone) return;
       if (answer?.state === "waiting" && left > 0) {
         timer = setTimeout(() => check(left - 1), 3_000);
         return;
       }
-      if (answer?.state === "paid") onPaid();
+      if (answer?.state === "paid") onPaid(answer.account);
       setState(answer?.state ?? "error");
     };
     check(TRIES);

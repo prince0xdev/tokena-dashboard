@@ -1,11 +1,13 @@
 {
   "name": "tokena",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "migrate": "node scripts/migrate.mjs",
+    "vercel-build": "node scripts/migrate.mjs && next build",
     "lint": "eslint .",
     "check": "next typegen && tsc --noEmit && prettier --check . && eslint . && next build",
     "snapshot": "node scripts/snapshot.mjs",
@@ -22,6 +24,7 @@
     "lucide-react": "^1.96.0",
     "next": "^16.5.3",
     "next-themes": "^0.4.6",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-aria": "^3.54.0",
     "react-aria-components": "^1.23.0",
@@ -30,6 +33,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",

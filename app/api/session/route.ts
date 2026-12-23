@@ -1,0 +1,34 @@
+import { refuseIf, text } from "@/lib/account/check";
+import { asLang } from "@/lib/i18n/lang";
+import { load, openAccount } from "@/lib/server/accounts";
+import { isDatabaseReady, transaction } from "@/lib/server/db";
+import { route } from "@/lib/server/handle";
+import { nameOf } from "@/lib/server/names";
+import { personOf } from "@/lib/server/reown";
+import { endSession, startSession } from "@/lib/server/sessions";
+
+/** Signs in with the token of Reown. The first time, this also creates the account. */
+export const POST = route(async (input, request) => {
+  refuseIf(!isDatabaseReady(), "setup", 503);
+  const token = text(input.token, 4_000);
+  // Reown checks the address. The name and the email are only what the account shows.
+  const typed = text(input.name ?? "", 80, true);
+  const person = await personOf(token, request.headers.get("host") ?? "");
+  const email = person.email ?? text(input.email ?? "", 200, true);
+  return transaction(async (db) => {
+    const { address } = person;
+    const name = nameOf(typed, email, address).slice(0, 80);
+    const lang = asLang(String(input.lang));
+    const { userId, isNew } = await openAccount(db, { address, name, email, lang });
+    await endSession(db);
+    await startSession(db, userId);
+    return { account: await load(db, userId), isNew };
+  });
+});
+
+export const DELETE = route(() =>
+  transaction(async (db) => {
+    await endSession(db);
+    return {};
+  }),
+);

@@ -11,7 +11,7 @@ import { useMoney } from "@/lib/currency";
 import { useDates } from "@/lib/demo/dates";
 import { useSay } from "@/lib/demo/say";
 import type { Invoice } from "@/lib/demo/types";
-import { useDemo } from "@/lib/demo/use-demo";
+import { useAccount } from "@/lib/account/store";
 import { useText } from "@/lib/i18n/text";
 import type { Messages } from "@/messages";
 import { columns, statusOf } from "./columns";
@@ -27,7 +27,7 @@ export function Invoices() {
   const texts = t.invoices;
   const { say } = useSay();
   const { longDate } = useDates();
-  const [{ invoices }] = useDemo();
+  const { invoices } = useAccount();
   const [filter, setFilter] = useState<keyof Filters>("all");
   const [openId, setOpenId] = useState<string | null>(null);
   const [isCreating, setCreating] = useState(false);

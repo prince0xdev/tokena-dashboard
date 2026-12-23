@@ -23,11 +23,13 @@ A financial dashboard with live crypto prices, built from a Figma design.
 | Help Center   | Search the answers or write to the support                                                  |
 | Settings      | Change the profile, the alerts, the language, the currency and the theme                    |
 
-**Coin prices are real, the money is a simulation.** The account of John Doe is an example kept in your browser, and the pages share it: a payment on the Card page changes the balance, the activities, the reports and the notifications.
+**Coin prices are real, the money is a simulation.** Each person has their own account, which starts with example money, payments and invoices. The pages share it: a payment on the Card page changes the balance, the activities, the reports and the notifications.
 
-**Deposits and wallets use real services in test mode.** A deposit opens the test page of [FedaPay](https://fedapay.com): the number `0166000001` pays, any other number is refused. Connect Wallet opens [Reown](https://reown.com) with an email, Google, GitHub or a wallet such as MetaMask, on Sepolia, a network where coins are free and worth nothing. After a sign in with Google, GitHub or an email, the account shows the name and the email of the person. John Doe comes back when they sign out.
+**Everything a member does is saved in a Postgres database**, from the first questions to the last notification, so the account is the same on every device. A visitor can also try the whole site without an account: the example of John Doe is then kept in their browser only.
 
-**Accounts are kept by [Reown Authentication](https://docs.reown.com/cloud/reown-authentication).** The sign in and sign up pages use it with Google, a wallet or a 6 digit code sent by email, so there is no password. Each person then appears in the Reown dashboard, under Authentication. The money stays an example, kept in the browser, and the dashboard stays open to visitors without an account.
+**People sign in with [Reown Authentication](https://docs.reown.com/cloud/reown-authentication)**, with Google, a wallet or a 6 digit code sent by email, so there is no password. Wallets are on Sepolia, a network where coins are free and worth nothing.
+
+**Deposits use a real service in test mode.** A deposit opens the test page of [FedaPay](https://fedapay.com): the number `0166000001` pays, any other number is refused.
 
 **The site speaks English and French.** It starts in the language of the browser, and the button at the top right changes it. A link such as `/fr/Card` opens a page in French.
 
@@ -54,20 +56,24 @@ npm run dev
 
 Then open http://localhost:3000.
 
-Two keys can be added. Copy `.env.example` to `.env.local` for your computer, or add them to the environment variables on Vercel. Both stay on the server.
+The site works at once with the example account. Three keys turn on the rest. Copy `.env.example` to `.env.local` for your computer, or add them to the environment variables on Vercel. They stay on the server.
 
-| Key                  | Use                                                                                                         |
-| -------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `FEDAPAY_SECRET_KEY` | Needed for the deposits. The `sk_sandbox` key of a free [FedaPay test account](https://sandbox.fedapay.com) |
-| `COINGECKO_API_KEY`  | Optional. CoinGecko accepts more requests with a [free demo key](https://www.coingecko.com/en/api)          |
+| Key                  | Use                                                                                                                                |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`       | Needed for the accounts. The address of a Postgres database, added by Vercel when a [Neon](https://neon.com) database is connected |
+| `FEDAPAY_SECRET_KEY` | Needed for the deposits. The `sk_sandbox` key of a free [FedaPay test account](https://sandbox.fedapay.com)                        |
+| `COINGECKO_API_KEY`  | Optional. CoinGecko accepts more requests with a [free demo key](https://www.coingecko.com/en/api)                                 |
 
-The Reown project number in `lib/reown.ts` is public. Replace it with yours, from the [Reown dashboard](https://dashboard.reown.com).
+With a database, run `npm run migrate` once to create the tables. On Vercel this is done before each build.
+
+The Reown project number in `lib/reown-project.ts` is public. Replace it with yours, from the [Reown dashboard](https://dashboard.reown.com). There, turn on Reown Authentication and add the address of your site to the allowed domains.
 
 | Command            | What it does                                                                             |
 | ------------------ | ---------------------------------------------------------------------------------------- |
 | `npm run dev`      | Starts the site for development                                                          |
 | `npm run format`   | Gives the code the same layout everywhere                                                |
 | `npm run check`    | Checks the types, the layout and the code, then builds the site. Run it before each push |
+| `npm run migrate`  | Brings the tables of the database up to date                                             |
 | `npm run snapshot` | Updates the saved prices, while `npm run dev` is running                                 |
 
 ## How it is organised
@@ -76,7 +82,7 @@ The Reown project number in `lib/reown.ts` is public. Replace it with yours, fro
 app/
   [lang]/(dashboard)/   One folder per page, with the menu and the top bar
   [lang]/(auth)/        Sign in, sign up and the first questions, without the menu
-  api/                  Coin details, price history and market as JSON
+  api/                  Everything the pages read or save, as JSON
   *.css                 Colours, corners and scrollbars of the whole site
 components/
   ui/                   Parts used by several pages: panel, table, form, window
@@ -85,8 +91,11 @@ components/
   dashboard/, news/...  One folder per page
 messages/
   en/, fr/              Every text of the site, one file per page, the same files in both languages
+db/                     The tables of the database, one SQL file per change
 data/                   Example account, dates of the articles, prices of the plans, saved prices
 lib/
+  account/              What people can do with their account, and how the pages send it to the API
+  server/               The database, the sessions and the common part of the routes
   coingecko/            The only code that talks to CoinGecko
   fedapay.ts            The only code that talks to FedaPay
   reown.ts              The wallet window
@@ -105,7 +114,37 @@ Each code file has 100 lines at most. `npm run check` refuses a longer one.
 
 **To change a text**, edit the same line in `messages/en/` and `messages/fr/`. English is the reference: `npm run check` fails when a French text is missing. **To add a language**, copy `messages/en/`, translate it, then add the language to `messages/index.ts` and `lib/i18n/lang.ts`.
 
+## The API
+
+The pages never touch the database. They ask the routes in `app/api/`, which check who is asking and what is sent.
+
+| Route                                                    | Use                                                        |
+| -------------------------------------------------------- | ---------------------------------------------------------- |
+| `POST` `DELETE /api/session`                             | Sign in with the proof given by Reown, sign out            |
+| `GET /api/account`                                       | Read the account                                           |
+| `PATCH /api/account/profile` and `/settings`             | Change the profile, the alerts, the language, the currency |
+| `POST /api/account/welcome` and `/restart`               | Save the first questions, start again from the example     |
+| `PUT /api/account/plan`                                  | Change the plan                                            |
+| `POST /api/withdrawals`                                  | Withdraw                                                   |
+| `POST /api/deposits` and `/api/deposits/[id]`            | Start a deposit, check it at FedaPay                       |
+| `PATCH /api/cards/[id]`, `POST /api/cards/[id]/payments` | Change a card, pay with it                                 |
+| `POST /api/invoices` and `/api/invoices/[id]/payment`    | Create an invoice, pay it                                  |
+| `PATCH /api/notices`, `PATCH` `DELETE /api/notices/[id]` | Read and delete notifications                              |
+| `POST /api/tickets` and `/api/tickets/answers`           | Write to the support, receive the automatic answer         |
+| `PUT /api/marks/[list]/[id]`                             | Star a coin, like or save an article                       |
+| `GET /api/market` and `/api/coins/[id]`                  | Read the prices                                            |
+
+A change answers with the whole account. A failure answers with a code such as `{ "error": "lowBalance" }`, and the page shows the text of `messages/*/errors.ts` in the right language.
+
 ## How it works
+
+**One rule, two places.** `lib/account/commands.ts` lists every action with its checks. The API runs it for a member and saves the result. The browser runs the same code for a visitor without an account.
+
+**Nothing is saved by half.** Each change is one database transaction, and two changes to the same account wait for each other, so two payments at the same moment cannot spend the same money.
+
+**The server asks Reown who is signing in.** What the browser says is not trusted. The session is then a cookie that the pages cannot read, and the database keeps only its fingerprint.
+
+**Small changes show at once** and go back if they cannot be saved. When money moves, the page waits for the answer.
 
 **Prices are read on the server.** The key never reaches the browser, and the page is kept for 2 minutes. A thousand visitors cost CoinGecko the same as one.
 

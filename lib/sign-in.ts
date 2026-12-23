@@ -63,23 +63,20 @@ export async function enterWithGoogle(popup: Window, signal: AbortSignal, setBus
   StorageUtil.setConnectedSocialProvider("google");
 }
 
-const pause = () => new Promise((resolve) => setTimeout(resolve, 100));
-const isIn = () => Boolean(ChainController.getActiveCaipAddress());
-
-/**
- * Signs out. Right after a page opens, the last session is still coming back: it is closed once it is
- * there, and closed again if it returns within the next second and a half.
- */
-export async function leave(disconnect: () => Promise<void>) {
-  const { isConnected } = await reown()
-    .provider.isConnected()
-    .catch(() => ({ isConnected: false }));
-  for (let tries = 0; isConnected && !isIn() && tries < 100; tries++) await pause();
-  await disconnect();
-  for (let quiet = 0, tries = 0; quiet < 15 && tries < 100; quiet++, tries++) {
-    await pause();
-    if (!isIn()) continue;
-    await disconnect();
-    quiet = 0;
-  }
+/** The proof of the sign in for the API, with the name and the email to show. Null before the signature. */
+export function identity() {
+  const address = ChainController.getActiveCaipAddress()?.split(":")[2];
+  const token = localStorage.getItem("@appkit/siwx-auth-token");
+  if (!address || !token) return null;
+  // The token of the last person can still be there while someone else signs in.
+  const signed = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))) as Signed;
+  if (signed.address?.toLowerCase() !== address.toLowerCase()) return null;
+  // With an email or Google, the session is ready before the way of signing in is written down.
+  const way = ConnectorController.getAuthConnector();
+  if (!way || (ConnectorController.getConnectorId("eip155") ?? way.id) !== way.id)
+    return { address, token, email: "", name: "" };
+  return { address, token, email: way.provider.getEmail() ?? "", name: way.provider.getUsername() ?? "" };
+}
+interface Signed {
+  address?: string;
 }

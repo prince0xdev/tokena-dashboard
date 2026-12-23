@@ -1,6 +1,7 @@
+import { useAccount } from "@/lib/account/store";
 import { Skeleton } from "@heroui/react";
 import { Facts } from "@/components/ui/Facts";
-import { useCurrency, useMoney } from "@/lib/currency";
+import { useMoney } from "@/lib/currency";
 import { amount } from "@/lib/format";
 import type { CoinDetails } from "@/lib/types";
 import { CoinIcon } from "./CoinIcon";
@@ -19,7 +20,7 @@ export function CoinFacts({ coin, details, failed }: Props) {
   const texts = t.dashboard.coin;
   const inLang = details?.description[lang];
   const description = inLang || details?.description.en;
-  const [currency] = useCurrency();
+  const { currency } = useAccount();
   return (
     <>
       {coin && (

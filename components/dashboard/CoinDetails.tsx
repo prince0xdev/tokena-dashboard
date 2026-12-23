@@ -5,7 +5,8 @@ import { Button } from "@heroui/react";
 import { Star } from "lucide-react";
 import { Window } from "@/components/ui/Window";
 import { useApi } from "@/lib/api";
-import { useFavorites } from "@/lib/favorites";
+import { useAccount } from "@/lib/account/store";
+import { useSend } from "@/lib/account/use-send";
 import type { CoinDetails as Details, Market } from "@/lib/types";
 import { CoinChart } from "./CoinChart";
 import { CoinFacts } from "./CoinFacts";
@@ -22,7 +23,8 @@ export function CoinDetails({ id, market, onClose }: Props) {
   // Keeps showing the coin while the window closes.
   const [shown, setShown] = useState(id);
   if (id && id !== shown) setShown(id);
-  const { favorites, toggle } = useFavorites();
+  const { favorites } = useAccount();
+  const send = useSend();
   const { data: details, failed } = useApi<Details>(shown && `/api/coins/${shown}`);
   if (!shown) return null;
 
@@ -31,7 +33,12 @@ export function CoinDetails({ id, market, onClose }: Props) {
   const coin = known ?? details;
   const chosen = favorites.includes(shown);
   const footer = coin && (
-    <Button fullWidth aria-pressed={chosen} variant="outline" onPress={() => toggle(shown)}>
+    <Button
+      fullWidth
+      aria-pressed={chosen}
+      variant="outline"
+      onPress={() => send("mark", { list: "coins", id: shown, on: !chosen })}
+    >
       <Star className={chosen ? "fill-current" : ""} />
       {chosen ? texts.inFavorites : texts.addFavorite}
     </Button>

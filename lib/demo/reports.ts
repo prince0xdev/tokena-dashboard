@@ -1,4 +1,5 @@
-import type { Category, Demo, Transaction } from "./types";
+import type { Demo } from "./demo";
+import type { Category, Transaction } from "./types";
 
 const DAY = 86_400_000;
 const sum = (list: Transaction[]) => list.reduce((total, { amount }) => total + amount, 0);

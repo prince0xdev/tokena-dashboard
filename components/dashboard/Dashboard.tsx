@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useFavorites } from "@/lib/favorites";
+import { useAccount } from "@/lib/account/store";
 import { useOpenCoin } from "@/lib/open-coin";
 import type { Market } from "@/lib/types";
 import { Balance } from "./Balance";
@@ -17,7 +17,7 @@ export function Dashboard({ market }: { market: Market }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<Category>("all");
   const [openCoin, setOpenCoin] = useOpenCoin();
-  const { favorites } = useFavorites();
+  const { favorites } = useAccount();
 
   const words = search.trim().toLowerCase();
   const coins = market.coins.filter(

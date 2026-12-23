@@ -7,14 +7,14 @@ import { Panel } from "@/components/ui/Panel";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { Status } from "@/components/ui/Status";
 import { useDates } from "@/lib/demo/dates";
-import { useDemo } from "@/lib/demo/use-demo";
+import { useAccount } from "@/lib/account/store";
 import { useText } from "@/lib/i18n/text";
 import { Contact } from "./Contact";
 
 export function HelpCenter() {
   const texts = useText().t.help;
   const { fullDate } = useDates();
-  const [{ tickets }] = useDemo();
+  const { tickets } = useAccount();
   const [search, setSearch] = useState("");
   const words = search.trim().toLowerCase();
   const found = texts.questions.filter(({ question, answer }) =>

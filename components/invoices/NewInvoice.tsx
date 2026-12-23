@@ -4,15 +4,13 @@ import { AmountInput } from "@/components/ui/AmountInput";
 import { Choice } from "@/components/ui/Choice";
 import { FormWindow } from "@/components/ui/FormWindow";
 import { TextInput } from "@/components/ui/TextInput";
-import { addInvoice } from "@/lib/demo/actions";
-import { daysAgo } from "@/lib/demo/days";
-import { useDemo } from "@/lib/demo/use-demo";
+import { useSend } from "@/lib/account/use-send";
 import { fill } from "@/lib/i18n/fill";
 import { useText } from "@/lib/i18n/text";
 
 export function NewInvoice({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const texts = useText().t.invoices;
-  const [, change] = useDemo();
+  const send = useSend();
   const [client, setClient] = useState("");
   const [subject, setSubject] = useState("");
   const [amount, setAmount] = useState(NaN);
@@ -24,10 +22,10 @@ export function NewInvoice({ isOpen, onClose }: { isOpen: boolean; onClose: () =
     setAmount(NaN);
     onClose();
   };
-  const send = () => {
-    const invoice = { client: client.trim(), subject: subject.trim(), amount, paid: false };
-    change((demo) => addInvoice(demo, { ...invoice, way: "sent", due: daysAgo(-Number(delay)) }));
-    toast.success(fill(texts.sentTo, { client: invoice.client }));
+  const create = async () => {
+    const isDone = await send("addInvoice", { client, subject, amount, delay });
+    if (isDone) toast.success(fill(texts.sentTo, { client: client.trim() }));
+    return isDone;
   };
 
   return (
@@ -36,7 +34,7 @@ export function NewInvoice({ isOpen, onClose }: { isOpen: boolean; onClose: () =
       submit={texts.send}
       isOpen={isOpen}
       onClose={close}
-      onSubmit={send}
+      onSubmit={create}
       isReady={Boolean(client.trim() && subject.trim() && amount > 0)}
     >
       <TextInput label={texts.client} value={client} onChange={setClient} placeholder={texts.clientExample} />

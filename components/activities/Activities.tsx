@@ -11,7 +11,7 @@ import { SearchBox } from "@/components/ui/SearchBox";
 import { useDates } from "@/lib/demo/dates";
 import { useSay } from "@/lib/demo/say";
 import type { Transaction, TransactionKind } from "@/lib/demo/types";
-import { useDemo } from "@/lib/demo/use-demo";
+import { useAccount } from "@/lib/account/store";
 import { count } from "@/lib/i18n/fill";
 import { useText } from "@/lib/i18n/text";
 import { csv, download } from "@/lib/download";
@@ -26,7 +26,7 @@ export function Activities() {
   const { say } = useSay();
   const { longDate } = useDates();
   const texts = t.activities;
-  const [{ transactions }] = useDemo();
+  const { transactions } = useAccount();
   const [kind, setKind] = useState<TransactionKind | "all">("all");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);

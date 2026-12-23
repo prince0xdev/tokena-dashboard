@@ -17,7 +17,6 @@ export const invoices = {
   amount: "Montant",
   status: "Statut",
   statuses: { paid: "Payée", late: "En retard", waiting: "En attente" },
-  tooLow: "Votre solde est insuffisant",
   isPaid: "{number} est payée",
   clientPaid: "{client} a payé {number}",
   file: "Facture {number}",
