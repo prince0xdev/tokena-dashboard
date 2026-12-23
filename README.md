@@ -186,4 +186,4 @@ A change answers with the whole account. A failure answers with a code such as `
 
 ## Author
 
-[Prince Ekpinse](https://prince0xdev.vercel.app)
+[Prince Ekpinse](https://www.ekpinse.me)
