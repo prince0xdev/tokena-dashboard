@@ -14,16 +14,16 @@ export function Header({ title, onOpenMenu }: { title: string; onOpenMenu: () =>
   const [{ profile }] = useDemo();
   const [currency, setCurrency] = useCurrency();
   return (
-    <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-border bg-background p-4 md:p-5">
+    <header className="sticky top-0 z-20 flex h-20 items-center justify-between gap-3 border-b border-border bg-background px-4 md:px-5">
       <div className="flex min-w-0 items-center gap-3">
         <Button
           isIconOnly
           variant="outline"
           aria-label="Open the menu"
-          className="size-12 shrink-0 lg:hidden"
+          className="shrink-0 lg:hidden"
           onPress={onOpenMenu}
         >
-          <Menu className="size-6" />
+          <Menu />
         </Button>
         <div className="min-w-0">
           <h1 className="truncate text-xl font-bold">{title}</h1>
@@ -58,11 +58,11 @@ function ThemeButton() {
     <Button
       isIconOnly
       variant="outline"
-      className="size-12 text-muted"
+      className="text-muted"
       aria-label={dark ? "Use the light theme" : "Use the dark theme"}
       onPress={() => setTheme(dark ? "light" : "dark")}
     >
-      {dark ? <Sun className="size-6" /> : <Moon className="size-6" />}
+      {dark ? <Sun /> : <Moon />}
     </Button>
   );
 }

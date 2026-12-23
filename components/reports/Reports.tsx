@@ -66,7 +66,7 @@ export function Reports() {
           />
         </div>
       </Panel>
-      <div className="grid items-start gap-6 xl:grid-cols-2">
+      <div className="grid gap-6 xl:grid-cols-2">
         <Panel id="flow" title="Income and spending">
           <FlowChart periods={periods} />
         </Panel>

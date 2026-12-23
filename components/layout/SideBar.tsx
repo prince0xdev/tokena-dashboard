@@ -18,7 +18,7 @@ export function SideBar({ onNavigate }: { onNavigate?: () => void }) {
       <Link
         href="/Dashboard"
         onClick={onNavigate}
-        className="m-4 flex shrink-0 items-center gap-3 rounded-xl bg-brand-soft p-3 text-brand-text"
+        className="mx-4 my-3 flex h-14 shrink-0 items-center gap-3 rounded-lg bg-brand-soft px-3 leading-tight text-brand-text"
       >
         <Coins aria-hidden="true" />
         <span className="flex flex-col">

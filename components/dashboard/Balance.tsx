@@ -14,7 +14,7 @@ export function Balance() {
   const [demo] = useDemo();
   const [transfer, setTransfer] = useState<Transfer | null>(null);
   return (
-    <Card className="w-full gap-3 rounded-lg border border-border p-3 xl:w-[36%]">
+    <Card className="w-full gap-3 rounded-lg border border-border p-4 xl:w-[36%]">
       <Card.Header>
         <Card.Title className="text-xl font-bold">Balance</Card.Title>
       </Card.Header>
@@ -25,17 +25,13 @@ export function Balance() {
           vs Last Month
         </p>
       </Card.Content>
-      <Card.Footer className="gap-5">
-        <Button variant="secondary" className="h-12 flex-1 text-base" onPress={() => setTransfer("deposit")}>
-          <MoveUp className="size-6" />
+      <Card.Footer className="mt-auto gap-3">
+        <Button className="flex-1" onPress={() => setTransfer("deposit")}>
+          <MoveUp />
           Deposit
         </Button>
-        <Button
-          variant="secondary"
-          className="h-12 flex-1 text-base"
-          onPress={() => setTransfer("withdrawal")}
-        >
-          <MoveDown className="size-6" />
+        <Button variant="outline" className="flex-1" onPress={() => setTransfer("withdrawal")}>
+          <MoveDown />
           Withdraw
         </Button>
       </Card.Footer>

@@ -15,7 +15,7 @@ export function Account({ onNavigate }: { onNavigate?: () => void }) {
     <Dropdown>
       <Button
         variant="outline"
-        className="h-auto w-full justify-between rounded-xl p-3 text-left font-normal"
+        className="h-auto w-full justify-between rounded-lg p-3 text-left font-normal"
       >
         <span className="flex min-w-0 items-center gap-2">
           <Avatar className="size-10 shrink-0">

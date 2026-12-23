@@ -32,7 +32,7 @@ export function Dashboard({ market }: { market: Market }) {
   return (
     <div className="flex flex-col gap-10 pt-5">
       {!market.live && <SavedPricesNotice date={market.updatedAt} />}
-      <div className="flex flex-col gap-6 xl:flex-row xl:items-end">
+      <div className="flex flex-col gap-6 xl:flex-row">
         <Balance />
         <Trending market={market} onOpen={setOpenCoin} />
       </div>

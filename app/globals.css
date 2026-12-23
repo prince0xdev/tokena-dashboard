@@ -20,7 +20,7 @@
     --border: #d1d5db;
     --separator: #d1d5db;
     --surface-shadow: none;
-    --field-shadow: 0 0 0 1px #687280;
+    --field-shadow: inset 0 0 0 1px #d1d5db;
 
     --brand-soft: #dbeafe;
     --brand-text: #0060df;
@@ -45,7 +45,7 @@
     --border: #343c49;
     --separator: #343c49;
     --surface-shadow: none;
-    --field-shadow: 0 0 0 1px #566070;
+    --field-shadow: inset 0 0 0 1px #343c49;
 
     --brand-soft: #12305c;
     --brand-text: #7db5ff;

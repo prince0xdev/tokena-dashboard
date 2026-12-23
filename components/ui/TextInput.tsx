@@ -15,9 +15,9 @@ export function TextInput({ label, value, onChange, type = "text", placeholder, 
     <TextField fullWidth type={type} value={value} onChange={onChange} isRequired={!optional}>
       <Label>{label}</Label>
       {long ? (
-        <TextArea placeholder={placeholder} rows={4} className="text-base" />
+        <TextArea placeholder={placeholder} rows={8} className="text-base md:text-sm" />
       ) : (
-        <Input placeholder={placeholder} className="h-12 text-base" />
+        <Input placeholder={placeholder} className="h-10 md:h-9 text-base md:text-sm" />
       )}
       <FieldError />
     </TextField>

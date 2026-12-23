@@ -22,8 +22,8 @@ export function AmountInput({ label = "Amount", onChange, hint }: Props) {
       <Label>
         {label} in {currency}
       </Label>
-      <NumberField.Group className="h-12">
-        <NumberField.Input placeholder="0" className="px-3 text-base" />
+      <NumberField.Group className="h-10 md:h-9">
+        <NumberField.Input placeholder="0" className="px-3 text-base md:text-sm" />
       </NumberField.Group>
       {hint && <Description>{hint}</Description>}
     </NumberField>

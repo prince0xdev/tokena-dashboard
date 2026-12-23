@@ -50,7 +50,7 @@ export function Cards() {
             </Button>
           </div>
         </Panel>
-        <div className="space-y-6">
+        <div className="flex flex-col gap-6 [&>:last-child]:flex-1">
           <Panel title="Design">
             <DesignPicker value={card.design} onChange={(design) => update({ design })} />
           </Panel>

@@ -5,16 +5,14 @@ interface Props<T extends string> {
   options: Record<T, string>;
   value: T;
   onChange: (value: T) => void;
-  size?: "sm" | "md";
 }
 
 /** A row of buttons where one is always chosen. */
-export function Filter<T extends string>({ label, options, value, onChange, size }: Props<T>) {
+export function Filter<T extends string>({ label, options, value, onChange }: Props<T>) {
   return (
     <div className="max-w-full overflow-x-auto">
       <ToggleButtonGroup
         aria-label={label}
-        size={size}
         selectionMode="single"
         disallowEmptySelection
         selectedKeys={[value]}

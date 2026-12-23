@@ -24,13 +24,7 @@ export function ArticleCard({ article, isLiked, isSaved, onLike, onSave, onOpen 
       <h3 className="mt-1 text-lg leading-snug font-bold">{title}</h3>
       <p className="mt-2 line-clamp-3 flex-1 text-muted">{text[0]}</p>
       <div className="mt-3 flex items-center gap-1">
-        <Button
-          variant="secondary"
-          size="sm"
-          className="mr-auto"
-          aria-label={`Read ${title}`}
-          onPress={onOpen}
-        >
+        <Button variant="outline" className="mr-auto" aria-label={`Read ${title}`} onPress={onOpen}>
           Read
         </Button>
         <ToggleButton

@@ -28,8 +28,8 @@ export function WalletButton({ className }: { className: string }) {
   };
   return (
     <>
-      <Button className={`h-12 px-3 text-base ${className}`} onPress={() => setOpen(true)}>
-        <WalletMinimal className="size-6" />
+      <Button className={className} onPress={() => setOpen(true)}>
+        <WalletMinimal />
         {wallet ? `${wallet.address.slice(0, 6)}…${wallet.address.slice(-4)}` : "Connect Wallet"}
       </Button>
       <Window
@@ -48,7 +48,7 @@ export function WalletButton({ className }: { className: string }) {
           <>
             <p className="text-muted">This is a simulation: no real wallet is opened.</p>
             {WALLETS.map((name) => (
-              <Button key={name} fullWidth variant="outline" className="h-12" onPress={() => connect(name)}>
+              <Button key={name} fullWidth variant="outline" onPress={() => connect(name)}>
                 {name}
               </Button>
             ))}

@@ -14,7 +14,7 @@ export function CoinChart({ id, name }: { id: string; name: string }) {
   const { data, failed } = useApi<Point[]>(`/api/coins/${id}?range=${range}`);
   return (
     <section aria-label="Price history" className="rounded-lg bg-surface-secondary p-4">
-      <Filter label="Period" size="sm" options={PERIODS} value={range} onChange={setRange} />
+      <Filter label="Period" options={PERIODS} value={range} onChange={setRange} />
       <div className="mt-10">
         {data ? (
           <PriceChart points={data} write={write} label={`Price of ${name} over ${range}`} className="h-44" />

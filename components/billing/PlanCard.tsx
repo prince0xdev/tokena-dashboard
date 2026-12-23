@@ -32,12 +32,7 @@ export function PlanCard({ plan, yearly, isCurrent, onChoose }: Props) {
           </li>
         ))}
       </ul>
-      <Button
-        fullWidth
-        variant={isCurrent ? "secondary" : "primary"}
-        isDisabled={isCurrent}
-        onPress={onChoose}
-      >
+      <Button fullWidth variant={isCurrent ? "outline" : "primary"} isDisabled={isCurrent} onPress={onChoose}>
         {isCurrent ? "Current plan" : `Choose ${plan.name}`}
       </Button>
     </div>

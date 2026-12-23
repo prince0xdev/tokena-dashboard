@@ -35,7 +35,7 @@ export function MarketTable({ coins, emptyText, onOpen }: Props) {
 
   return (
     <section aria-labelledby="market" className="overflow-hidden rounded-lg border border-border">
-      <div className="mb-2 flex items-center justify-between p-3">
+      <div className="mb-2 flex items-center justify-between p-4">
         <h2 id="market" className="text-lg font-bold">
           Market
         </h2>

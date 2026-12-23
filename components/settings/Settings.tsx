@@ -35,7 +35,7 @@ export function Settings() {
     toast.success("The account is back to its first state");
   };
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-2">
+    <div className="grid gap-6 xl:grid-cols-2">
       {/* The key shows the first profile again after a reset. */}
       <Profile key={resets} />
       <Panel title="Notifications">

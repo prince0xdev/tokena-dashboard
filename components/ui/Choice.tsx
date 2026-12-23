@@ -22,9 +22,9 @@ export function Choice<T extends string>(props: Props<T>) {
       className={className}
     >
       {!hideLabel && <Label>{label}</Label>}
-      <Select.Trigger className="h-12 items-center px-3 text-base">
+      <Select.Trigger className="h-10 md:h-9 items-center px-3 text-sm">
         <Select.Value>{text ?? options[value]}</Select.Value>
-        <Select.Indicator className="size-5">{icon}</Select.Indicator>
+        <Select.Indicator className="size-4">{icon}</Select.Indicator>
       </Select.Trigger>
       <Select.Popover placement="bottom end" className="min-w-52">
         <ListBox>

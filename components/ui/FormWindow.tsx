@@ -17,7 +17,7 @@ export function FormWindow({ title, submit, isOpen, onClose, onSubmit, isReady, 
   const id = useId();
   const footer = (
     <>
-      <Button variant="tertiary" onPress={onClose}>
+      <Button variant="outline" onPress={onClose}>
         Cancel
       </Button>
       <Button type="submit" form={id} isDisabled={!isReady}>

@@ -57,7 +57,7 @@ export function News() {
         ))}
       </div>
       {found.length > shown.length && (
-        <Button variant="secondary" size="lg" className="mx-auto" onPress={() => setShowAll(true)}>
+        <Button variant="outline" className="mx-auto" onPress={() => setShowAll(true)}>
           Load More
           <ArrowDown />
         </Button>

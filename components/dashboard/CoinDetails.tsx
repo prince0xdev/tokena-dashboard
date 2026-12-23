@@ -29,12 +29,7 @@ export function CoinDetails({ id, market, onClose }: Props) {
   const coin = known ?? details;
   const chosen = favorites.includes(shown);
   const footer = coin && (
-    <Button
-      fullWidth
-      aria-pressed={chosen}
-      className="h-12 bg-brand-soft text-base text-brand-text"
-      onPress={() => toggle(shown)}
-    >
+    <Button fullWidth aria-pressed={chosen} variant="outline" onPress={() => toggle(shown)}>
       <Star className={chosen ? "fill-current" : ""} />
       {chosen ? "In your favorites" : "Add to favorite"}
     </Button>

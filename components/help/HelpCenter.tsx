@@ -17,7 +17,7 @@ export function HelpCenter() {
   const words = search.trim().toLowerCase();
   const found = FAQ.filter((entry) => entry.join(" ").toLowerCase().includes(words));
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[3fr_2fr]">
+    <div className="grid gap-6 xl:grid-cols-[3fr_2fr]">
       <Panel
         title="Frequent questions"
         action={<SearchBox label="Search help" value={search} onChange={setSearch} />}
@@ -39,7 +39,7 @@ export function HelpCenter() {
           ))}
         </Accordion>
       </Panel>
-      <div className="space-y-6">
+      <div className="flex flex-col gap-6 [&>:last-child]:flex-1">
         <Contact />
         {tickets.length > 0 && (
           <Panel title="Your messages">
