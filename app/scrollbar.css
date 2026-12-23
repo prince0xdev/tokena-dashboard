@@ -1,0 +1,36 @@
+/* Thin scrollbars. Chrome and Safari take an exact width, Firefox only knows "thin". */
+html {
+  scroll-padding-top: 6.5rem;
+}
+@supports selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: auto !important;
+    scrollbar-color: auto !important;
+  }
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border-radius: 4px;
+    background: var(--border);
+  }
+  nav::-webkit-scrollbar {
+    width: 3px;
+  }
+  nav:not(:hover)::-webkit-scrollbar-thumb {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--muted);
+  }
+}
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+}

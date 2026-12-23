@@ -7,7 +7,10 @@ export function SavedPricesNotice({ date }: { date: number }) {
       <Alert.Indicator />
       <Alert.Content>
         <Alert.Title>Live prices are unavailable</Alert.Title>
-        <Alert.Description>These were saved on {new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" }).format(date)}.</Alert.Description>
+        <Alert.Description>
+          These were saved on{" "}
+          {new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" }).format(date)}.
+        </Alert.Description>
       </Alert.Content>
     </Alert>
   );

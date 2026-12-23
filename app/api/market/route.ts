@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getMarket } from "@/lib/coingecko";
+import { getMarket } from "@/lib/coingecko/market";
 
 export const revalidate = 120;
 

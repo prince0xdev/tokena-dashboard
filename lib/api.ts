@@ -11,7 +11,9 @@ export function useApi<T>(url: string | null) {
     if (!url || answers.has(url)) return;
     const stop = new AbortController();
     fetch(url, { signal: stop.signal })
-      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
+      .then((response) =>
+        response.ok ? response.json() : Promise.reject(new Error(String(response.status))),
+      )
       .then((data: T) => {
         answers.set(url, data);
         setResult({ url, data });
@@ -21,6 +23,8 @@ export function useApi<T>(url: string | null) {
       });
     return () => stop.abort();
   }, [url]);
-  const data = url ? ((answers.get(url) as T | undefined) ?? (result?.url === url ? result.data : undefined)) : undefined;
+  const data = url
+    ? ((answers.get(url) as T | undefined) ?? (result?.url === url ? result.data : undefined))
+    : undefined;
   return { data, failed: !data && result?.url === url && !!result?.failed };
 }

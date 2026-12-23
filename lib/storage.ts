@@ -38,7 +38,11 @@ function read<T>(key: string, fallback: T): T {
 
 /** Like useState, but remembered. The server and the first render use `fallback`, which must be a constant. */
 export function useStored<T>(key: string, fallback: T) {
-  const value = useSyncExternalStore(subscribe, () => read(key, fallback), () => fallback);
+  const value = useSyncExternalStore(
+    subscribe,
+    () => read(key, fallback),
+    () => fallback,
+  );
   const set = useCallback(
     (change: (previous: T) => T) => {
       const next = change(read(key, fallback));
@@ -56,13 +60,11 @@ export function useStored<T>(key: string, fallback: T) {
   return [value, set] as const;
 }
 
-const NO_FAVORITES: string[] = [];
-export function useFavorites() {
-  const [favorites, set] = useStored("tokena:favorites", NO_FAVORITES);
-  const toggle = useCallback((id: string) => set((list) => (list.includes(id) ? list.filter((other) => other !== id) : [...list, id])), [set]);
-  return { favorites, toggle };
-}
-
 const noSubscription = () => () => {};
 /** False on the server and during the first render, then true. */
-export const useMounted = () => useSyncExternalStore(noSubscription, () => true, () => false);
+export const useMounted = () =>
+  useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  );

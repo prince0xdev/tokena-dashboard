@@ -8,17 +8,29 @@ A financial dashboard with live crypto prices, built from a Figma design.
 
 ## What it does
 
-- **Trending.** The coins people search for most today.
-- **Market.** The 100 largest coins with their price, 24 hour change, volume, market cap and last 7 days. Search, categories, sorting and pages all work.
-- **Coin details.** Press a coin to see its price chart over 1 day, 7 days, 30 days or 1 year, its key figures and its description. Each coin has its own link, such as `/?coin=bitcoin`.
-- **Favorites.** Kept in your browser, there is no account.
-- **Four currencies.** US dollar, euro, CFA franc and naira.
-- **Light and dark themes**, on a computer or a phone.
+| Page          | What you can do                                                                     |
+| ------------- | ----------------------------------------------------------------------------------- |
+| Dashboard     | Follow 100 coins with live prices, search, sort, open a chart, deposit and withdraw |
+| News          | Read, like and save short guides, by topic                                          |
+| Activities    | Search every payment and download the list                                          |
+| Card          | Try a payment, freeze a card, change its limit                                      |
+| Reports       | See the balance, the income and the spending over 1, 3 or 6 months                  |
+| Notifications | Read, filter and delete what happened on the account                                |
+| Billing       | Change the plan                                                                     |
+| Invoices      | Create, pay and download invoices                                                   |
+| Help Center   | Search the answers or write to the support                                          |
+| Settings      | Change the profile, the alerts, the currency and the theme                          |
 
-The balance, the wallet button and John Doe are examples from the design. The other menu pages are not built yet and say so.
+**Coin prices are real, the money is a simulation.** The account of John Doe is an example kept in your browser. The pages share it: a payment on the Card page changes the balance, the activities, the reports and the notifications. "Start the demo again" in the settings brings everything back.
 
-| Coin details | Dark theme | Phone |
-| --- | --- | --- |
+The site has a light and a dark theme, four currencies (US dollar, euro, CFA franc and naira), and works on a phone.
+
+| Reports                      | Card                   | News                   |
+| ---------------------------- | ---------------------- | ---------------------- |
+| ![Reports](docs/reports.png) | ![Card](docs/card.png) | ![News](docs/news.png) |
+
+| Coin details                      | Dark theme                   | Phone                                |
+| --------------------------------- | ---------------------------- | ------------------------------------ |
 | ![Bitcoin details](docs/coin.png) | ![Dark theme](docs/dark.png) | ![Tokena on a phone](docs/phone.png) |
 
 ## Run it
@@ -34,35 +46,36 @@ Then open http://localhost:3000.
 
 The site works without a key. CoinGecko accepts more requests with one: copy `.env.example` to `.env.local` and add a [free demo key](https://www.coingecko.com/en/api). On Vercel, add `COINGECKO_API_KEY` to the environment variables of the project.
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Starts the site for development |
-| `npm run check` | Checks the types and the code, then builds the site. Run it before each push |
-| `npm run snapshot` | Updates the saved prices, while `npm run dev` is running |
+| Command            | What it does                                                                             |
+| ------------------ | ---------------------------------------------------------------------------------------- |
+| `npm run dev`      | Starts the site for development                                                          |
+| `npm run format`   | Gives the code the same layout everywhere                                                |
+| `npm run check`    | Checks the types, the layout and the code, then builds the site. Run it before each push |
+| `npm run snapshot` | Updates the saved prices, while `npm run dev` is running                                 |
 
 ## How it is organised
 
 ```
 app/
-  (dashboard)/          Every page inside the menu and the top bar
-    page.tsx            The dashboard, also at /Dashboard
-    [section]/          The menu pages that are not built yet
-  api/coins/[id]/       Details and price history of a coin
-  api/market/           The data of the dashboard as JSON
-  globals.css           Colours and corners of the whole site
+  (dashboard)/          One folder per page, with the menu and the top bar
+  api/                  Coin details, price history and market as JSON
+  *.css                 Colours, corners and scrollbars of the whole site
 components/
-  layout/               Side menu, top bar, "not ready yet" page
-  dashboard/            Balance, trending, search, market table, coin details
-  charts/               Price chart and small 7 day lines
+  ui/                   Parts used by several pages: panel, table, form, window
+  layout/               Side menu and top bar
+  charts/               Price chart, bars and small 7 day lines
+  dashboard/, news/...  One folder per page
+data/                   Example account, articles, plans, questions, saved prices
 lib/
+  coingecko/            The only code that talks to CoinGecko
+  demo/                 The example account: its types, changes and reports
   menu.ts               The entries of the side menu
-  coingecko.ts          The only file that talks to CoinGecko
-  format.ts             Writes prices
-  storage.ts            Remembers favorites and currency in the browser
-data/snapshot.json      Saved prices, used when CoinGecko does not answer
+  storage.ts            Remembers values in the browser
 ```
 
-**To build a menu page**, such as News, create `app/(dashboard)/News/page.tsx`. It replaces the "not ready yet" page by itself.
+Each code file has 100 lines at most. `npm run check` refuses a longer one.
+
+**To change the example account**, edit the files in `data/`. **To add a page**, create `app/(dashboard)/Name/page.tsx` and add it to `lib/menu.ts`.
 
 ## How it works
 
@@ -78,10 +91,10 @@ data/snapshot.json      Saved prices, used when CoinGecko does not answer
 
 ## Versions
 
-| Branch | Content |
-| --- | --- |
-| `main` | The version online |
-| `feat-v2` | The dashboard rebuilt with HeroUI |
+| Branch    | Content                                                         |
+| --------- | --------------------------------------------------------------- |
+| `main`    | The version online                                              |
+| `feat-v2` | The dashboard rebuilt with HeroUI                               |
 | `feat-v1` | The first version, made during a weekly Figma to code challenge |
 
 ## Author

@@ -1,0 +1,26 @@
+/* HeroUI rounds its parts a lot. The design uses the same small corners everywhere. */
+@layer components {
+  .button,
+  .select__trigger,
+  .search-field__group,
+  .pagination__link {
+    border-radius: 0.5rem;
+  }
+  .toggle-button-group .toggle-button:first-child {
+    border-start-start-radius: 0.5rem;
+    border-end-start-radius: 0.5rem;
+  }
+  .toggle-button-group .toggle-button:last-child {
+    border-start-end-radius: 0.5rem;
+    border-end-end-radius: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

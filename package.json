@@ -7,8 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "check": "next typegen && tsc --noEmit && eslint . && next build",
-    "snapshot": "node scripts/snapshot.mjs"
+    "check": "next typegen && tsc --noEmit && prettier --check . && eslint . && next build",
+    "snapshot": "node scripts/snapshot.mjs",
+    "format": "prettier --write ."
   },
   "dependencies": {
     "@heroui/react": "^3.2.9",
@@ -29,6 +30,7 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
+    "prettier": "^3.10.3",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3"
   },

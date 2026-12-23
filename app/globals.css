@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @import "@heroui/styles";
+@import "./corners.css";
+@import "./scrollbar.css";
 
 /* HeroUI reads these variables: the colours of the Figma design are set here, for every component. */
 @layer base {
@@ -21,6 +23,8 @@
 
     --brand-soft: #dbeafe;
     --brand-text: #0060df;
+    --chart-in: #006eff;
+    --chart-out: #e8590c;
     --up: #007a24;
     --up-soft: #dcfce7;
     --down: #cb0101;
@@ -44,6 +48,8 @@
 
     --brand-soft: #12305c;
     --brand-text: #7db5ff;
+    --chart-in: #3d8bff;
+    --chart-out: #e8692a;
     --up: #4ade80;
     --up-soft: #12351f;
     --down: #ff8a8a;
@@ -59,31 +65,4 @@
   --color-up-soft: var(--up-soft);
   --color-down: var(--down);
   --color-down-soft: var(--down-soft);
-}
-
-/* HeroUI rounds its parts a lot. The design uses the same small corners everywhere. */
-@layer components {
-  .button,
-  .select__trigger,
-  .search-field__group,
-  .pagination__link {
-    border-radius: 0.5rem;
-  }
-  .toggle-button-group .toggle-button:first-child {
-    border-start-start-radius: 0.5rem;
-    border-end-start-radius: 0.5rem;
-  }
-  .toggle-button-group .toggle-button:last-child {
-    border-start-end-radius: 0.5rem;
-    border-end-end-radius: 0.5rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-  }
 }
