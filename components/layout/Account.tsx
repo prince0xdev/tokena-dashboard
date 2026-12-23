@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { Avatar, Button, Dropdown, Label } from "@heroui/react";
 import { ChevronDown, LogOut } from "lucide-react";
-import { useWallet } from "@/components/wallet/WalletProvider";
+import { useWallet } from "@/components/wallet/context";
 import { useDemo } from "@/lib/demo/use-demo";
 import { useText } from "@/lib/i18n/text";
 import { MENU } from "@/lib/menu";

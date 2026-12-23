@@ -3,7 +3,7 @@
 import { Button } from "@heroui/react";
 import { WalletMinimal } from "lucide-react";
 import { useDemo } from "@/lib/demo/use-demo";
-import { useWallet } from "./WalletProvider";
+import { useWallet } from "./context";
 import { useText } from "@/lib/i18n/text";
 
 export function WalletButton({ className, onOpen }: { className: string; onOpen?: () => void }) {

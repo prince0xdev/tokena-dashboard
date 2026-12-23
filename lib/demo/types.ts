@@ -93,6 +93,8 @@ export interface Demo {
     email?: string;
     guest?: Profile;
   } | null;
+  /** The last person who signed out. */
+  last?: { email: string; name: string };
   likedNews: string[];
   savedNews: string[];
 }

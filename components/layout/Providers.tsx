@@ -2,6 +2,7 @@
 
 import { ThemeProvider } from "next-themes";
 import { Toast } from "@heroui/react";
+import { WalletProvider } from "@/components/wallet/WalletProvider";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -11,7 +12,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       enableSystem={false}
       disableTransitionOnChange
     >
-      {children}
+      <WalletProvider>{children}</WalletProvider>
       <Toast.Provider placement="bottom" />
     </ThemeProvider>
   );

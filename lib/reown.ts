@@ -19,7 +19,14 @@ export const wallet = createAppKit({
     url: window.location.origin,
     icons: [`${window.location.origin}/favicon.ico`],
   },
-  features: { email: true, socials: ["google", "github"], analytics: false, swaps: false, onramp: false },
+  features: {
+    reownAuthentication: true,
+    email: true,
+    socials: ["google", "github"],
+    analytics: false,
+    swaps: false,
+    onramp: false,
+  },
   themeVariables: {
     "--apkt-accent": "#006eff",
     "--apkt-font-family": "var(--font-mona), sans-serif",

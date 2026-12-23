@@ -10,7 +10,7 @@ A financial dashboard with live crypto prices, built from a Figma design.
 
 | Page          | What you can do                                                                             |
 | ------------- | ------------------------------------------------------------------------------------------- |
-| Sign in       | Sign in or create an account with an email or Google. This is a simulation                  |
+| Sign in       | Sign in or create an account with Google, a wallet or a code sent by email                  |
 | Welcome       | Answer 4 questions: the use, the team, the currency and the design of the card              |
 | Dashboard     | Follow 100 coins with live prices, search, sort, open a chart, deposit and withdraw         |
 | News          | Read, like and save short guides, by topic                                                  |
@@ -27,7 +27,7 @@ A financial dashboard with live crypto prices, built from a Figma design.
 
 **Deposits and wallets use real services in test mode.** A deposit opens the test page of [FedaPay](https://fedapay.com): the number `0166000001` pays, any other number is refused. Connect Wallet opens [Reown](https://reown.com) with an email, Google, GitHub or a wallet such as MetaMask, on Sepolia, a network where coins are free and worth nothing. After a sign in with Google, GitHub or an email, the account shows the name and the email of the person. John Doe comes back when they sign out.
 
-**The sign in page is a simulation too.** Any email and password work, the password is never stored, and the dashboard stays open to every visitor.
+**Accounts are kept by [Reown Authentication](https://docs.reown.com/cloud/reown-authentication).** The sign in and sign up pages use it with Google, a wallet or a 6 digit code sent by email, so there is no password. Each person then appears in the Reown dashboard, under Authentication. The money stays an example, kept in the browser, and the dashboard stays open to visitors without an account.
 
 **The site speaks English and French.** It starts in the language of the browser, and the button at the top right changes it. A link such as `/fr/Card` opens a page in French.
 

@@ -1,31 +1,36 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { toast } from "@heroui/react";
 import { useTheme } from "next-themes";
 import { useDemo } from "@/lib/demo/use-demo";
 import { connectWallet, disconnectWallet } from "@/lib/demo/wallet";
 import { fill } from "@/lib/i18n/fill";
 import { useText } from "@/lib/i18n/text";
-
-const WalletContext = createContext({ open: () => {}, signOut: () => {} });
-export const useWallet = () => useContext(WalletContext);
+import { WalletContext } from "./context";
 
 /** Loads the wallet window when it is asked for, or when a wallet was connected during the last visit. */
 export function WalletProvider({ children }: { children: React.ReactNode }) {
   const [{ wallet }, change] = useDemo();
   const { resolvedTheme } = useTheme();
   const texts = useText().t.money.wallet;
+  const typedName = useRef<string>(undefined);
+  const isLeaving = useRef(false);
   const loading = useRef<Promise<(typeof import("@/lib/reown"))["wallet"]> | null>(null);
 
   const load = useCallback(() => {
     loading.current ??= import("@/lib/reown").then(({ wallet: modal }) => {
       modal.subscribeAccount(({ status, address, embeddedWalletInfo }) => {
         if (status !== "connected" && status !== "disconnected") return;
+        if (status === "connected" && isLeaving.current) return;
         const { email, username } = embeddedWalletInfo?.user ?? {};
         change((demo) => {
           if (status === "disconnected" || !address) return disconnectWallet(demo);
-          const next = connectWallet(demo, address, email ? { email, username } : undefined);
+          const next = connectWallet(
+            demo,
+            address,
+            email ? { email, username, typed: typedName.current } : undefined,
+          );
           if (email && email !== demo.wallet?.email)
             toast.success(fill(texts.signedIn, { name: next.profile.name }));
           else if (!demo.wallet) toast.success(texts.connected);
@@ -37,6 +42,21 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     return loading.current;
   }, [change, texts]);
 
+  const signIn = useCallback(
+    async (name?: string) => {
+      typedName.current = name;
+      try {
+        const modal = await load();
+        await modal.ready();
+        return await import("@/lib/sign-in");
+      } catch (error) {
+        loading.current = null;
+        throw error;
+      }
+    },
+    [load],
+  );
+
   const isConnected = wallet !== null;
   useEffect(() => {
     if (isConnected) load().catch(() => {});
@@ -44,6 +64,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo(
     () => ({
+      signIn,
       open: async () => {
         try {
           const modal = await load();
@@ -58,13 +79,19 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       },
       signOut: async () => {
         if (!isConnected) return;
+        isLeaving.current = true;
         change(disconnectWallet);
-        const modal = await load();
-        await modal.ready();
-        await modal.disconnect();
+        try {
+          const modal = await load();
+          await modal.ready();
+          const { leave } = await import("@/lib/sign-in");
+          await leave(() => modal.disconnect());
+        } finally {
+          isLeaving.current = false;
+        }
       },
     }),
-    [load, change, isConnected, resolvedTheme, texts],
+    [load, signIn, change, isConnected, resolvedTheme, texts],
   );
   return <WalletContext value={value}>{children}</WalletContext>;
 }

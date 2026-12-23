@@ -4,6 +4,8 @@ import type { Demo } from "./types";
 export interface Person {
   email: string;
   username?: string | null;
+  /** The name typed when the account was created. */
+  typed?: string;
 }
 
 /** "ada.lovelace@mail.com" becomes "Ada Lovelace" when the sign in gives no name. */
@@ -23,9 +25,20 @@ export function connectWallet(demo: Demo, address: string, person?: Person): Dem
   if (person && person.email === wallet?.email) return { ...demo, wallet: { ...wallet, address } };
   const guest = wallet?.guest ?? demo.profile;
   if (!person) return { ...demo, profile: guest, wallet: { address } };
-  const profile = { name: nameOf(person), email: person.email, phone: guest.phone, team: guest.team };
+  const known = demo.last?.email === person.email ? demo.last.name : undefined;
+  const profile = {
+    name: person.typed || known || nameOf(person),
+    email: person.email,
+    phone: guest.phone,
+    team: guest.team,
+  };
   return { ...demo, profile, wallet: { address, email: person.email, guest } };
 }
 
-export const disconnectWallet = (demo: Demo): Demo =>
-  demo.wallet ? { ...demo, profile: demo.wallet.guest ?? demo.profile, wallet: null } : demo;
+/** The example account comes back. The name is kept for the next sign in with the same email. */
+export function disconnectWallet(demo: Demo): Demo {
+  const { wallet, profile } = demo;
+  if (!wallet) return demo;
+  const last = wallet.email ? { email: wallet.email, name: profile.name } : demo.last;
+  return { ...demo, last, profile: wallet.guest ?? profile, wallet: null };
+}
