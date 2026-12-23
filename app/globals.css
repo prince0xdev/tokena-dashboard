@@ -1,158 +1,81 @@
 @import "tailwindcss";
 @import "@heroui/styles";
 
-/* HeroUI reads these variables, so this is where the look of the whole site is set. */
+/* HeroUI reads these variables: the colours of the Figma design are set here, for every component. */
 @layer base {
   :root,
   [data-theme="light"] {
-    --radius: 0.625rem;
-    --accent: #0a5cff;
+    --radius: 0.5rem;
+    --accent: #006eff;
     --accent-foreground: #fff;
-    --background: #f4f6fa;
-    --foreground: #0b1530;
-    --muted: #5a6684;
-    --default: #e6eaf3;
-    --default-foreground: var(--foreground);
-    --surface-secondary: #eceff6;
-    --border: #d8deeb;
-    --separator: #e1e6f0;
+    --background: #fff;
+    --foreground: #1d1d1d;
+    --muted: #5f6977;
+    --default: #f3f4f6;
+    --default-foreground: #1d1d1d;
+    --surface-secondary: #f3f4f6;
+    --border: #d1d5db;
+    --separator: #d1d5db;
     --surface-shadow: none;
-    --field-shadow: 0 0 0 1px var(--border);
+    --field-shadow: 0 0 0 1px #687280;
 
-    /* A price going up is blue, going down is coral. Three strengths each, grey when flat. */
-    --up: #0a50e0;
-    --down: #c0321a;
-    --flat: var(--muted);
-    --map-0: #dde2ec;
-    --map-0-ink: #0b1530;
-    --map-up-1: #c2d7ff;
-    --map-up-1-ink: #0b1530;
-    --map-up-2: #7eaaff;
-    --map-up-2-ink: #0b1530;
-    --map-up-3: #0a5cff;
-    --map-up-3-ink: #fff;
-    --map-down-1: #ffd2c7;
-    --map-down-1-ink: #35100a;
-    --map-down-2: #ff9b84;
-    --map-down-2-ink: #35100a;
-    --map-down-3: #c9361d;
-    --map-down-3-ink: #fff;
+    --brand-soft: #dbeafe;
+    --brand-text: #0060df;
+    --up: #007a24;
+    --up-soft: #dcfce7;
+    --down: #cb0101;
+    --down-soft: #fee2e2;
   }
 
   [data-theme="dark"] {
-    --background: #0a0f1d;
-    --foreground: #eef2fb;
-    --muted: #97a3c0;
-    --default: #1d2640;
-    --default-foreground: var(--foreground);
-    --surface: #121a2e;
-    --surface-secondary: #172038;
-    --overlay: #121a2e;
-    --field-background: #121a2e;
-    --segment: #2b375a;
-    --border: #26314f;
-    --separator: #1f2943;
+    --background: #14181f;
+    --foreground: #f3f4f6;
+    --muted: #a3adbb;
+    --default: #262c37;
+    --default-foreground: #f3f4f6;
+    --surface: #14181f;
+    --surface-secondary: #1f252f;
+    --overlay: #1b212a;
+    --field-background: #14181f;
+    --border: #343c49;
+    --separator: #343c49;
     --surface-shadow: none;
-    --field-shadow: 0 0 0 1px var(--border);
+    --field-shadow: 0 0 0 1px #566070;
 
-    --up: #5a90ff;
-    --down: #f0694f;
-    --map-0: #26304a;
-    --map-0-ink: #eef2fb;
-    --map-up-1: #16336f;
-    --map-up-1-ink: #eef2fb;
-    --map-up-2: #1c4cb0;
-    --map-up-2-ink: #fff;
-    --map-up-3: #2468f5;
-    --map-up-3-ink: #fff;
-    --map-down-1: #55221a;
-    --map-down-1-ink: #ffe9e4;
-    --map-down-2: #8a3020;
-    --map-down-2-ink: #fff;
-    --map-down-3: #cc3f24;
-    --map-down-3-ink: #fff;
+    --brand-soft: #12305c;
+    --brand-text: #7db5ff;
+    --up: #4ade80;
+    --up-soft: #12351f;
+    --down: #ff8a8a;
+    --down-soft: #451a1a;
   }
 }
 
 @theme inline {
   --font-sans: var(--font-mona);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-text: var(--brand-text);
   --color-up: var(--up);
+  --color-up-soft: var(--up-soft);
   --color-down: var(--down);
-  --color-flat: var(--flat);
+  --color-down-soft: var(--down-soft);
 }
 
-@layer utilities {
-  /* Mona Sans has a width axis: titles use its wide end. */
-  .wide {
-    font-stretch: 118%;
-    letter-spacing: -0.025em;
-  }
-  .page {
-    margin-inline: auto;
-    width: 100%;
-    max-width: 88rem;
-    padding-inline: clamp(1rem, 3vw, 2.5rem);
-  }
-}
-
-/* HeroUI buttons are pills. Here they share the soft corners of the tiles. */
+/* HeroUI rounds its parts a lot. The design uses the same small corners everywhere. */
 @layer components {
   .button,
-  .toggle-button,
-  .toggle-button-group {
-    border-radius: 0.75rem;
-  }
-  .toggle-button-group .toggle-button {
-    border-radius: 0;
+  .select__trigger,
+  .search-field__group,
+  .pagination__link {
+    border-radius: 0.5rem;
   }
   .toggle-button-group .toggle-button:first-child {
-    border-start-start-radius: 0.75rem;
-    border-end-start-radius: 0.75rem;
+    border-start-start-radius: 0.5rem;
+    border-end-start-radius: 0.5rem;
   }
   .toggle-button-group .toggle-button:last-child {
-    border-start-end-radius: 0.75rem;
-    border-end-end-radius: 0.75rem;
-  }
-}
-
-/* The map is wide on a computer and tall on a phone: one is drawn for each, and one is shown. */
-@layer components {
-  .map-tile {
-    position: absolute;
-    display: block;
-    inset: 1px;
-    container-type: size;
-    overflow: hidden;
-    border-radius: 0.375rem;
-    text-align: start;
-    transition: filter 0.15s;
-  }
-  .map-tile:hover {
-    filter: brightness(1.06);
-  }
-  .map-tile:focus-visible {
-    outline: 3px solid var(--foreground);
-    outline-offset: -3px;
-  }
-  .map-label {
-    position: absolute;
-    inset: 0 0 auto;
-    display: flex;
-    flex-direction: column;
-    padding: clamp(0.25rem, 6cqmin, 1.5rem);
-    font-size: clamp(0.6875rem, 17cqmin, 1.125rem);
-    line-height: 1.2;
-  }
-  /* A tile too small for its text shows it in the tooltip and the table instead. */
-  @container (width < 34px) or (height < 22px) {
-    .map-label {
-      display: none;
-    }
-  }
-  @container (height < 44px) or (width < 48px) {
-    .map-change {
-      display: none;
-    }
+    border-start-end-radius: 0.5rem;
+    border-end-end-radius: 0.5rem;
   }
 }
 

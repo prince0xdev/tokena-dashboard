@@ -17,7 +17,6 @@ export function money(dollars: number, currency: Currency, rates: Rates, short =
   return new Intl.NumberFormat("en-US", { style: "currency", currency, currencyDisplay: "narrowSymbol", ...digits }).format(value);
 }
 
-export const percent = (value: number, digits = 1) => `${Math.abs(value).toFixed(digits)}%`;
 export const amount = (value: number, short = false) => new Intl.NumberFormat("en-US", short ? { notation: "compact", maximumFractionDigits: 2 } : { maximumFractionDigits: 8 }).format(value);
 
 /** A change that would be shown as 0.0% counts as flat. */

@@ -63,11 +63,6 @@ export function useFavorites() {
   return { favorites, toggle };
 }
 
-/** How much of each coin the visitor owns. */
-export type Holdings = Record<string, number>;
-const NO_HOLDINGS: Holdings = {};
-export const useHoldings = () => useStored("tokena:holdings", NO_HOLDINGS);
-
 const noSubscription = () => () => {};
 /** False on the server and during the first render, then true. */
 export const useMounted = () => useSyncExternalStore(noSubscription, () => true, () => false);
