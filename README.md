@@ -8,26 +8,26 @@ A financial dashboard with live crypto prices, built from a Figma design.
 
 ## What it does
 
-| Page          | What you can do                                                                     |
-| ------------- | ----------------------------------------------------------------------------------- |
-| Dashboard     | Follow 100 coins with live prices, search, sort, open a chart, deposit and withdraw |
-| News          | Read, like and save short guides, by topic                                          |
-| Activities    | Search every payment and download the list                                          |
-| Card          | Turn a 3D card, choose one of 4 designs, try a payment, freeze it, change its limit |
-| Reports       | See the balance, the income and the spending over 1, 3 or 6 months                  |
-| Notifications | Read, filter and delete what happened on the account                                |
-| Billing       | Change the plan                                                                     |
-| Invoices      | Create, pay and download invoices                                                   |
-| Help Center   | Search the answers or write to the support                                          |
-| Settings      | Change the profile, the alerts, the currency and the theme                          |
+| Page          | What you can do                                                                             |
+| ------------- | ------------------------------------------------------------------------------------------- |
+| Dashboard     | Follow 100 coins with live prices, search, sort, open a chart, deposit and withdraw         |
+| News          | Read, like and save short guides, by topic                                                  |
+| Activities    | Search every payment and download the list                                                  |
+| Card          | Spin a 3D card by hand, choose one of 4 designs, try a payment, freeze it, change its limit |
+| Reports       | See the balance, the income and the spending over 1, 3 or 6 months                          |
+| Notifications | Read, filter and delete what happened on the account                                        |
+| Billing       | Change the plan                                                                             |
+| Invoices      | Create, pay and download invoices                                                           |
+| Help Center   | Search the answers or write to the support                                                  |
+| Settings      | Change the profile, the alerts, the currency and the theme                                  |
 
 **Coin prices are real, the money is a simulation.** The account of John Doe is an example kept in your browser. The pages share it: a payment on the Card page changes the balance, the activities, the reports and the notifications. "Start the demo again" in the settings brings everything back.
 
 The site has a light and a dark theme, four currencies (US dollar, euro, CFA franc and naira), and works on a phone.
 
-| Reports                      | Card                   | Turn a 3D card, choose one of 4 designs, try a payment, freeze it, change its limit |
-| ---------------------------- | ---------------------- | ----------------------------------------------------------------------------------- |
-| ![Reports](docs/reports.png) | ![Card](docs/card.png) | ![News](docs/news.png)                                                              |
+| Reports                      | Card                   | Spin a 3D card by hand, choose one of 4 designs, try a payment, freeze it, change its limit |
+| ---------------------------- | ---------------------- | ------------------------------------------------------------------------------------------- |
+| ![Reports](docs/reports.png) | ![Card](docs/card.png) | ![News](docs/news.png)                                                                      |
 
 | Coin details                      | Dark theme                   | Phone                                |
 | --------------------------------- | ---------------------------- | ------------------------------------ |

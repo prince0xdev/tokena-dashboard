@@ -1,8 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@heroui/react";
-import { Eye, EyeOff, ShoppingBag } from "lucide-react";
 import { Empty } from "@/components/ui/Empty";
 import { Filter } from "@/components/ui/Filter";
 import { Money } from "@/components/ui/Money";
@@ -12,6 +10,7 @@ import { fullDate } from "@/lib/demo/dates";
 import { lastDays, moneyOut } from "@/lib/demo/reports";
 import type { PaymentCard } from "@/lib/demo/types";
 import { useDemo } from "@/lib/demo/use-demo";
+import { CardActions } from "./CardActions";
 import { CardControls } from "./CardControls";
 import { Card3D } from "./Card3D";
 import { DesignPicker } from "./DesignPicker";
@@ -21,6 +20,7 @@ export function Cards() {
   const [{ cards, transactions, profile }, change] = useDemo();
   const [id, setId] = useState(cards[0].id);
   const [isVisible, setVisible] = useState(false);
+  const [isFlipped, setFlipped] = useState(false);
   const [isPaying, setPaying] = useState(false);
 
   const card = cards.find((other) => other.id === id) ?? cards[0];
@@ -28,9 +28,18 @@ export function Cards() {
   const spent = moneyOut(lastDays(payments, 30));
   const names = Object.fromEntries(cards.map(({ id, name }) => [id, name]));
   const update = (edit: Partial<PaymentCard>) => change((demo) => updateCard(demo, card.id, edit));
+  const show = (next: boolean) => {
+    setVisible(next);
+    setFlipped(next);
+  };
+  // The numbers are hidden again as soon as the front is back.
+  const turn = (next: boolean) => {
+    setFlipped(next);
+    if (!next) setVisible(false);
+  };
   const choose = (next: string) => {
     setId(next);
-    setVisible(false);
+    show(false);
   };
 
   return (
@@ -38,17 +47,20 @@ export function Cards() {
       <Filter label="Card" options={names} value={card.id} onChange={choose} />
       <div className="grid gap-6 xl:grid-cols-2">
         <Panel className="flex flex-col justify-center">
-          <Card3D card={card} owner={profile.name} isFlipped={isVisible} />
-          <div className="flex flex-wrap justify-center gap-3">
-            <Button onPress={() => setPaying(true)}>
-              <ShoppingBag />
-              Try a payment
-            </Button>
-            <Button variant="outline" onPress={() => setVisible(!isVisible)}>
-              {isVisible ? <EyeOff /> : <Eye />}
-              {isVisible ? "Hide the numbers" : "Show the numbers"}
-            </Button>
-          </div>
+          <Card3D
+            card={card}
+            owner={profile.name}
+            isFlipped={isFlipped}
+            isVisible={isVisible}
+            onFlip={turn}
+          />
+          <CardActions
+            number={card.number}
+            isVisible={isVisible}
+            onPay={() => setPaying(true)}
+            onTurn={() => turn(!isFlipped)}
+            onShow={show}
+          />
         </Panel>
         <div className="flex flex-col gap-6 [&>:last-child]:flex-1">
           <Panel title="Design">

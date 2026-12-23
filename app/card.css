@@ -4,6 +4,10 @@
   place-items: center;
   padding: 2.5rem 1rem 3.5rem;
   touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 .card-scene {
   --turn: -14deg;
@@ -42,16 +46,20 @@
   animation: none;
 }
 .card-flip {
+  transform: rotateY(calc(var(--turns, 0) * 180deg + var(--drag, 0deg)));
   transition: transform 0.9s cubic-bezier(0.3, 1.2, 0.4, 1);
+  animation: card-enter 2s cubic-bezier(0.3, 0.1, 0.2, 1);
 }
-.card-flip[data-flipped="true"] {
-  transform: rotateY(180deg);
+.card-stage:active {
+  cursor: grabbing;
+}
+.card-scene[data-dragged] .card-flip {
+  transition: none;
 }
 .card-face {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  backface-visibility: hidden;
 }
 .card-face > * {
   backface-visibility: hidden;
@@ -104,13 +112,20 @@
   background: rgb(8 18 40 / 0.35);
   filter: blur(18px);
 }
+/* The card makes one full turn when the page opens, which shows that it has a back. */
+@keyframes card-enter {
+  from {
+    transform: rotateY(-360deg);
+  }
+}
 @keyframes card-float {
   50% {
     transform: translateY(-12px) rotateX(calc(var(--lean) - 4deg)) rotateY(calc(var(--turn) + 9deg));
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .card-tilt {
+  .card-tilt,
+  .card-flip {
     animation: none;
   }
 }
