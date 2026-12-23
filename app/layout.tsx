@@ -6,7 +6,7 @@ import { Providers } from "@/components/layout/Providers";
 const mona = Mona_Sans({ subsets: ["latin"], variable: "--font-mona" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://figma2code-week3-ed2.vercel.app"),
+  metadataBase: new URL("https://tokena-alpha.vercel.app"),
   title: { default: "Tokena | Financial App", template: "%s | Tokena" },
   description: "A financial dashboard with live crypto prices, trending coins and the details of each coin.",
   openGraph: { siteName: "Tokena", type: "website", url: "/" },

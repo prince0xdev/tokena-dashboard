@@ -4,7 +4,7 @@ A financial dashboard with live crypto prices, built from a Figma design.
 
 ![The Tokena dashboard](docs/dashboard.png)
 
-**Live site:** https://figma2code-week3-ed2.vercel.app
+**Live site:** https://tokena-alpha.vercel.app
 
 ## What it does
 
