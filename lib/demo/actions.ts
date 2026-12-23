@@ -6,13 +6,13 @@ let count = 0;
 export const newId = () => `${Date.now().toString(36)}-${count++}`;
 const now = () => new Date().toISOString();
 
-type NewTransaction = Omit<Transaction, "id" | "date">;
+type NewTransaction = Omit<Transaction, "id" | "date"> & { id?: string };
 type NewNotice = Omit<Notice, "id" | "date" | "read">;
 
 export const record = (demo: Demo, transaction: NewTransaction): Demo => ({
   ...demo,
   balance: demo.balance + transaction.amount,
-  transactions: [{ ...transaction, id: newId(), date: now() }, ...demo.transactions],
+  transactions: [{ id: newId(), date: now(), ...transaction }, ...demo.transactions],
 });
 
 /** Adds a notification, unless this kind is turned off in the settings. */

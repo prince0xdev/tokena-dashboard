@@ -41,7 +41,7 @@ export function SideBar({ onNavigate }: { onNavigate?: () => void }) {
         </ul>
       </nav>
       <div className="flex shrink-0 flex-col gap-3 border-t border-border p-4">
-        <WalletButton className="w-full md:hidden" />
+        <WalletButton className="w-full md:hidden" onOpen={onNavigate} />
         <Account onNavigate={onNavigate} />
       </div>
     </div>

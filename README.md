@@ -23,7 +23,9 @@ A financial dashboard with live crypto prices, built from a Figma design.
 | Help Center   | Search the answers or write to the support                                                  |
 | Settings      | Change the profile, the alerts, the currency and the theme                                  |
 
-**Coin prices are real, the money is a simulation.** The account of John Doe is an example kept in your browser. The pages share it: a payment on the Card page changes the balance, the activities, the reports and the notifications. "Start the demo again" in the settings brings everything back.
+**Coin prices are real, the money is a simulation.** The account of John Doe is an example kept in your browser, and the pages share it: a payment on the Card page changes the balance, the activities, the reports and the notifications.
+
+**Deposits and wallets use real services in test mode.** A deposit opens the test page of [FedaPay](https://fedapay.com): the number `0166000001` pays, any other number is refused. Connect Wallet opens [Reown](https://reown.com) with an email, Google, GitHub or a wallet such as MetaMask, on Sepolia, a network where coins are free and worth nothing.
 
 **Signing in is a simulation too.** Any email and password work, the password is never stored, and the dashboard stays open to every visitor.
 
@@ -50,7 +52,14 @@ npm run dev
 
 Then open http://localhost:3000.
 
-The site works without a key. CoinGecko accepts more requests with one: copy `.env.example` to `.env.local` and add a [free demo key](https://www.coingecko.com/en/api). On Vercel, add `COINGECKO_API_KEY` to the environment variables of the project.
+Two keys can be added. Copy `.env.example` to `.env.local` for your computer, or add them to the environment variables on Vercel. Both stay on the server.
+
+| Key                  | Use                                                                                                         |
+| -------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `FEDAPAY_SECRET_KEY` | Needed for the deposits. The `sk_sandbox` key of a free [FedaPay test account](https://sandbox.fedapay.com) |
+| `COINGECKO_API_KEY`  | Optional. CoinGecko accepts more requests with a [free demo key](https://www.coingecko.com/en/api)          |
+
+The Reown project number in `lib/reown.ts` is public. Replace it with yours, from the [Reown dashboard](https://dashboard.reown.com).
 
 | Command            | What it does                                                                             |
 | ------------------ | ---------------------------------------------------------------------------------------- |
@@ -75,6 +84,8 @@ components/
 data/                   Example account, articles, plans, questions, saved prices
 lib/
   coingecko/            The only code that talks to CoinGecko
+  fedapay.ts            The only code that talks to FedaPay
+  reown.ts              The wallet window
   demo/                 The example account: its types, changes and reports
   menu.ts               The entries of the side menu
   storage.ts            Remembers values in the browser
@@ -90,13 +101,17 @@ Each code file has 100 lines at most. `npm run check` refuses a longer one.
 
 **Prices are read on the server.** The key never reaches the browser, and the page is kept for 2 minutes. A thousand visitors cost CoinGecko the same as one.
 
+**A deposit is checked on the server.** The browser asks for a payment, the visitor pays at FedaPay, then the server asks FedaPay for the real state of the payment. The address of the page is not trusted, and a payment is added once only. The code refuses any key that is not a test key.
+
+**The wallet window is loaded on the first click**, so the pages stay light.
+
 **If CoinGecko does not answer**, the live site keeps showing its last good page. In development, and when the site is built, it uses `data/snapshot.json` and says so at the top of the page.
 
 **Amounts are stored in dollars** and converted when they are shown. CoinGecko does not list the CFA franc, so it is computed from the euro at the fixed rate of 655.957.
 
 ## Built with
 
-[Next.js 16](https://nextjs.org), [React 19](https://react.dev), [HeroUI 3](https://heroui.com), [Tailwind CSS 4](https://tailwindcss.com), TypeScript and the [CoinGecko API](https://www.coingecko.com/en/api). The charts are written for this project, without a chart library.
+[Next.js 16](https://nextjs.org), [React 19](https://react.dev), [HeroUI 3](https://heroui.com), [Tailwind CSS 4](https://tailwindcss.com), TypeScript, [FedaPay](https://docs.fedapay.com), [Reown AppKit](https://docs.reown.com) and the [CoinGecko API](https://www.coingecko.com/en/api). The charts are written for this project, without a chart library.
 
 ## Versions
 

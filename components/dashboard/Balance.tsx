@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Button, Card } from "@heroui/react";
 import { MoveDown, MoveUp } from "lucide-react";
-import { TransferWindow, type Transfer } from "@/components/wallet/TransferWindow";
+import { DepositWindow } from "@/components/deposit/DepositWindow";
+import { WithdrawWindow } from "@/components/wallet/WithdrawWindow";
 import { useMoney } from "@/lib/currency";
 import { monthChange } from "@/lib/demo/reports";
 import { useDemo } from "@/lib/demo/use-demo";
@@ -12,7 +13,7 @@ import { Change } from "./Change";
 export function Balance() {
   const write = useMoney();
   const [demo] = useDemo();
-  const [transfer, setTransfer] = useState<Transfer | null>(null);
+  const [transfer, setTransfer] = useState<"deposit" | "withdrawal" | null>(null);
   return (
     <Card className="w-full gap-3 rounded-lg border border-border p-4 xl:w-[36%]">
       <Card.Header>
@@ -35,7 +36,8 @@ export function Balance() {
           Withdraw
         </Button>
       </Card.Footer>
-      <TransferWindow transfer={transfer} onClose={() => setTransfer(null)} />
+      <DepositWindow isOpen={transfer === "deposit"} onClose={() => setTransfer(null)} />
+      <WithdrawWindow isOpen={transfer === "withdrawal"} onClose={() => setTransfer(null)} />
     </Card>
   );
 }

@@ -1,6 +1,6 @@
 {
   "name": "tokena",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -15,6 +15,9 @@
     "@heroui/react": "^3.2.9",
     "@heroui/styles": "^3.2.9",
     "@internationalized/date": "^3.12.4",
+    "@reown/appkit": "^2.0.0",
+    "@reown/appkit-adapter-ethers": "^2.0.0",
+    "ethers": "^6.18.0",
     "lucide-react": "^1.96.0",
     "next": "^16.5.3",
     "next-themes": "^0.4.6",
@@ -36,5 +39,11 @@
   },
   "engines": {
     "node": "24.x"
+  },
+  "overrides": {
+    "es-toolkit": "^1.54.0",
+    "@reown/appkit": {
+      "semver": "^7.8.6"
+    }
   }
 }

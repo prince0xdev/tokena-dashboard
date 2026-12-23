@@ -9,11 +9,14 @@ interface Props {
   onClose: () => void;
   onSubmit: () => void;
   isReady: boolean;
+  /** Keeps the window open after the form is sent. */
+  staysOpen?: boolean;
   children: React.ReactNode;
 }
 
-/** A window with a form. It closes by itself once the form is sent. */
-export function FormWindow({ title, submit, isOpen, onClose, onSubmit, isReady, children }: Props) {
+/** A window with a form. It closes by itself once the form is sent, unless `staysOpen`. */
+export function FormWindow(props: Props) {
+  const { title, submit, isOpen, onClose, onSubmit, isReady, staysOpen, children } = props;
   const id = useId();
   const footer = (
     <>
@@ -34,7 +37,7 @@ export function FormWindow({ title, submit, isOpen, onClose, onSubmit, isReady, 
           event.preventDefault();
           if (!isReady) return;
           onSubmit();
-          onClose();
+          if (!staysOpen) onClose();
         }}
       >
         {children}
