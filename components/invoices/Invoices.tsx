@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@heroui/react";
 import { Plus } from "lucide-react";
 import { DataTable } from "@/components/ui/DataTable";
@@ -11,8 +12,7 @@ import { useMoney } from "@/lib/currency";
 import { useDates } from "@/lib/demo/dates";
 import { useSay } from "@/lib/demo/say";
 import type { Invoice } from "@/lib/demo/types";
-import { useAccount } from "@/lib/account/store";
-import { useText } from "@/lib/i18n/text";
+import { useAccount } from "@/lib/stores/account";
 import type { Messages } from "@/messages";
 import { columns, statusOf } from "./columns";
 import { InvoiceWindow } from "./InvoiceWindow";
@@ -23,8 +23,7 @@ const total = (list: Invoice[]) => list.reduce((sum, { amount }) => sum + amount
 
 export function Invoices() {
   const write = useMoney();
-  const { t } = useText();
-  const texts = t.invoices;
+  const { t } = useTranslation();
   const { say } = useSay();
   const { longDate } = useDates();
   const { invoices } = useAccount();
@@ -45,25 +44,30 @@ export function Invoices() {
   return (
     <>
       <div className="grid gap-4 md:grid-cols-3">
-        <Stat name={texts.toPay} value={write(total(open.filter(({ way }) => way === "received")))} />
-        <Stat name={texts.waiting} value={write(total(open.filter(({ way }) => way === "sent")))} />
-        <Stat name={texts.late} value={String(late.length)} />
+        <Stat name={t("invoices.toPay")} value={write(total(open.filter(({ way }) => way === "received")))} />
+        <Stat name={t("invoices.waiting")} value={write(total(open.filter(({ way }) => way === "sent")))} />
+        <Stat name={t("invoices.late")} value={String(late.length)} />
       </div>
-      <Filter label={texts.label} options={texts.filters} value={filter} onChange={setFilter} />
+      <Filter
+        label={t("invoices.label")}
+        options={t("invoices.filters", { returnObjects: true })}
+        value={filter}
+        onChange={setFilter}
+      />
       <Panel
-        title={texts.filters[filter]}
+        title={t(`invoices.filters.${filter}`)}
         action={
           <Button onPress={() => setCreating(true)}>
             <Plus />
-            {texts.create}
+            {t("invoices.create")}
           </Button>
         }
       >
         <DataTable
-          label={texts.label}
+          label={t("invoices.label")}
           columns={columns(t, say, longDate)}
           items={shown}
-          emptyText={texts.empty}
+          emptyText={t("invoices.empty")}
           onOpen={({ id }) => setOpenId(id)}
         />
       </Panel>

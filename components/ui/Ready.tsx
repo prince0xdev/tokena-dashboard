@@ -1,7 +1,7 @@
 "use client";
 
 import { Skeleton } from "@heroui/react";
-import { useMounted } from "@/lib/storage";
+import { useMounted } from "@/lib/use-mounted";
 
 /** Waits for the account kept in the browser, which the server cannot read. */
 export function Ready({ children }: { children: React.ReactNode }) {

@@ -1,12 +1,14 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import { Button } from "@heroui/react";
 import { useChangeLang } from "@/lib/account/use-change-lang";
-import { useText } from "@/lib/i18n/text";
+import { useLang } from "@/lib/i18n/use-lang";
 
 /** Shows the language in use. A press goes to the other one. */
 export function LangButton({ className = "" }: { className?: string }) {
-  const { lang, t } = useText();
+  const { t } = useTranslation();
+  const lang = useLang();
   const changeLang = useChangeLang();
   const other = lang === "en" ? "fr" : "en";
   return (
@@ -15,7 +17,7 @@ export function LangButton({ className = "" }: { className?: string }) {
       variant="outline"
       lang={other}
       className={`font-medium text-muted ${className}`}
-      aria-label={t.common.otherLanguage}
+      aria-label={t("common.otherLanguage")}
       onPress={() => changeLang(other)}
     >
       {lang.toUpperCase()}

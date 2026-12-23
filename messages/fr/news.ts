@@ -11,7 +11,7 @@ export const news = {
   noArticle: "Aucun article ne correspond.",
   more: "Voir plus",
   read: "Lire",
-  readArticle: "Lire {title}",
-  like: "Aimer {title}",
-  save: "Enregistrer {title}",
+  readArticle: "Lire {{title}}",
+  like: "Aimer {{title}}",
+  save: "Enregistrer {{title}}",
 } satisfies Messages["news"];

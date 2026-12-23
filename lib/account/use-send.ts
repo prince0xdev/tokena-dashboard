@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "@heroui/react";
 import type { Demo } from "@/lib/demo/demo";
-import { useText } from "@/lib/i18n/text";
+import { getMember, getVisitor, setMember, setVisitor } from "@/lib/stores/account";
 import { Refusal } from "./check";
 import { commands, ROUTES, type Command, type Input } from "./commands";
 import { request } from "./request";
-import { getMember, getVisitor, setMember, setVisitor } from "./store";
 
 /** These show at once and are saved behind. The others wait for the API, because money moves. */
 const QUICK = new Set<Command>([
@@ -50,7 +50,7 @@ export async function refresh() {
 
 /** Gives the function that does an action. It answers true when it is done, and shows why when it is not. */
 export function useSend() {
-  const { errors } = useText().t;
+  const { t } = useTranslation();
   return useCallback(
     async <C extends Command>(name: C, input: Input<C>): Promise<boolean> => {
       const run = (demo: Demo) => commands[name](demo, input as never);
@@ -63,11 +63,11 @@ export function useSend() {
         }
         return true;
       } catch (error) {
-        toast.danger(errors[error instanceof Refusal ? error.code : "notSaved"]);
+        toast.danger(t(`errors.${error instanceof Refusal ? error.code : "notSaved"}`));
         if (member) refresh().catch(() => {});
         return false;
       }
     },
-    [errors],
+    [t],
   );
 }

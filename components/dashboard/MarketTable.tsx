@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Table, type SortDescriptor } from "@heroui/react";
 import { Empty } from "@/components/ui/Empty";
 import { Pages } from "@/components/ui/Pages";
@@ -8,7 +9,6 @@ import { useMoney } from "@/lib/currency";
 import type { Coin } from "@/lib/types";
 import { COLUMNS } from "./columns";
 import { FIRST_ORDER, SortMenu } from "./SortMenu";
-import { useText } from "@/lib/i18n/text";
 
 const ROWS = 10;
 
@@ -26,7 +26,7 @@ interface Props {
 
 export function MarketTable({ coins, emptyText, onOpen }: Props) {
   const write = useMoney();
-  const texts = useText().t.dashboard;
+  const { t } = useTranslation();
   const [sort, setSort] = useState<SortDescriptor>(FIRST_ORDER);
   const [page, setPage] = useState(1);
   const changeSort = (next: SortDescriptor) => {
@@ -39,7 +39,7 @@ export function MarketTable({ coins, emptyText, onOpen }: Props) {
     <section aria-labelledby="market" className="overflow-hidden rounded-lg border border-border">
       <div className="mb-2 flex items-center justify-between p-4">
         <h2 id="market" className="text-lg font-bold">
-          {texts.market}
+          {t("dashboard.market")}
         </h2>
         <SortMenu onSort={changeSort} />
       </div>
@@ -66,10 +66,10 @@ export function MarketTable({ coins, emptyText, onOpen }: Props) {
                   >
                     {({ sortDirection }) =>
                       fixedOrder ? (
-                        texts.columns[id]
+                        t(`dashboard.columns.${id}`)
                       ) : (
                         <Table.SortableColumnHeader sortDirection={sortDirection}>
-                          {texts.columns[id]}
+                          {t(`dashboard.columns.${id}`)}
                         </Table.SortableColumnHeader>
                       )
                     }

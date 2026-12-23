@@ -3,6 +3,7 @@ import { notify, record, settleInvoice } from "@/lib/demo/actions";
 import type { Demo } from "@/lib/demo/demo";
 import { changePlan } from "@/lib/demo/plan";
 import { lastDays, moneyOut } from "@/lib/demo/reports";
+import { PATHS } from "@/lib/routes";
 import { dollars, find, flag, oneOf, refuseIf } from "./check";
 
 export const SHOPS = {
@@ -36,7 +37,7 @@ export const money = {
       amount: -amount,
       method,
     });
-    return notify(sent, { kind: "payments", note: "withdrawn", values: { amount }, href: "/Activities" });
+    return notify(sent, { kind: "payments", note: "withdrawn", values: { amount }, href: PATHS.activities });
   },
 
   /** A refused payment is not an error: it adds a notification and nothing is paid. */
@@ -45,7 +46,7 @@ export const money = {
     const shop = oneOf(input.shop, Object.keys(SHOPS) as Shop[]);
     const { id } = find(demo.cards, input.id);
     const refusal = refusalOf(demo, id, shop, amount);
-    const href = "/Card";
+    const href = PATHS.card;
     if (refusal) {
       const values = { shop: { key: shop }, reason: { key: refusal } } as const;
       return notify(demo, { kind: "security", note: "refused", values, href });

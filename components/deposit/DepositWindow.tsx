@@ -1,24 +1,23 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "@heroui/react";
 import { AmountInput } from "@/components/ui/AmountInput";
 import { FormWindow } from "@/components/ui/FormWindow";
-import { useMoney, useRates } from "@/lib/currency";
-import { amount } from "@/lib/format";
-import { fill } from "@/lib/i18n/fill";
-import { useText } from "@/lib/i18n/text";
 import { Refusal } from "@/lib/account/check";
 import { request } from "@/lib/account/request";
-import { useDeposit, type Deposit } from "@/lib/deposit";
+import { useMoney, useRates } from "@/lib/currency";
 import { MAX_FRANCS, MIN_FRANCS } from "@/lib/deposit-limits";
+import { amount } from "@/lib/format";
+import { useLang } from "@/lib/i18n/use-lang";
+import { useDepositStore, type Deposit } from "@/lib/stores/deposit";
 
 export function DepositWindow({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const write = useMoney();
-  const { lang, t } = useText();
-  const texts = t.money.deposit;
+  const { t } = useTranslation();
+  const lang = useLang();
   const rate = useRates().XOF;
-  const [, remember] = useDeposit();
   const [dollars, setDollars] = useState(NaN);
   const [isLeaving, setLeaving] = useState(false);
   const francs = Math.round(dollars * rate);
@@ -29,19 +28,19 @@ export function DepositWindow({ isOpen, onClose }: { isOpen: boolean; onClose: (
   const pay = async () => {
     try {
       const answer = await request<Deposit & { url: string }>("POST", "/api/deposits", { francs });
-      remember(() => ({ id: answer.id, dollars: answer.dollars }));
+      useDepositStore.setState({ deposit: { id: answer.id, dollars: answer.dollars } });
       setLeaving(true);
       window.location.assign(answer.url);
     } catch (error) {
-      toast.danger(t.errors[error instanceof Refusal ? error.code : "notSaved"]);
+      toast.danger(t(`errors.${error instanceof Refusal ? error.code : "notSaved"}`));
     }
     return false;
   };
 
   return (
     <FormWindow
-      title={texts.title}
-      submit={isLeaving ? texts.opening : texts.submit}
+      title={t("money.deposit.title")}
+      submit={isLeaving ? t("money.deposit.opening") : t("money.deposit.submit")}
       isOpen={isOpen}
       onClose={onClose}
       onSubmit={pay}
@@ -51,15 +50,15 @@ export function DepositWindow({ isOpen, onClose }: { isOpen: boolean; onClose: (
         onChange={setDollars}
         hint={
           wrong
-            ? fill(texts.between, { min: write(MIN_FRANCS / rate), max: write(MAX_FRANCS / rate) })
+            ? t("money.deposit.between", { min: write(MIN_FRANCS / rate), max: write(MAX_FRANCS / rate) })
             : francs > 0
-              ? fill(texts.francs, { francs: amount(francs, lang) })
-              : texts.hint
+              ? t("money.deposit.francs", { francs: amount(francs, lang) })
+              : t("money.deposit.hint")
         }
       />
       <div className="space-y-1 rounded-lg bg-brand-soft p-3 text-sm">
-        <p className="font-semibold text-brand-text">{texts.test}</p>
-        <p>{texts.numbers}</p>
+        <p className="font-semibold text-brand-text">{t("money.deposit.test")}</p>
+        <p>{t("money.deposit.numbers")}</p>
       </div>
     </FormWindow>
   );

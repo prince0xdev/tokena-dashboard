@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "@heroui/react";
 import { Refusal } from "@/lib/account/check";
 import { closeSession, isMember, openSession } from "@/lib/account/session";
-import { getMember } from "@/lib/account/store";
-import { fill } from "@/lib/i18n/fill";
-import { changeLang, useText } from "@/lib/i18n/text";
+import { useLang } from "@/lib/i18n/use-lang";
+import { changeLang } from "@/lib/i18n/use-lang";
+import { getMember } from "@/lib/stores/account";
+import { usePreferences } from "@/lib/stores/preferences";
 
 /** Links Reown, which knows who people are, with our API, which keeps their accounts. */
 export function useReown() {
-  const { lang, t } = useText();
+  const { t } = useTranslation();
+  const lang = useLang();
   const typedName = useRef("");
   const isLeaving = useRef(false);
   const wasIn = useRef(false);
@@ -55,7 +58,7 @@ export function useReown() {
   }, [load]);
 
   const failed = useCallback(
-    (error: unknown) => void toast.danger(t.errors[error instanceof Refusal ? error.code : "notSaved"]),
+    (error: unknown) => void toast.danger(t(`errors.${error instanceof Refusal ? error.code : "notSaved"}`)),
     [t],
   );
 
@@ -63,9 +66,14 @@ export function useReown() {
     const { identity } = await import("@/lib/sign-in");
     const person = identity();
     if (!person || isLeaving.current || isMember(person.address)) return;
-    entering.current ??= openSession({ ...person, name: typedName.current || person.name, lang })
+    entering.current ??= openSession({
+      ...person,
+      name: typedName.current || person.name,
+      lang,
+      ...usePreferences.getState(),
+    })
       .then((account) => {
-        toast.success(fill(t.money.wallet.signedIn, { name: account.profile.name }));
+        toast.success(t("money.wallet.signedIn", { name: account.profile.name }));
         if (account.lang !== lang) changeLang(account.lang);
       })
       .catch((error) => {

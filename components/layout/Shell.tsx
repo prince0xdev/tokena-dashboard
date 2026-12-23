@@ -2,16 +2,16 @@
 
 import { useState } from "react";
 import { usePathname } from "next/navigation";
+import { useTranslation } from "react-i18next";
 import { Drawer } from "@heroui/react";
 import { menuItemOf } from "@/lib/menu";
 import { Header } from "./Header";
 import { SideBar } from "./SideBar";
-import { useText } from "@/lib/i18n/text";
 
 /** The frame of every page. The menu and the top bar stay in place, only the page moves. */
 export function Shell({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const { t } = useText();
+  const { t } = useTranslation();
   const { id } = menuItemOf(usePathname());
   return (
     <div className="flex">
@@ -20,13 +20,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </aside>
       <Drawer.Backdrop isOpen={menuOpen} onOpenChange={setMenuOpen}>
         <Drawer.Content placement="left">
-          <Drawer.Dialog aria-label={t.common.menu} className="w-4/5 max-w-80 p-0">
+          <Drawer.Dialog aria-label={t("common.menu")} className="w-4/5 max-w-80 p-0">
             <SideBar onNavigate={() => setMenuOpen(false)} />
           </Drawer.Dialog>
         </Drawer.Content>
       </Drawer.Backdrop>
       <div className="min-w-0 flex-1">
-        <Header title={t.pages[id].title} onOpenMenu={() => setMenuOpen(true)} />
+        <Header title={t(`pages.${id}.title`)} onOpenMenu={() => setMenuOpen(true)} />
         <main className="mx-auto max-w-[100rem] p-4 md:p-5">{children}</main>
       </div>
     </div>

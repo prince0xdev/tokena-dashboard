@@ -1,10 +1,9 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import { Tooltip } from "@heroui/react";
 import { Button } from "react-aria-components";
 import { useMoney } from "@/lib/currency";
-import { fill } from "@/lib/i18n/fill";
-import { useText } from "@/lib/i18n/text";
 
 interface Period {
   label: string;
@@ -20,7 +19,7 @@ const SERIES = [
 /** Two bars per period. Each period shows its amounts when it is pointed at or focused. */
 export function FlowChart({ periods }: { periods: Period[] }) {
   const write = useMoney();
-  const texts = useText().t.reports;
+  const { t } = useTranslation();
   const top = Math.max(1, ...periods.flatMap((period) => [period.in, period.out]));
   return (
     <>
@@ -28,7 +27,7 @@ export function FlowChart({ periods }: { periods: Period[] }) {
         {SERIES.map(({ id, name, color }) => (
           <li key={id} className="flex items-center gap-2">
             <span aria-hidden="true" className="size-3 rounded-sm" style={{ background: color }} />
-            {texts[name]}
+            {t(`reports.${name}`)}
           </li>
         ))}
       </ul>
@@ -36,7 +35,7 @@ export function FlowChart({ periods }: { periods: Period[] }) {
         {periods.map((period, i) => (
           <Tooltip key={i} delay={0} closeDelay={0}>
             <Button
-              aria-label={fill(texts.bar, {
+              aria-label={t("reports.bar", {
                 date: period.label,
                 income: write(period.in),
                 spending: write(period.out),
@@ -52,9 +51,9 @@ export function FlowChart({ periods }: { periods: Period[] }) {
               ))}
             </Button>
             <Tooltip.Content>
-              <strong>{write(period.in)}</strong> {texts.income.toLowerCase()}
+              <strong>{write(period.in)}</strong> {t("reports.income").toLowerCase()}
               <br />
-              <strong>{write(period.out)}</strong> {texts.spending.toLowerCase()}
+              <strong>{write(period.out)}</strong> {t("reports.spending").toLowerCase()}
             </Tooltip.Content>
           </Tooltip>
         ))}

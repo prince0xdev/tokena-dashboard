@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslation } from "react-i18next";
 import { toast } from "@heroui/react";
 import { useWallet } from "@/components/wallet/context";
-import { useAccount } from "@/lib/account/store";
-import { fill } from "@/lib/i18n/fill";
-import { useText } from "@/lib/i18n/text";
 import { openPopup } from "@/lib/popup";
+import { PATHS } from "@/lib/routes";
 import type { Next } from "@/lib/sign-in";
+import { useAccount } from "@/lib/stores/account";
 
 type Step = "form" | Exclude<Next, "done">;
 
@@ -15,7 +15,7 @@ export function useSignIn() {
   const router = useRouter();
   const { signIn, enter } = useWallet();
   const { wallet, welcomed } = useAccount();
-  const { errors } = useText().t.auth;
+  const { t } = useTranslation();
   const [step, setStep] = useState<Step>("form");
   const [isBusy, setBusy] = useState(false);
   const [isWrong, setWrong] = useState(false);
@@ -28,17 +28,17 @@ export function useSignIn() {
 
   const isIn = wallet !== null;
   useEffect(() => {
-    if (isIn) router.replace(welcomed ? "/Dashboard" : "/Welcome");
+    if (isIn) router.replace(welcomed ? PATHS.dashboard : PATHS.welcome);
   }, [isIn, welcomed, router]);
 
-  const run = async (work: () => Promise<void>, failed: string = errors.failed) => {
+  const run = async (work: () => Promise<void>, failed: string = t("auth.errors.failed")) => {
     setBusy(true);
     try {
       await work();
       await enter();
     } catch (error) {
       const seconds = /after (\d+) seconds/.exec(String(error))?.[1];
-      toast.danger(seconds ? fill(errors.wait, { seconds }) : failed);
+      toast.danger(seconds ? t("auth.errors.wait", { seconds }) : failed);
     }
     setBusy(false);
   };
@@ -59,7 +59,7 @@ export function useSignIn() {
         if (after === "code") return;
         await reown.waitForDevice();
         setStep("code");
-      }, errors.send),
+      }, t("auth.errors.send")),
     checkCode: (code: string, name?: string) =>
       run(async () => {
         const reown = await signIn(name);
@@ -73,7 +73,7 @@ export function useSignIn() {
     withGoogle: () =>
       run(async () => {
         const popup = openPopup();
-        if (!popup) return void toast.danger(errors.popup);
+        if (!popup) return void toast.danger(t("auth.errors.popup"));
         google.current?.abort();
         google.current = new AbortController();
         const { signal } = google.current;

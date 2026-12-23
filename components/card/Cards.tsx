@@ -1,26 +1,25 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Empty } from "@/components/ui/Empty";
 import { Filter } from "@/components/ui/Filter";
 import { Money } from "@/components/ui/Money";
 import { Panel } from "@/components/ui/Panel";
+import { useSend } from "@/lib/account/use-send";
 import { useDates } from "@/lib/demo/dates";
 import { lastDays, moneyOut } from "@/lib/demo/reports";
 import { useSay } from "@/lib/demo/say";
 import type { PaymentCard } from "@/lib/demo/types";
-import { useAccount } from "@/lib/account/store";
-import { useSend } from "@/lib/account/use-send";
-import { useText } from "@/lib/i18n/text";
+import { useAccount } from "@/lib/stores/account";
+import { Card3D } from "./Card3D";
 import { CardActions } from "./CardActions";
 import { CardControls } from "./CardControls";
-import { Card3D } from "./Card3D";
 import { DesignPicker } from "./DesignPicker";
 import { PayWindow } from "./PayWindow";
 
 export function Cards() {
-  const { t } = useText();
-  const texts = t.card;
+  const { t } = useTranslation();
   const { say } = useSay();
   const { fullDate } = useDates();
   const { cards, transactions, profile } = useAccount();
@@ -33,7 +32,7 @@ export function Cards() {
   const card = cards.find((other) => other.id === id) ?? cards[0];
   const payments = transactions.filter(({ cardId }) => cardId === card.id);
   const spent = moneyOut(lastDays(payments, 30));
-  const names = Object.fromEntries(cards.map(({ id }) => [id, t.methods[id]])) as Record<
+  const names = Object.fromEntries(cards.map(({ id }) => [id, t(`methods.${id}`)])) as Record<
     PaymentCard["id"],
     string
   >;
@@ -54,7 +53,7 @@ export function Cards() {
 
   return (
     <>
-      <Filter label={texts.card} options={names} value={card.id} onChange={choose} />
+      <Filter label={t("card.card")} options={names} value={card.id} onChange={choose} />
       <div className="grid gap-6 xl:grid-cols-2">
         <Panel className="flex flex-col justify-center">
           <Card3D
@@ -73,14 +72,14 @@ export function Cards() {
           />
         </Panel>
         <div className="flex flex-col gap-6 [&>:last-child]:flex-1">
-          <Panel title={texts.design}>
+          <Panel title={t("card.design")}>
             <DesignPicker value={card.design} onChange={(design) => update({ design })} />
           </Panel>
           <CardControls card={card} spent={spent} onChange={update} />
         </div>
       </div>
-      <Panel title={texts.latest}>
-        {payments.length === 0 && <Empty>{texts.unused}</Empty>}
+      <Panel title={t("card.latest")}>
+        {payments.length === 0 && <Empty>{t("card.unused")}</Empty>}
         <ul className="divide-y divide-separator">
           {payments.slice(0, 6).map(({ id, label, date, amount }) => (
             <li key={id} className="flex items-center justify-between gap-4 py-3">

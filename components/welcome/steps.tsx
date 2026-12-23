@@ -1,7 +1,7 @@
+import { useTranslation } from "react-i18next";
 import { BriefcaseBusiness, Building2, Eye, User, UserRound, Users, UsersRound } from "lucide-react";
 import { BigField } from "@/components/auth/BigField";
 import { CURRENCIES } from "@/lib/format";
-import { useText } from "@/lib/i18n/text";
 import type { Currency } from "@/lib/types";
 import type { StepProps } from "./answers";
 import { CardStep } from "./CardStep";
@@ -24,12 +24,12 @@ const SIZES = [
 const SIGNS: Record<Currency, string> = { USD: "$", EUR: "€", XOF: "F", NGN: "₦" };
 
 function UseStep({ answers, onChange }: StepProps) {
-  const texts = useText().t.auth;
+  const { t } = useTranslation();
   return (
     <OptionList
-      label={texts.use}
+      label={t("auth.use")}
       hideLabel
-      options={USES.map((use) => ({ ...use, name: texts.uses[use.id] }))}
+      options={USES.map((use) => ({ ...use, name: t(`auth.uses.${use.id}`) }))}
       value={answers.use}
       onChange={(use) => onChange({ use })}
     />
@@ -37,13 +37,13 @@ function UseStep({ answers, onChange }: StepProps) {
 }
 
 function TeamStep({ answers, onChange }: StepProps) {
-  const texts = useText().t.auth;
+  const { t } = useTranslation();
   return (
     <>
-      <BigField label={texts.teamName} value={answers.team} onChange={(team) => onChange({ team })} />
+      <BigField label={t("auth.teamName")} value={answers.team} onChange={(team) => onChange({ team })} />
       <OptionList
-        label={texts.teamSize}
-        options={SIZES.map((size) => ({ ...size, name: texts.sizes[size.id] }))}
+        label={t("auth.teamSize")}
+        options={SIZES.map((size) => ({ ...size, name: t(`auth.sizes.${size.id}`) }))}
         value={answers.size}
         onChange={(size) => onChange({ size })}
       />
@@ -52,15 +52,15 @@ function TeamStep({ answers, onChange }: StepProps) {
 }
 
 function CurrencyStep({ answers, onChange }: StepProps) {
-  const { currency, currencies } = useText().t.common;
+  const { t } = useTranslation();
   const options = CURRENCIES.map((id) => ({
     id,
-    name: currencies[id],
+    name: t(`common.currencies.${id}`),
     icon: <span className="flex w-6 justify-center text-xl font-semibold">{SIGNS[id]}</span>,
   }));
   return (
     <OptionList
-      label={currency}
+      label={t("common.currency")}
       hideLabel
       options={options}
       value={answers.currency}

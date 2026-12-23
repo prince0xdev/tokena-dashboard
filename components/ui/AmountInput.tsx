@@ -1,8 +1,7 @@
-import { useAccount } from "@/lib/account/store";
+import { useTranslation } from "react-i18next";
 import { Description, Label, NumberField } from "@heroui/react";
 import { useRates } from "@/lib/currency";
-import { fill } from "@/lib/i18n/fill";
-import { useText } from "@/lib/i18n/text";
+import { useCurrency } from "@/lib/stores/preferences";
 
 interface Props {
   label?: string;
@@ -13,8 +12,8 @@ interface Props {
 
 /** An amount typed in the visitor's currency. */
 export function AmountInput({ label, onChange, hint }: Props) {
-  const { common } = useText().t;
-  const { currency } = useAccount();
+  const { t } = useTranslation();
+  const currency = useCurrency();
   const rate = useRates()[currency];
   return (
     <NumberField
@@ -23,7 +22,7 @@ export function AmountInput({ label, onChange, hint }: Props) {
       formatOptions={{ maximumFractionDigits: 2 }}
       onChange={(value) => onChange(value / rate)}
     >
-      <Label>{fill(common.amountIn, { label: label ?? common.amount, currency })}</Label>
+      <Label>{t("common.amountIn", { label: label ?? t("common.amount"), currency })}</Label>
       <NumberField.Group className="h-10 md:h-9">
         <NumberField.Input placeholder="0" className="px-3 text-base md:text-sm" />
       </NumberField.Group>

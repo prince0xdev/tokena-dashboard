@@ -1,20 +1,21 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslation } from "react-i18next";
 import { Avatar, Button, Dropdown, Label, toast } from "@heroui/react";
 import { ChevronDown, LogOut } from "lucide-react";
 import { useWallet } from "@/components/wallet/context";
-import { useAccount } from "@/lib/account/store";
 import { Refusal } from "@/lib/account/check";
-import { useText } from "@/lib/i18n/text";
 import { MENU } from "@/lib/menu";
+import { PATHS } from "@/lib/routes";
+import { useAccount } from "@/lib/stores/account";
 
 const LINKS = MENU.filter(({ id }) => ["billing", "settings", "help"].includes(id));
-const SIGN_OUT = "/SignIn";
+const SIGN_OUT = PATHS.signIn;
 
 export function Account({ onNavigate }: { onNavigate?: () => void }) {
   const router = useRouter();
-  const { t } = useText();
+  const { t } = useTranslation();
   const { signOut } = useWallet();
   const { profile } = useAccount();
   const go = (href: string) => {
@@ -24,7 +25,7 @@ export function Account({ onNavigate }: { onNavigate?: () => void }) {
   const leave = () =>
     signOut().then(
       () => go(SIGN_OUT),
-      (error) => void toast.danger(t.errors[error instanceof Refusal ? error.code : "notSaved"]),
+      (error) => void toast.danger(t(`errors.${error instanceof Refusal ? error.code : "notSaved"}`)),
     );
   const initials = profile.name.split(" ").map((word) => word.slice(0, 1));
   return (
@@ -49,18 +50,18 @@ export function Account({ onNavigate }: { onNavigate?: () => void }) {
       </Button>
       <Dropdown.Popover placement="top">
         <Dropdown.Menu
-          aria-label={t.common.account}
+          aria-label={t("common.account")}
           onAction={(href) => (href === SIGN_OUT ? leave() : go(String(href)))}
         >
           {LINKS.map(({ id, href, icon: Icon }) => (
-            <Dropdown.Item key={href} id={href} textValue={t.pages[id].title}>
+            <Dropdown.Item key={href} id={href} textValue={t(`pages.${id}.title`)}>
               <Icon aria-hidden="true" className="size-4 text-muted" />
-              <Label>{t.pages[id].title}</Label>
+              <Label>{t(`pages.${id}.title`)}</Label>
             </Dropdown.Item>
           ))}
-          <Dropdown.Item id={SIGN_OUT} textValue={t.common.signOut}>
+          <Dropdown.Item id={SIGN_OUT} textValue={t("common.signOut")}>
             <LogOut aria-hidden="true" className="size-4 text-muted" />
-            <Label>{t.common.signOut}</Label>
+            <Label>{t("common.signOut")}</Label>
           </Dropdown.Item>
         </Dropdown.Menu>
       </Dropdown.Popover>

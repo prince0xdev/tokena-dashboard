@@ -1,7 +1,8 @@
 import { priceOf, type Plan } from "@/data/plans";
+import { PATHS } from "@/lib/routes";
 import { addInvoice, notify, record } from "./actions";
-import type { Say } from "./say";
 import type { Demo } from "./demo";
+import type { Say } from "./say";
 
 /** Changes the plan, pays for it and files the invoice. */
 export function changePlan(demo: Demo, plan: Plan, yearly: boolean): Demo {
@@ -28,5 +29,5 @@ export function changePlan(demo: Demo, plan: Plan, yearly: boolean): Demo {
       paid: true,
     });
   }
-  return notify(next, { kind: "payments", note: "planChanged", values: { plan: name }, href: "/Billing" });
+  return notify(next, { kind: "payments", note: "planChanged", values: { plan: name }, href: PATHS.billing });
 }

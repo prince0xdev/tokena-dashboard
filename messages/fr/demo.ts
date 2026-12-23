@@ -29,7 +29,7 @@ export const methods = {
 
 export const demo = {
   lunch: "Déjeuner d'équipe",
-  clientPayment: "Paiement client, {client}",
+  clientPayment: "Paiement client, {{client}}",
   officeRent: "Loyer du bureau",
   teamSalaries: "Salaires de l'équipe",
   servers: "Serveurs cloud",
@@ -46,9 +46,9 @@ export const demo = {
   fuel: "Station-service",
   deposit: "Dépôt",
   withdrawal: "Retrait",
-  invoicePayment: "Facture {number}, {client}",
-  planMonth: "Tokena {plan}, un mois",
-  planYear: "Tokena {plan}, un an",
+  invoicePayment: "Facture {{number}}, {{client}}",
+  planMonth: "Tokena {{plan}}, un mois",
+  planYear: "Tokena {{plan}}, un an",
 
   free: "Gratuit",
   plus: "Plus",

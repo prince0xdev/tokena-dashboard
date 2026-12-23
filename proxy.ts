@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isLang, LANG_COOKIE, withoutLang, type Lang } from "@/lib/i18n/lang";
+import { tidyPath } from "@/lib/routes";
 
 /** The visitor's choice, else the first language of the browser that the site speaks. */
 function langOf(request: NextRequest): Lang {
@@ -15,9 +16,14 @@ function langOf(request: NextRequest): Lang {
   return wanted.map(({ lang }) => lang).find(isLang) ?? "en";
 }
 
-/** /Card shows app/[lang]/.../Card in the visitor's language. A link to /fr/Card also chooses French. */
+/** /card shows app/[lang]/.../card in the visitor's language. A link to /fr/card also chooses French. */
 export function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
+  const tidy = tidyPath(url.pathname);
+  if (tidy !== url.pathname) {
+    url.pathname = tidy;
+    return NextResponse.redirect(url, 308);
+  }
   const first = url.pathname.split("/")[1];
   if (isLang(first)) {
     url.pathname = withoutLang(url.pathname);

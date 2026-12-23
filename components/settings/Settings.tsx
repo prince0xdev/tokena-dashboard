@@ -1,25 +1,28 @@
 "use client";
 
 import { useState } from "react";
-import { Button, toast } from "@heroui/react";
 import { useTheme } from "next-themes";
+import { useTranslation } from "react-i18next";
+import { Button, toast } from "@heroui/react";
 import { Choice } from "@/components/ui/Choice";
 import { Panel } from "@/components/ui/Panel";
 import { Toggle } from "@/components/ui/Toggle";
 import { Window } from "@/components/ui/Window";
-import { useAccount } from "@/lib/account/store";
+import { ALERTS } from "@/lib/account/profile";
 import { useChangeLang } from "@/lib/account/use-change-lang";
 import { useSend } from "@/lib/account/use-send";
-import { ALERTS } from "@/lib/account/profile";
 import { currencyNames } from "@/lib/format";
 import { LANG_NAMES } from "@/lib/i18n/lang";
-import { useText } from "@/lib/i18n/text";
+import { useLang } from "@/lib/i18n/use-lang";
+import { useAccount } from "@/lib/stores/account";
+import { useCurrency } from "@/lib/stores/preferences";
 import { Profile } from "./Profile";
 
 export function Settings() {
-  const { lang, t } = useText();
-  const texts = t.settings;
-  const { alerts, twoStep, wallet, currency } = useAccount();
+  const { t } = useTranslation();
+  const lang = useLang();
+  const { alerts, twoStep, wallet } = useAccount();
+  const currency = useCurrency();
   const send = useSend();
   const changeLang = useChangeLang();
   const { resolvedTheme, setTheme } = useTheme();
@@ -33,59 +36,59 @@ export function Settings() {
     setResetting(false);
     if (!isDone) return;
     setResets(resets + 1);
-    toast.success(texts.restarted);
+    toast.success(t("settings.restarted"));
   };
   return (
     <div className="grid gap-6 xl:grid-cols-2">
       {/* The key shows the new profile after a reset or a sign in. */}
       <Profile key={`${resets} ${wallet?.address}`} />
-      <Panel title={texts.notifications}>
+      <Panel title={t("settings.notifications")}>
         {ALERTS.map((kind) => (
           <Toggle
             key={kind}
-            {...texts.alerts[kind]}
+            {...t(`settings.alerts.${kind}`, { returnObjects: true })}
             value={alerts[kind]}
             onChange={(on) => send("saveSettings", { alert: kind, on })}
           />
         ))}
       </Panel>
-      <Panel title={texts.display} className="space-y-4">
-        <Choice label={t.common.language} options={LANG_NAMES} value={lang} onChange={changeLang} />
+      <Panel title={t("settings.display")} className="space-y-4">
+        <Choice label={t("common.language")} options={LANG_NAMES} value={lang} onChange={changeLang} />
         <Choice
-          label={t.common.currency}
+          label={t("common.currency")}
           options={currencyNames(t)}
           value={currency}
           onChange={(currency) => send("saveSettings", { currency })}
         />
         <Choice
-          label={texts.theme}
-          options={texts.themes}
+          label={t("settings.theme")}
+          options={t("settings.themes", { returnObjects: true })}
           value={resolvedTheme === "dark" ? "dark" : "light"}
           onChange={setTheme}
         />
       </Panel>
-      <Panel title={texts.security}>
+      <Panel title={t("settings.security")}>
         <Toggle
-          name={texts.code}
-          text={texts.codeText}
+          name={t("settings.code")}
+          text={t("settings.codeText")}
           value={twoStep}
           onChange={(twoStep) => send("saveSettings", { twoStep })}
         />
         <Button variant="danger-soft" className="mt-3" onPress={() => setResetting(true)}>
-          {texts.restart}
+          {t("settings.restart")}
         </Button>
       </Panel>
       <Window
-        title={texts.restartTitle}
+        title={t("settings.restartTitle")}
         isOpen={isResetting}
         onClose={() => setResetting(false)}
         footer={
           <Button variant="danger" isPending={isBusy} onPress={reset}>
-            {texts.restartConfirm}
+            {t("settings.restartConfirm")}
           </Button>
         }
       >
-        <p>{texts.restartText}</p>
+        <p>{t("settings.restartText")}</p>
       </Window>
     </div>
   );

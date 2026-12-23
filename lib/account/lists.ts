@@ -2,6 +2,7 @@ import { DESIGNS, type DesignId } from "@/data/card-designs";
 import { addInvoice, newId, notify, updateCard } from "@/lib/demo/actions";
 import { daysAgo } from "@/lib/demo/days";
 import type { Demo } from "@/lib/demo/demo";
+import { PATHS } from "@/lib/routes";
 import { dollars, find, flag, oneOf, refuseIf, text } from "./check";
 
 export const DELAYS = ["7", "15", "30"] as const;
@@ -75,7 +76,7 @@ export const lists = {
           kind: "security",
           note: "answered",
           values: { subject },
-          href: "/HelpCenter",
+          href: PATHS.help,
         });
     return next;
   },

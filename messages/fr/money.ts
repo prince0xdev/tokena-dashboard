@@ -5,19 +5,19 @@ export const money = {
     title: "Déposer de l'argent",
     opening: "Ouverture de FedaPay",
     submit: "Continuer vers FedaPay",
-    between: "Choisissez un montant entre {min} et {max}.",
-    francs: "Vous payez {francs} francs CFA par mobile money.",
+    between: "Choisissez un montant entre {{min}} et {{max}}.",
+    francs: "Vous payez {{francs}} francs CFA par mobile money.",
     hint: "Payé par mobile money, en francs CFA.",
     test: "C'est un paiement de test, aucun argent réel ne circule.",
     numbers:
       "Utilisez le numéro 0166000001 pour un paiement accepté, et tout autre numéro pour un paiement refusé.",
-    added: "{amount} ajoutés à votre solde.",
+    added: "{{amount}} ajoutés à votre solde.",
     results: {
       checking: {
         title: "Vérification du paiement",
         text: "FedaPay le confirme en quelques secondes.",
       },
-      paid: { title: "Dépôt reçu", text: "{amount} ajoutés à votre solde." },
+      paid: { title: "Dépôt reçu", text: "{{amount}} ajoutés à votre solde." },
       refused: { title: "Paiement refusé", text: "Votre solde n'a pas changé." },
       waiting: { title: "Toujours en attente", text: "Le paiement n'est pas encore terminé." },
       error: { title: "Pas de réponse de FedaPay", text: "Vérifiez à nouveau dans un instant." },
@@ -30,12 +30,12 @@ export const money = {
     title: "Retirer de l'argent",
     submit: "Retirer",
     tooMuch: "C'est plus que votre solde.",
-    balance: "Votre solde : {balance}",
+    balance: "Votre solde : {{balance}}",
     to: "Vers",
   },
   wallet: {
     connect: "Connecter un wallet",
-    signedIn: "Vous êtes connecté au compte de {name}",
+    signedIn: "Vous êtes connecté au compte de {{name}}",
     failed: "La fenêtre du wallet n'a pas pu s'ouvrir",
   },
 } satisfies Messages["money"];

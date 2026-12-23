@@ -1,11 +1,11 @@
 import { Chip } from "@heroui/react";
 import { TrendingDown, TrendingUp } from "lucide-react";
 import { percent } from "@/lib/format";
-import { useText } from "@/lib/i18n/text";
+import { useLang } from "@/lib/i18n/use-lang";
 
 /** A change in percent on a green or red pill. The sign says the same thing as the colour. */
 export function Change({ value, withIcon }: { value: number; withIcon?: boolean }) {
-  const { lang } = useText();
+  const lang = useLang();
   const up = value >= 0;
   const Icon = up ? TrendingUp : TrendingDown;
   return (

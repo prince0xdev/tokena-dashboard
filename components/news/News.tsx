@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@heroui/react";
 import { ArrowDown } from "lucide-react";
 import { Empty } from "@/components/ui/Empty";
@@ -8,18 +9,20 @@ import { Filter } from "@/components/ui/Filter";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { Window } from "@/components/ui/Window";
 import { newsIn, type Article, type Topic } from "@/data/news";
-import { useAccount } from "@/lib/account/store";
 import { useSend } from "@/lib/account/use-send";
-import { useText } from "@/lib/i18n/text";
+import { useAccount } from "@/lib/stores/account";
 import { ArticleCard } from "./ArticleCard";
 import { Cover } from "./Cover";
 
 const FIRST = 8;
 
 export function News() {
-  const { t } = useText();
-  const texts = t.news;
-  const filters = { all: texts.all, ...texts.topics, saved: texts.saved };
+  const { t } = useTranslation();
+  const filters = {
+    all: t("news.all"),
+    ...t("news.topics", { returnObjects: true }),
+    saved: t("news.saved"),
+  };
   const { likedNews, savedNews } = useAccount();
   const send = useSend();
   const [filter, setFilter] = useState<Topic | "all" | "saved">("all");
@@ -29,7 +32,7 @@ export function News() {
 
   const mark = (list: "likes" | "saved", id: string, on: boolean) => send("mark", { list, id, on });
   const words = search.trim().toLowerCase();
-  const found = newsIn(t.articles).filter(
+  const found = newsIn(t("articles", { returnObjects: true })).filter(
     ({ id, topic, title, text }) =>
       (filter === "all" || filter === topic || (filter === "saved" && savedNews.includes(id))) &&
       [title, ...text].join(" ").toLowerCase().includes(words),
@@ -38,12 +41,14 @@ export function News() {
 
   return (
     <>
-      <h2 className="text-xl font-bold lg:text-2xl">{texts.title}</h2>
+      <h2 className="text-xl font-bold lg:text-2xl">{t("news.title")}</h2>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <Filter label={texts.topic} options={filters} value={filter} onChange={setFilter} />
-        <SearchBox label={texts.search} value={search} onChange={setSearch} />
+        <Filter label={t("news.topic")} options={filters} value={filter} onChange={setFilter} />
+        <SearchBox label={t("news.search")} value={search} onChange={setSearch} />
       </div>
-      {shown.length === 0 && <Empty>{filter === "saved" && !words ? texts.noSaved : texts.noArticle}</Empty>}
+      {shown.length === 0 && (
+        <Empty>{filter === "saved" && !words ? t("news.noSaved") : t("news.noArticle")}</Empty>
+      )}
       <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         {shown.map((article) => (
           <ArticleCard
@@ -59,7 +64,7 @@ export function News() {
       </div>
       {found.length > shown.length && (
         <Button variant="outline" className="mx-auto" onPress={() => setShowAll(true)}>
-          {texts.more}
+          {t("news.more")}
           <ArrowDown />
         </Button>
       )}

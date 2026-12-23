@@ -1,6 +1,6 @@
+import { useTranslation } from "react-i18next";
 import { Button, toast } from "@heroui/react";
 import { Copy, Eye, EyeOff, RotateCw, ShoppingBag } from "lucide-react";
-import { useText } from "@/lib/i18n/text";
 
 interface Props {
   number: string;
@@ -11,28 +11,28 @@ interface Props {
 }
 
 export function CardActions({ number, isVisible, onPay, onTurn, onShow }: Props) {
-  const texts = useText().t.card;
+  const { t } = useTranslation();
   const copy = () =>
     navigator.clipboard.writeText(number.replaceAll(" ", "")).then(
-      () => toast.success(texts.copied),
-      () => toast.danger(texts.notCopied),
+      () => toast.success(t("card.copied")),
+      () => toast.danger(t("card.notCopied")),
     );
   return (
     <div className="flex flex-wrap justify-center gap-3">
       <Button onPress={onPay}>
         <ShoppingBag />
-        {texts.pay}
+        {t("card.pay")}
       </Button>
       <Button variant="outline" onPress={() => onShow(!isVisible)}>
         {isVisible ? <EyeOff /> : <Eye />}
-        {isVisible ? texts.hide : texts.show}
+        {isVisible ? t("card.hide") : t("card.show")}
       </Button>
       {isVisible ? (
-        <Button isIconOnly variant="outline" aria-label={texts.copy} onPress={copy}>
+        <Button isIconOnly variant="outline" aria-label={t("card.copy")} onPress={copy}>
           <Copy />
         </Button>
       ) : (
-        <Button isIconOnly variant="outline" aria-label={texts.turn} onPress={onTurn}>
+        <Button isIconOnly variant="outline" aria-label={t("card.turn")} onPress={onTurn}>
           <RotateCw />
         </Button>
       )}

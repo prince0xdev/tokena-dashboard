@@ -9,7 +9,7 @@ export const news = {
   noArticle: "No article matches.",
   more: "Load More",
   read: "Read",
-  readArticle: "Read {title}",
-  like: "Like {title}",
-  save: "Save {title}",
+  readArticle: "Read {{title}}",
+  like: "Like {{title}}",
+  save: "Save {{title}}",
 };

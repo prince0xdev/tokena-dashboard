@@ -1,3 +1,4 @@
+import { PATHS } from "@/lib/routes";
 import type { Demo } from "./demo";
 import type { Invoice, Notice, PaymentCard, Transaction } from "./types";
 
@@ -54,7 +55,7 @@ export function settleInvoice(demo: Demo, { id, client, way, amount, number }: I
     kind: "payments",
     note: received ? "invoicePaid" : "clientPaid",
     values: { number, client },
-    href: "/Invoices",
+    href: PATHS.invoices,
   });
 }
 
@@ -70,5 +71,5 @@ export function deposited(demo: Demo, payment: string, amount: number): Demo {
     amount,
     method: "fedapay",
   });
-  return notify(paid, { kind: "payments", note: "deposited", values: { amount }, href: "/Activities" });
+  return notify(paid, { kind: "payments", note: "deposited", values: { amount }, href: PATHS.activities });
 }

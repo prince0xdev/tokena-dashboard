@@ -1,29 +1,29 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
-import { toast } from "@heroui/react";
 import { useTheme } from "next-themes";
+import { useTranslation } from "react-i18next";
+import { toast } from "@heroui/react";
 import { closeSession } from "@/lib/account/session";
-import { getMember } from "@/lib/account/store";
 import { refresh } from "@/lib/account/use-send";
-import { useText } from "@/lib/i18n/text";
+import { getMember } from "@/lib/stores/account";
 import { WalletContext } from "./context";
 import { useReown } from "./useReown";
 
 /** Signs people in and out. Reown is loaded only when someone needs it. */
 export function WalletProvider({ children }: { children: React.ReactNode }) {
   const { resolvedTheme } = useTheme();
-  const { errors, money } = useText().t;
+  const { t } = useTranslation();
   const { load, leave, enter, setName } = useReown();
 
   useEffect(() => {
     if (!getMember()) return;
     refresh().catch(() => {
       if (getMember()) return;
-      toast.info(errors.signedOut);
+      toast.info(t("errors.signedOut"));
       leave().catch(() => {});
     });
-  }, [errors, leave]);
+  }, [t, leave]);
 
   const value = useMemo(
     () => ({
@@ -39,7 +39,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
           modal.setThemeMode(resolvedTheme === "dark" ? "dark" : "light");
           await modal.open();
         } catch {
-          toast.danger(money.wallet.failed);
+          toast.danger(t("money.wallet.failed"));
         }
       },
       signOut: async () => {
@@ -49,7 +49,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         leave().catch(() => {});
       },
     }),
-    [load, leave, enter, setName, resolvedTheme, money],
+    [load, leave, enter, setName, resolvedTheme, t],
   );
   return <WalletContext value={value}>{children}</WalletContext>;
 }

@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useAccount } from "@/lib/account/store";
+import { useTranslation } from "react-i18next";
 import { useOpenCoin } from "@/lib/open-coin";
+import { useAccount } from "@/lib/stores/account";
 import type { Market } from "@/lib/types";
 import { Balance } from "./Balance";
 import { CoinDetails } from "./CoinDetails";
@@ -10,10 +11,9 @@ import { MarketTable } from "./MarketTable";
 import { SavedPricesNotice } from "./SavedPricesNotice";
 import { Search, type Category } from "./Search";
 import { Trending } from "./Trending";
-import { useText } from "@/lib/i18n/text";
 
 export function Dashboard({ market }: { market: Market }) {
-  const texts = useText().t.dashboard;
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<Category>("all");
   const [openCoin, setOpenCoin] = useOpenCoin();
@@ -43,7 +43,7 @@ export function Dashboard({ market }: { market: Market }) {
       <MarketTable
         key={`${words} ${category}`}
         coins={coins}
-        emptyText={category === "favorites" && !words ? texts.noFavorites : texts.noCoin}
+        emptyText={category === "favorites" && !words ? t("dashboard.noFavorites") : t("dashboard.noCoin")}
         onOpen={setOpenCoin}
       />
       <CoinDetails id={openCoin} market={market} onClose={() => setOpenCoin(null)} />

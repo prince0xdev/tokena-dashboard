@@ -1,16 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@heroui/react";
 import { Star } from "lucide-react";
 import { Window } from "@/components/ui/Window";
-import { useApi } from "@/lib/api";
-import { useAccount } from "@/lib/account/store";
 import { useSend } from "@/lib/account/use-send";
+import { useApi } from "@/lib/api";
+import { useAccount } from "@/lib/stores/account";
 import type { CoinDetails as Details, Market } from "@/lib/types";
 import { CoinChart } from "./CoinChart";
 import { CoinFacts } from "./CoinFacts";
-import { useText } from "@/lib/i18n/text";
 
 interface Props {
   id: string | null;
@@ -19,7 +19,7 @@ interface Props {
 }
 
 export function CoinDetails({ id, market, onClose }: Props) {
-  const texts = useText().t.dashboard.coin;
+  const { t } = useTranslation();
   // Keeps showing the coin while the window closes.
   const [shown, setShown] = useState(id);
   if (id && id !== shown) setShown(id);
@@ -40,13 +40,13 @@ export function CoinDetails({ id, market, onClose }: Props) {
       onPress={() => send("mark", { list: "coins", id: shown, on: !chosen })}
     >
       <Star className={chosen ? "fill-current" : ""} />
-      {chosen ? texts.inFavorites : texts.addFavorite}
+      {chosen ? t("dashboard.coin.inFavorites") : t("dashboard.coin.addFavorite")}
     </Button>
   );
 
   return (
     <Window
-      title={coin?.name ?? (failed ? texts.notFound : texts.loading)}
+      title={coin?.name ?? (failed ? t("dashboard.coin.notFound") : t("dashboard.coin.loading"))}
       isOpen={id !== null}
       onClose={onClose}
       footer={footer}

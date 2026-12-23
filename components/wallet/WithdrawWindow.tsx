@@ -1,23 +1,21 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "@heroui/react";
 import { AmountInput } from "@/components/ui/AmountInput";
 import { Choice } from "@/components/ui/Choice";
 import { FormWindow } from "@/components/ui/FormWindow";
-import { useMoney } from "@/lib/currency";
-import { useAccount } from "@/lib/account/store";
 import { useSend } from "@/lib/account/use-send";
-import { fill } from "@/lib/i18n/fill";
-import { useText } from "@/lib/i18n/text";
+import { useMoney } from "@/lib/currency";
+import { useAccount } from "@/lib/stores/account";
 
 type Way = "bank" | "card" | "mobile";
 
 export function WithdrawWindow({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const write = useMoney();
-  const { methods, money, notices } = useText().t;
-  const texts = money.withdraw;
-  const ways = { bank: methods.bank, card: methods.card, mobile: methods.mobile };
+  const { t } = useTranslation();
+  const ways = { bank: t("methods.bank"), card: t("methods.card"), mobile: t("methods.mobile") };
   const demo = useAccount();
   const send = useSend();
   const [amount, setAmount] = useState(NaN);
@@ -26,14 +24,14 @@ export function WithdrawWindow({ isOpen, onClose }: { isOpen: boolean; onClose: 
 
   const submit = async () => {
     const isDone = await send("withdraw", { amount, method });
-    if (isDone) toast.success(fill(notices.withdrawn.text, { amount: write(amount) }));
+    if (isDone) toast.success(t("notices.withdrawn.text", { amount: write(amount) }));
     return isDone;
   };
 
   return (
     <FormWindow
-      title={texts.title}
-      submit={texts.submit}
+      title={t("money.withdraw.title")}
+      submit={t("money.withdraw.submit")}
       isOpen={isOpen}
       onClose={() => {
         setAmount(NaN);
@@ -44,9 +42,13 @@ export function WithdrawWindow({ isOpen, onClose }: { isOpen: boolean; onClose: 
     >
       <AmountInput
         onChange={setAmount}
-        hint={tooMuch ? texts.tooMuch : fill(texts.balance, { balance: write(demo.balance) })}
+        hint={
+          tooMuch
+            ? t("money.withdraw.tooMuch")
+            : t("money.withdraw.balance", { balance: write(demo.balance) })
+        }
       />
-      <Choice label={texts.to} options={ways} value={method} onChange={setMethod} />
+      <Choice label={t("money.withdraw.to")} options={ways} value={method} onChange={setMethod} />
     </FormWindow>
   );
 }

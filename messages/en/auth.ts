@@ -20,7 +20,7 @@ export const auth = {
   visit: "Visit the demo without an account",
   code: {
     title: "Check your email",
-    text: "We sent a 6 digit code to {email}.",
+    text: "We sent a 6 digit code to {{email}}.",
     label: "Code",
     wrong: "This code is not the right one. Check it and try again.",
     submit: "Confirm",
@@ -29,16 +29,16 @@ export const auth = {
   },
   device: {
     title: "Confirm this device",
-    text: "Open the link we sent to {email}. The code comes right after, and this page goes on by itself.",
+    text: "Open the link we sent to {{email}}. The code comes right after, and this page goes on by itself.",
   },
   errors: {
     failed: "The sign in did not work. Try again.",
     send: "The email could not be sent. Try again.",
-    wait: "Wait {seconds} seconds before asking for another email.",
+    wait: "Wait {{seconds}} seconds before asking for another email.",
     popup: "Your browser blocked the Google window. Allow it, then try again.",
   },
   questions: "Questions",
-  question: "Question {number} of {count}",
+  question: "Question {{number}} of {{count}}",
   skip: "Skip",
   back: "Back",
   next: "Continue",

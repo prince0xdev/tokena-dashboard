@@ -1,21 +1,20 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button, toast } from "@heroui/react";
 import { Download } from "lucide-react";
 import { Facts } from "@/components/ui/Facts";
 import { Window } from "@/components/ui/Window";
+import { useSend } from "@/lib/account/use-send";
 import { useMoney } from "@/lib/currency";
 import { useDates } from "@/lib/demo/dates";
 import { useSay } from "@/lib/demo/say";
-import { useAccount } from "@/lib/account/store";
-import { useSend } from "@/lib/account/use-send";
 import { download } from "@/lib/download";
-import { fill } from "@/lib/i18n/fill";
-import { useText } from "@/lib/i18n/text";
+import { useAccount } from "@/lib/stores/account";
 import { InvoiceStatus, statusOf } from "./columns";
 
 export function InvoiceWindow({ id, onClose }: { id: string | null; onClose: () => void }) {
   const write = useMoney();
-  const texts = useText().t.invoices;
+  const { t } = useTranslation();
   const { say } = useSay();
   const { longDate } = useDates();
   const { invoices } = useAccount();
@@ -27,42 +26,44 @@ export function InvoiceWindow({ id, onClose }: { id: string | null; onClose: () 
   const { number } = invoice;
   const received = invoice.way === "received";
   const facts: [string, string][] = [
-    [received ? texts.from : texts.to, invoice.client],
-    [texts.for, say(invoice.subject)],
-    [texts.date, longDate(invoice.date)],
-    [texts.due, longDate(invoice.due)],
-    [texts.amount, write(invoice.amount)],
+    [received ? t("invoices.from") : t("invoices.to"), invoice.client],
+    [t("invoices.for"), say(invoice.subject)],
+    [t("invoices.date"), longDate(invoice.date)],
+    [t("invoices.due"), longDate(invoice.due)],
+    [t("invoices.amount"), write(invoice.amount)],
   ];
   const settle = async () => {
     setBusy(true);
     const isDone = await send("settleInvoice", { id: invoice.id });
     setBusy(false);
     if (isDone)
-      toast.success(fill(received ? texts.isPaid : texts.clientPaid, { number, client: invoice.client }));
+      toast.success(
+        t(received ? "invoices.isPaid" : "invoices.clientPaid", { number, client: invoice.client }),
+      );
   };
   const save = () => {
-    const lines = [...facts, [texts.status, texts.statuses[statusOf(invoice).id]]].map(
+    const lines = [...facts, [t("invoices.status"), t(`invoices.statuses.${statusOf(invoice).id}`)]].map(
       ([name, value]) => `${name}: ${value}`,
     );
-    download(`${invoice.number}.txt`, [fill(texts.file, { number }), "", ...lines].join("\n"));
+    download(`${invoice.number}.txt`, [t("invoices.file", { number }), "", ...lines].join("\n"));
   };
 
   const footer = (
     <>
       <Button variant="outline" onPress={save}>
         <Download />
-        {texts.download}
+        {t("invoices.download")}
       </Button>
       {!invoice.paid && (
         <Button isPending={isBusy} onPress={settle}>
-          {received ? texts.pay : texts.mark}
+          {received ? t("invoices.pay") : t("invoices.mark")}
         </Button>
       )}
     </>
   );
   return (
     <Window title={invoice.number} isOpen onClose={onClose} footer={footer}>
-      <Facts facts={[...facts, [texts.status, <InvoiceStatus key="status" invoice={invoice} />]]} />
+      <Facts facts={[...facts, [t("invoices.status"), <InvoiceStatus key="status" invoice={invoice} />]]} />
     </Window>
   );
 }

@@ -1,9 +1,10 @@
-import { Money } from "@/components/ui/Money";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import type { Column } from "@/components/ui/DataTable";
+import { Money } from "@/components/ui/Money";
 import { Status, type Tone } from "@/components/ui/Status";
 import type { useSay } from "@/lib/demo/say";
 import type { Invoice } from "@/lib/demo/types";
-import { useText } from "@/lib/i18n/text";
 import type { Messages } from "@/messages";
 
 export function statusOf({ paid, due }: Invoice): {
@@ -15,18 +16,18 @@ export function statusOf({ paid, due }: Invoice): {
 }
 
 export function InvoiceStatus({ invoice }: { invoice: Invoice }) {
-  const { statuses } = useText().t.invoices;
+  const { t } = useTranslation();
   const { id, tone } = statusOf(invoice);
-  return <Status tone={tone}>{statuses[id]}</Status>;
+  return <Status tone={tone}>{t(`invoices.statuses.${id}`)}</Status>;
 }
 
 export const columns = (
-  { invoices }: Messages,
+  t: TFunction,
   say: ReturnType<typeof useSay>["say"],
   longDate: (date: string) => string,
 ): Column<Invoice>[] => [
   {
-    name: invoices.invoice,
+    name: t("invoices.invoice"),
     cell: ({ client, number }) => (
       <span>
         <span className="block font-medium">{client}</span>
@@ -34,15 +35,15 @@ export const columns = (
       </span>
     ),
   },
-  { name: invoices.for, className: "max-lg:hidden", cell: ({ subject }) => say(subject) },
-  { name: invoices.due, className: "max-md:hidden", cell: ({ due }) => longDate(due) },
+  { name: t("invoices.for"), className: "max-lg:hidden", cell: ({ subject }) => say(subject) },
+  { name: t("invoices.due"), className: "max-md:hidden", cell: ({ due }) => longDate(due) },
   {
-    name: invoices.status,
+    name: t("invoices.status"),
     className: "max-sm:hidden",
     cell: (invoice) => <InvoiceStatus invoice={invoice} />,
   },
   {
-    name: invoices.amount,
+    name: t("invoices.amount"),
     className: "text-right",
     cell: ({ way, amount }) => <Money amount={way === "sent" ? amount : -amount} />,
   },

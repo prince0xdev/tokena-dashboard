@@ -1,4 +1,5 @@
 import { refuseIf, text } from "@/lib/account/check";
+import { CURRENCIES } from "@/lib/format";
 import { asLang } from "@/lib/i18n/lang";
 import { load, openAccount } from "@/lib/server/accounts";
 import { isDatabaseReady, transaction } from "@/lib/server/db";
@@ -18,8 +19,10 @@ export const POST = route(async (input, request) => {
   return transaction(async (db) => {
     const { address } = person;
     const name = nameOf(typed, email, address).slice(0, 80);
+    // A new account starts with what the person had chosen before.
     const lang = asLang(String(input.lang));
-    const { userId, isNew } = await openAccount(db, { address, name, email, lang });
+    const currency = CURRENCIES.find((id) => id === input.currency) ?? "USD";
+    const { userId, isNew } = await openAccount(db, { address, name, email, lang, currency });
     await endSession(db);
     await startSession(db, userId);
     return { account: await load(db, userId), isNew };

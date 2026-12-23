@@ -1,6 +1,6 @@
+import { useTranslation } from "react-i18next";
 import { Radio, RadioGroup } from "@heroui/react";
 import { DESIGNS, type DesignId } from "@/data/card-designs";
-import { useText } from "@/lib/i18n/text";
 import { CardSurface } from "./CardSurface";
 
 interface Props {
@@ -9,10 +9,10 @@ interface Props {
 }
 
 export function DesignPicker({ value, onChange }: Props) {
-  const texts = useText().t.card;
+  const { t } = useTranslation();
   return (
     <RadioGroup
-      aria-label={texts.cardDesign}
+      aria-label={t("card.cardDesign")}
       orientation="horizontal"
       value={value}
       onChange={(design) => onChange(design as DesignId)}
@@ -27,7 +27,7 @@ export function DesignPicker({ value, onChange }: Props) {
               <CardSurface design={design} />
             </span>
             <span className={id === value ? "font-semibold" : "text-muted"}>
-              {texts.designs[id as DesignId]}
+              {t(`card.designs.${id as DesignId}`)}
             </span>
           </Radio.Content>
         </Radio>

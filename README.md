@@ -31,7 +31,7 @@ A financial dashboard with live crypto prices, built from a Figma design.
 
 **Deposits use a real service in test mode.** A deposit opens the test page of [FedaPay](https://fedapay.com): the number `0166000001` pays, any other number is refused.
 
-**The site speaks English and French.** It starts in the language of the browser, and the button at the top right changes it. A link such as `/fr/Card` opens a page in French.
+**The site speaks English and French.** It starts in the language of the browser, and the button at the top right changes it. The choice is remembered, like the currency. A link such as `/fr/card` opens a page in French.
 
 The site has a light and a dark theme, four currencies (US dollar, euro, CFA franc and naira), and works on a phone.
 
@@ -100,9 +100,10 @@ lib/
   fedapay.ts            The only code that talks to FedaPay
   reown.ts              The wallet window
   demo/                 The example account: its types, changes and reports
-  i18n/                 The language of the visitor, and how texts and dates are written
+  i18n/                 The language of the visitor, with i18next
+  stores/               The Zustand stores: the account, the currency, the deposit being paid
   menu.ts               The entries of the side menu
-  storage.ts            Remembers values in the browser
+  routes.ts             The address of every page
 proxy.ts                Shows each page in the language of the visitor
 ```
 
@@ -110,9 +111,9 @@ Each code file has 100 lines at most. `npm run check` refuses a longer one.
 
 **The payment card is made with CSS and SVG only.** `lib/card-patterns.ts` draws the engraved patterns with a few formulas, `data/card-designs.ts` gives them their colours, and `app/card.css` holds the 3D. To add a design, add an entry to `data/card-designs.ts`.
 
-**To change the example account**, edit the files in `data/`. **To add a page**, create `app/[lang]/(dashboard)/Name/page.tsx`, add its title to `messages/en/pages.ts` and `messages/fr/pages.ts`, and add it to `lib/menu.ts`.
+**To change the example account**, edit the files in `data/`. **To add a page**, create `app/[lang]/(dashboard)/name/page.tsx`, add its address to `lib/routes.ts`, add its title to `messages/en/pages.ts` and `messages/fr/pages.ts`, and add it to `lib/menu.ts`.
 
-**To change a text**, edit the same line in `messages/en/` and `messages/fr/`. English is the reference: `npm run check` fails when a French text is missing. **To add a language**, copy `messages/en/`, translate it, then add the language to `messages/index.ts` and `lib/i18n/lang.ts`.
+**To change a text**, edit the same line in `messages/en/` and `messages/fr/`. A component reads it with `t("card.freeze")`. English is the reference: `npm run check` fails when a French text is missing, or when a name does not exist. **To add a language**, copy `messages/en/`, translate it, then add the language to `messages/index.ts` and `lib/i18n/lang.ts`.
 
 ## The API
 
@@ -156,11 +157,15 @@ A change answers with the whole account. A failure answers with a code such as `
 
 **The browser receives one language only.** Each page is built once per language and the address stays the same. The example account keeps the name of a text and not the text itself, so an old payment or notification follows the language too.
 
+**Choices are remembered.** The language is a cookie set by the server for a year, so the first page already comes in the right one. The currency is in a Zustand store kept in the browser. Both go into the account of a member, and a new account starts with what the person had chosen before.
+
+**Addresses are in lower case**, such as `/help-center`. The old ones, such as `/HelpCenter`, lead to the new ones.
+
 **Amounts are stored in dollars** and converted when they are shown. CoinGecko does not list the CFA franc, so it is computed from the euro at the fixed rate of 655.957.
 
 ## Built with
 
-[Next.js 16](https://nextjs.org), [React 19](https://react.dev), [HeroUI 3](https://heroui.com), [Tailwind CSS 4](https://tailwindcss.com), TypeScript, [FedaPay](https://docs.fedapay.com), [Reown AppKit](https://docs.reown.com) and the [CoinGecko API](https://www.coingecko.com/en/api). The charts are written for this project, without a chart library.
+[Next.js 16](https://nextjs.org), [React 19](https://react.dev), [HeroUI 3](https://heroui.com), [Tailwind CSS 4](https://tailwindcss.com), TypeScript, [i18next](https://www.i18next.com), [Zustand](https://zustand.docs.pmnd.rs), [FedaPay](https://docs.fedapay.com), [Reown AppKit](https://docs.reown.com) and the [CoinGecko API](https://www.coingecko.com/en/api). The charts are written for this project, without a chart library.
 
 ## Versions
 

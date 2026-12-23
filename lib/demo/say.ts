@@ -1,9 +1,8 @@
 "use client";
 
 import { useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { useMoney } from "@/lib/currency";
-import { fill } from "@/lib/i18n/fill";
-import { useText } from "@/lib/i18n/text";
 import type { Messages } from "@/messages";
 import type { Notice } from "./types";
 
@@ -16,20 +15,22 @@ export type Values = Record<string, Say | number>;
 
 /** Returns functions that write the texts of the account in the visitor's language and currency. */
 export function useSay() {
-  const { t } = useText();
+  const { t } = useTranslation();
   const money = useMoney();
   const say = useCallback(
     function say(text: Say | number): string {
       if (typeof text === "number") return money(text);
       if (typeof text === "string") return text;
-      return fill(t.demo[text.key], sayAll(text.values, say));
+      return t(`demo.${text.key}`, { replace: sayAll(text.values, say) });
     },
     [t, money],
   );
   const sayNotice = useCallback(
     ({ note, values }: Pick<Notice, "note" | "values">) => {
-      const { title, text } = t.notices[note];
-      return { title, text: fill(text, sayAll(values, say)) };
+      return {
+        title: t(`notices.${note}.title`),
+        text: t(`notices.${note}.text`, { replace: sayAll(values, say) }),
+      };
     },
     [t, say],
   );

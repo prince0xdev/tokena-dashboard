@@ -1,28 +1,30 @@
 "use client";
 
+import { useTheme } from "next-themes";
+import { useTranslation } from "react-i18next";
 import { Button } from "@heroui/react";
 import { ChevronsUpDown, Menu, Moon, Sun } from "lucide-react";
-import { useTheme } from "next-themes";
 import { Choice } from "@/components/ui/Choice";
 import { WalletButton } from "@/components/wallet/WalletButton";
 import { useSend } from "@/lib/account/use-send";
-import { useAccount } from "@/lib/account/store";
 import { currencyNames } from "@/lib/format";
-import { useMounted } from "@/lib/storage";
+import { useAccount } from "@/lib/stores/account";
+import { useCurrency } from "@/lib/stores/preferences";
+import { useMounted } from "@/lib/use-mounted";
 import { LangButton } from "./LangButton";
-import { useText } from "@/lib/i18n/text";
 
 export function Header({ title, onOpenMenu }: { title: string; onOpenMenu: () => void }) {
-  const { profile, currency } = useAccount();
+  const { profile } = useAccount();
+  const currency = useCurrency();
   const send = useSend();
-  const { t } = useText();
+  const { t } = useTranslation();
   return (
     <header className="sticky top-0 z-20 flex h-20 items-center justify-between gap-3 border-b border-border bg-background px-4 md:px-5">
       <div className="flex min-w-0 items-center gap-3">
         <Button
           isIconOnly
           variant="outline"
-          aria-label={t.common.openMenu}
+          aria-label={t("common.openMenu")}
           className="shrink-0 lg:hidden"
           onPress={onOpenMenu}
         >
@@ -31,7 +33,7 @@ export function Header({ title, onOpenMenu }: { title: string; onOpenMenu: () =>
         <div className="min-w-0">
           <h1 className="truncate text-lg font-bold sm:text-xl">{title}</h1>
           <p className="truncate text-sm text-muted">
-            <span className="max-sm:hidden">{t.common.welcomeBack}</span>
+            <span className="max-sm:hidden">{t("common.welcomeBack")}</span>
             {profile.name}
           </p>
         </div>
@@ -39,7 +41,7 @@ export function Header({ title, onOpenMenu }: { title: string; onOpenMenu: () =>
       </div>
       <div className="flex shrink-0 items-center gap-2 md:gap-3">
         <Choice
-          label={t.common.currency}
+          label={t("common.currency")}
           hideLabel
           options={currencyNames(t)}
           value={currency}
@@ -56,7 +58,7 @@ export function Header({ title, onOpenMenu }: { title: string; onOpenMenu: () =>
 }
 
 function ThemeButton() {
-  const { lightTheme, darkTheme } = useText().t.common;
+  const { t } = useTranslation();
   const { resolvedTheme, setTheme } = useTheme();
   const dark = useMounted() && resolvedTheme === "dark";
   return (
@@ -64,7 +66,7 @@ function ThemeButton() {
       isIconOnly
       variant="outline"
       className="text-muted"
-      aria-label={dark ? lightTheme : darkTheme}
+      aria-label={dark ? t("common.lightTheme") : t("common.darkTheme")}
       onPress={() => setTheme(dark ? "light" : "dark")}
     >
       {dark ? <Sun /> : <Moon />}

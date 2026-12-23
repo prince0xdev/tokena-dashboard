@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button, Form, InputOTP, REGEXP_ONLY_DIGITS } from "@heroui/react";
-import { fill } from "@/lib/i18n/fill";
-import { useText } from "@/lib/i18n/text";
 import type { useSignIn } from "./useSignIn";
 
 interface Props {
@@ -15,10 +14,9 @@ interface Props {
 /** The second step of an email sign in: the code, or the link to open first on a new device. */
 export function CodeForm({ email, name, account }: Props) {
   const [code, setCode] = useState("");
-  const texts = useText().t.auth;
+  const { t } = useTranslation();
   const { step, isBusy, isWrong } = account;
   const isCode = step === "code";
-  const { title, text } = isCode ? texts.code : texts.device;
 
   const send = (event: React.FormEvent) => {
     event.preventDefault();
@@ -32,8 +30,12 @@ export function CodeForm({ email, name, account }: Props) {
   return (
     <>
       <div aria-live="polite" className="space-y-2 text-center">
-        <h1 className="text-3xl font-semibold tracking-tight text-balance">{title}</h1>
-        <p className="text-balance break-words text-muted">{fill(text, { email })}</p>
+        <h1 className="text-3xl font-semibold tracking-tight text-balance">
+          {t(isCode ? "auth.code.title" : "auth.device.title")}
+        </h1>
+        <p className="text-balance break-words text-muted">
+          {t(isCode ? "auth.code.text" : "auth.device.text", { email })}
+        </p>
       </div>
       {isCode && (
         <Form onSubmit={send} className="space-y-5">
@@ -41,7 +43,7 @@ export function CodeForm({ email, name, account }: Props) {
             autoFocus
             maxLength={6}
             pattern={REGEXP_ONLY_DIGITS}
-            aria-label={texts.code.label}
+            aria-label={t("auth.code.label")}
             value={code}
             isInvalid={isWrong}
             onChange={(value) => {
@@ -57,7 +59,7 @@ export function CodeForm({ email, name, account }: Props) {
           </InputOTP>
           {isWrong && (
             <p role="alert" className="text-center text-sm text-danger">
-              {texts.code.wrong}
+              {t("auth.code.wrong")}
             </p>
           )}
           <Button
@@ -67,18 +69,18 @@ export function CodeForm({ email, name, account }: Props) {
             isDisabled={code.length < 6}
             className="h-12 text-base"
           >
-            {texts.code.submit}
+            {t("auth.code.submit")}
           </Button>
         </Form>
       )}
       <div className="flex flex-wrap justify-center gap-2">
         {isCode && (
           <Button variant="ghost" isDisabled={isBusy} onPress={again}>
-            {texts.code.again}
+            {t("auth.code.again")}
           </Button>
         )}
         <Button variant="ghost" onPress={account.back}>
-          {texts.code.other}
+          {t("auth.code.other")}
         </Button>
       </div>
     </>

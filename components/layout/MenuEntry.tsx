@@ -2,11 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useTranslation } from "react-i18next";
 import { Button } from "@heroui/react";
 import { ChevronDown } from "lucide-react";
 import type { MenuItem } from "@/lib/menu";
-import { fill } from "@/lib/i18n/fill";
-import { useText } from "@/lib/i18n/text";
 
 interface Props {
   item: MenuItem;
@@ -18,8 +17,7 @@ interface Props {
 
 export function MenuEntry({ item: { id, href, icon: Icon, parts }, isCurrent, count, onNavigate }: Props) {
   const [isOpen, setOpen] = useState(false);
-  const { t } = useText();
-  const name = t.pages[id].title;
+  const { t } = useTranslation();
   const entry = useRef<HTMLLIElement>(null);
   // On a low screen the current entry can be further down the menu.
   useEffect(() => {
@@ -36,11 +34,11 @@ export function MenuEntry({ item: { id, href, icon: Icon, parts }, isCurrent, co
           className="flex flex-1 items-center gap-2 rounded-lg p-3"
         >
           <Icon aria-hidden="true" />
-          {name}
+          {t(`pages.${id}.title`)}
           {count > 0 && (
             <span className="ml-auto rounded-full bg-down px-2 text-sm font-semibold text-background">
               {count}
-              <span className="sr-only"> {t.common.unread}</span>
+              <span className="sr-only"> {t("common.unread")}</span>
             </span>
           )}
         </Link>
@@ -48,7 +46,7 @@ export function MenuEntry({ item: { id, href, icon: Icon, parts }, isCurrent, co
           <Button
             isIconOnly
             variant="ghost"
-            aria-label={fill(t.common.partsOf, { page: name })}
+            aria-label={t("common.partsOf", { page: t(`pages.${id}.title`) })}
             aria-expanded={isOpen}
             className="mr-1 text-current"
             onPress={() => setOpen(!isOpen)}
@@ -66,7 +64,7 @@ export function MenuEntry({ item: { id, href, icon: Icon, parts }, isCurrent, co
                 onClick={onNavigate}
                 className="block rounded-lg p-2 hover:bg-default hover:text-foreground"
               >
-                {t.reports.parts[part]}
+                {t(`reports.parts.${part}`)}
               </Link>
             </li>
           ))}

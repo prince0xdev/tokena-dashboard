@@ -2,7 +2,7 @@ export const reports = {
   period: "Period",
   periods: { "30": "30 days", "90": "3 months", "180": "6 months" },
   download: "Download report",
-  file: "tokena-report-{days}-days.csv",
+  file: "tokena-report-{{days}}-days.csv",
   from: "From",
   income: "Income",
   spending: "Spending",
@@ -11,11 +11,11 @@ export const reports = {
   category: "Category",
   kept: "Share of income kept",
   balance: "Balance",
-  balanceOver: "Balance over {period}",
+  balanceOver: "Balance over {{period}}",
   flow: "Income and spending",
   byCategory: "Spending by category",
   nothing: "Nothing was spent.",
-  bar: "From {date}: income {income}, spending {spending}",
+  bar: "From {{date}}: income {{income}}, spending {{spending}}",
   /** The parts of the page, listed in the menu. */
   parts: { balance: "Balance", flow: "Income and spending", categories: "Categories" },
 };

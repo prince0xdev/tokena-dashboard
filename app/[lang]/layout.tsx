@@ -3,7 +3,7 @@ import { Mona_Sans } from "next/font/google";
 import "../globals.css";
 import { Providers } from "@/components/layout/Providers";
 import { asLang, LANGS } from "@/lib/i18n/lang";
-import { TextProvider } from "@/lib/i18n/text";
+import { I18n } from "@/lib/i18n/I18n";
 import { messagesOf } from "@/messages";
 
 const mona = Mona_Sans({ subsets: ["latin"], variable: "--font-mona" });
@@ -37,9 +37,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
     // next-themes sets the theme on <html> before React starts, hence suppressHydrationWarning.
     <html lang={lang} className={mona.variable} suppressHydrationWarning>
       <body className="bg-background font-sans text-foreground antialiased">
-        <TextProvider lang={lang} t={messagesOf(lang)}>
+        <I18n lang={lang} texts={messagesOf(lang)}>
           <Providers>{children}</Providers>
-        </TextProvider>
+        </I18n>
       </body>
     </html>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import { Snowflake } from "lucide-react";
 import { DESIGNS } from "@/data/card-designs";
 import type { PaymentCard } from "@/lib/demo/types";
@@ -7,7 +8,6 @@ import { CardBack } from "./CardBack";
 import { CardFront } from "./CardFront";
 import { CardSurface } from "./CardSurface";
 import { useSpin } from "./use-spin";
-import { useText } from "@/lib/i18n/text";
 
 /** Layers between the two faces, which give the card its thickness. */
 const LAYERS = [-6, -3, 0, 3, 6];
@@ -23,12 +23,11 @@ interface Props {
 export function Card3D({ card, owner, isFlipped, isVisible, onFlip }: Props) {
   const { scene, turns, handlers } = useSpin(isFlipped, onFlip);
   const design = DESIGNS[card.design];
-  const { frozen } = useText().t.card;
-
+  const { t } = useTranslation();
   const frost = card.frozen && (
     <div className="card-frost absolute inset-0 flex items-center justify-center gap-[2cqw] rounded-[4.2cqw] text-[7cqw] font-bold">
       <Snowflake aria-hidden="true" className="size-[9cqw]" />
-      {frozen}
+      {t("card.frozen")}
     </div>
   );
   const faces = [

@@ -1,12 +1,12 @@
-import { useAccount } from "@/lib/account/store";
+import { useTranslation } from "react-i18next";
 import { Skeleton } from "@heroui/react";
 import { Facts } from "@/components/ui/Facts";
 import { useMoney } from "@/lib/currency";
 import { amount } from "@/lib/format";
+import { useLang } from "@/lib/i18n/use-lang";
+import { useCurrency } from "@/lib/stores/preferences";
 import type { CoinDetails } from "@/lib/types";
 import { CoinIcon } from "./CoinIcon";
-import { fill } from "@/lib/i18n/fill";
-import { useText } from "@/lib/i18n/text";
 
 interface Props {
   coin?: { name: string; symbol: string; image: string; price: number };
@@ -16,11 +16,11 @@ interface Props {
 
 export function CoinFacts({ coin, details, failed }: Props) {
   const write = useMoney();
-  const { lang, t } = useText();
-  const texts = t.dashboard.coin;
+  const { t } = useTranslation();
+  const lang = useLang();
   const inLang = details?.description[lang];
   const description = inLang || details?.description.en;
-  const { currency } = useAccount();
+  const currency = useCurrency();
   return (
     <>
       {coin && (
@@ -35,22 +35,27 @@ export function CoinFacts({ coin, details, failed }: Props) {
       {details ? (
         <Facts
           facts={[
-            [texts.rank, details.rank ? fill(texts.ranked, { rank: details.rank }) : texts.notRanked],
-            [texts.marketCap, write(details.marketCap, true)],
-            [texts.supply, `${amount(details.supply, lang, true)} ${details.symbol}`],
-            [texts.high, write(details.high24h)],
-            [texts.low, write(details.low24h)],
+            [
+              t("dashboard.coin.rank"),
+              details.rank
+                ? t("dashboard.coin.ranked", { rank: details.rank })
+                : t("dashboard.coin.notRanked"),
+            ],
+            [t("dashboard.coin.marketCap"), write(details.marketCap, true)],
+            [t("dashboard.coin.supply"), `${amount(details.supply, lang, true)} ${details.symbol}`],
+            [t("dashboard.coin.high"), write(details.high24h)],
+            [t("dashboard.coin.low"), write(details.low24h)],
           ]}
         />
       ) : failed ? (
-        <p className="text-muted">{texts.noDetails}</p>
+        <p className="text-muted">{t("dashboard.coin.noDetails")}</p>
       ) : (
         <Skeleton className="h-44 rounded-lg" />
       )}
       {description && (
         <section>
-          <h3 className="text-xl font-bold">{texts.description}</h3>
-          {!inLang && <p className="mt-1 text-sm text-muted">{texts.onlyEnglish}</p>}
+          <h3 className="text-xl font-bold">{t("dashboard.coin.description")}</h3>
+          {!inLang && <p className="mt-1 text-sm text-muted">{t("dashboard.coin.onlyEnglish")}</p>}
           <p lang={inLang ? undefined : "en"} className="mt-3 leading-relaxed text-muted">
             {description}
           </p>

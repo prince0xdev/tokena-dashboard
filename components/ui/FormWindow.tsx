@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button, Form } from "@heroui/react";
 import { Window } from "./Window";
-import { useText } from "@/lib/i18n/text";
 
 interface Props {
   title: string;
@@ -19,11 +19,11 @@ export function FormWindow(props: Props) {
   const { title, submit, isOpen, onClose, onSubmit, isReady, children } = props;
   const id = useId();
   const [isBusy, setBusy] = useState(false);
-  const { cancel } = useText().t.common;
+  const { t } = useTranslation();
   const footer = (
     <>
       <Button variant="outline" onPress={onClose}>
-        {cancel}
+        {t("common.cancel")}
       </Button>
       <Button type="submit" form={id} isDisabled={!isReady} isPending={isBusy}>
         {submit}

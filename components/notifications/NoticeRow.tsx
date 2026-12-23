@@ -1,11 +1,10 @@
 import Link from "next/link";
+import { useTranslation } from "react-i18next";
 import { Button } from "@heroui/react";
 import { ChartNoAxesColumn, Check, CreditCard, Newspaper, ShieldCheck, Trash2 } from "lucide-react";
 import { useDates } from "@/lib/demo/dates";
 import { useSay } from "@/lib/demo/say";
 import type { Notice } from "@/lib/demo/types";
-import { fill } from "@/lib/i18n/fill";
-import { useText } from "@/lib/i18n/text";
 
 const ICONS = { payments: CreditCard, prices: ChartNoAxesColumn, news: Newspaper, security: ShieldCheck };
 
@@ -16,7 +15,7 @@ interface Props {
 }
 
 export function NoticeRow({ notice, onRead, onDelete }: Props) {
-  const texts = useText().t.notifications;
+  const { t } = useTranslation();
   const { timeAgo } = useDates();
   const { kind, href, date, read } = notice;
   const { title, text } = useSay().sayNotice(notice);
@@ -36,18 +35,18 @@ export function NoticeRow({ notice, onRead, onDelete }: Props) {
         <span className="min-w-0">
           <span className={read ? "" : "font-bold"}>
             {title}
-            {!read && <span className="sr-only"> ({texts.unread})</span>}
+            {!read && <span className="sr-only"> ({t("notifications.unread")})</span>}
           </span>
           <span className="block text-muted">{text}</span>
           <span className="block text-sm text-muted">{timeAgo(date)}</span>
         </span>
       </Link>
       {!read && (
-        <Button isIconOnly variant="ghost" aria-label={fill(texts.mark, { title })} onPress={onRead}>
+        <Button isIconOnly variant="ghost" aria-label={t("notifications.mark", { title })} onPress={onRead}>
           <Check />
         </Button>
       )}
-      <Button isIconOnly variant="ghost" aria-label={fill(texts.delete, { title })} onPress={onDelete}>
+      <Button isIconOnly variant="ghost" aria-label={t("notifications.delete", { title })} onPress={onDelete}>
         <Trash2 />
       </Button>
     </li>

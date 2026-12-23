@@ -4,6 +4,7 @@ import { ACCOUNT } from "@/data/account";
 import { Refusal } from "@/lib/account/check";
 import type { Demo } from "@/lib/demo/demo";
 import type { Lang } from "@/lib/i18n/lang";
+import type { Currency } from "@/lib/types";
 import { readUser, TABLES, writeUser, type TableName } from "./rows";
 
 const NAMES = Object.keys(TABLES) as TableName[];
@@ -57,10 +58,16 @@ export async function save(db: PoolClient, userId: string, before: Demo | null, 
 /** Gives the account of an address. A new one starts with a copy of the example account. */
 export async function openAccount(
   db: PoolClient,
-  person: { address: string; name: string; email: string; lang: Lang },
+  person: { address: string; name: string; email: string; lang: Lang; currency: Currency },
 ) {
-  const { address, name, email, lang } = person;
-  const start: Demo = { ...ACCOUNT, profile: { name, email, phone: "" }, lang, wallet: { address } };
+  const { address, name, email, lang, currency } = person;
+  const start: Demo = {
+    ...ACCOUNT,
+    profile: { name, email, phone: "" },
+    lang,
+    currency,
+    wallet: { address },
+  };
   const user = { ...writeUser(start), address };
   const columns = Object.keys(user);
   const added = await db.query(

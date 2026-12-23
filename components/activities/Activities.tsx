@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@heroui/react";
 import { Download } from "lucide-react";
 import { DataTable } from "@/components/ui/DataTable";
@@ -11,21 +12,22 @@ import { SearchBox } from "@/components/ui/SearchBox";
 import { useDates } from "@/lib/demo/dates";
 import { useSay } from "@/lib/demo/say";
 import type { Transaction, TransactionKind } from "@/lib/demo/types";
-import { useAccount } from "@/lib/account/store";
-import { count } from "@/lib/i18n/fill";
-import { useText } from "@/lib/i18n/text";
 import { csv, download } from "@/lib/download";
+import { useLang } from "@/lib/i18n/use-lang";
+import { useAccount } from "@/lib/stores/account";
 import { ActivityWindow } from "./ActivityWindow";
 import { columns } from "./columns";
 import { Totals } from "./Totals";
 
 const ROWS = 10;
+const COLUMNS = ["date", "activity", "category", "method", "amountInDollars"] as const;
 
 export function Activities() {
-  const { lang, t } = useText();
+  const { t } = useTranslation();
+  const lang = useLang();
   const { say } = useSay();
   const { longDate } = useDates();
-  const texts = t.activities;
+
   const { transactions } = useAccount();
   const [kind, setKind] = useState<TransactionKind | "all">("all");
   const [search, setSearch] = useState("");
@@ -36,18 +38,18 @@ export function Activities() {
   const found = transactions.filter(
     (item) =>
       (kind === "all" || item.kind === kind) &&
-      `${say(item.label)} ${t.categories[item.category]}`.toLowerCase().includes(words),
+      `${say(item.label)} ${t(`categories.${item.category}`)}`.toLowerCase().includes(words),
   );
   const save = () =>
     download(
-      texts.file,
+      t("activities.file"),
       csv([
-        [texts.date, texts.activity, texts.category, texts.method, texts.amountInDollars],
+        COLUMNS.map((column) => t(`activities.${column}`)),
         ...found.map(({ date, label, category, method, amount }) => [
           date,
           say(label),
-          t.categories[category],
-          t.methods[method],
+          t(`categories.${category}`),
+          t(`methods.${method}`),
           amount,
         ]),
       ]),
@@ -63,23 +65,28 @@ export function Activities() {
     <>
       <Totals transactions={transactions} />
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <Filter label={texts.kind} options={texts.kinds} value={kind} onChange={from(setKind)} />
-        <SearchBox label={texts.search} value={search} onChange={from(setSearch)} />
+        <Filter
+          label={t("activities.kind")}
+          options={t("activities.kinds", { returnObjects: true })}
+          value={kind}
+          onChange={from(setKind)}
+        />
+        <SearchBox label={t("activities.search")} value={search} onChange={from(setSearch)} />
       </div>
       <Panel
-        title={count(found.length, texts, lang)}
+        title={t("activities.count", { count: found.length })}
         action={
           <Button variant="outline" isDisabled={found.length === 0} onPress={save}>
             <Download />
-            {texts.download}
+            {t("activities.download")}
           </Button>
         }
       >
         <DataTable
-          label={texts.list}
+          label={t("activities.list")}
           columns={columns(t, say, longDate)}
           items={found.slice((page - 1) * ROWS, page * ROWS)}
-          emptyText={texts.empty}
+          emptyText={t("activities.empty")}
           onOpen={setOpen}
         />
         <Pages page={page} pages={Math.ceil(found.length / ROWS)} onChange={setPage} />

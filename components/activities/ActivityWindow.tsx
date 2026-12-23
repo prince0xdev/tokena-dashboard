@@ -1,13 +1,13 @@
+import { useTranslation } from "react-i18next";
 import { Facts } from "@/components/ui/Facts";
 import { Money } from "@/components/ui/Money";
 import { Window } from "@/components/ui/Window";
 import { useDates } from "@/lib/demo/dates";
 import { useSay } from "@/lib/demo/say";
 import type { Transaction } from "@/lib/demo/types";
-import { useText } from "@/lib/i18n/text";
 
 export function ActivityWindow({ activity, onClose }: { activity: Transaction | null; onClose: () => void }) {
-  const { activities: texts, categories, methods } = useText().t;
+  const { t } = useTranslation();
   const { say } = useSay();
   const { fullDate } = useDates();
   return (
@@ -15,12 +15,12 @@ export function ActivityWindow({ activity, onClose }: { activity: Transaction | 
       {activity && (
         <Facts
           facts={[
-            [texts.amount, <Money key="amount" amount={activity.amount} />],
-            [texts.date, fullDate(activity.date)],
-            [texts.category, categories[activity.category]],
-            [texts.method, methods[activity.method]],
-            [texts.status, texts.completed],
-            [texts.reference, activity.id.toUpperCase()],
+            [t("activities.amount"), <Money key="amount" amount={activity.amount} />],
+            [t("activities.date"), fullDate(activity.date)],
+            [t("activities.category"), t(`categories.${activity.category}`)],
+            [t("activities.method"), t(`methods.${activity.method}`)],
+            [t("activities.status"), t("activities.completed")],
+            [t("activities.reference"), activity.id.toUpperCase()],
           ]}
         />
       )}

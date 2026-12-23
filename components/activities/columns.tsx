@@ -1,17 +1,18 @@
+import type { TFunction } from "i18next";
 import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
-import { Money } from "@/components/ui/Money";
 import type { Column } from "@/components/ui/DataTable";
+import { Money } from "@/components/ui/Money";
 import type { useSay } from "@/lib/demo/say";
 import type { Transaction } from "@/lib/demo/types";
 import type { Messages } from "@/messages";
 
 export const columns = (
-  { activities, categories, methods }: Messages,
+  t: TFunction,
   say: ReturnType<typeof useSay>["say"],
   longDate: (date: string) => string,
 ): Column<Transaction>[] => [
   {
-    name: activities.activity,
+    name: t("activities.activity"),
     cell: ({ label, category, amount }) => {
       const Icon = amount > 0 ? ArrowDownLeft : ArrowUpRight;
       return (
@@ -21,13 +22,13 @@ export const columns = (
           </span>
           <span>
             <span className="block font-medium">{say(label)}</span>
-            <span className="block text-sm text-muted">{categories[category]}</span>
+            <span className="block text-sm text-muted">{t(`categories.${category}`)}</span>
           </span>
         </span>
       );
     },
   },
-  { name: activities.date, className: "max-md:hidden", cell: ({ date }) => longDate(date) },
-  { name: activities.method, className: "max-lg:hidden", cell: ({ method }) => methods[method] },
-  { name: activities.amount, className: "text-right", cell: ({ amount }) => <Money amount={amount} /> },
+  { name: t("activities.date"), className: "max-md:hidden", cell: ({ date }) => longDate(date) },
+  { name: t("activities.method"), className: "max-lg:hidden", cell: ({ method }) => t(`methods.${method}`) },
+  { name: t("activities.amount"), className: "text-right", cell: ({ amount }) => <Money amount={amount} /> },
 ];

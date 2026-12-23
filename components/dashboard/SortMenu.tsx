@@ -1,6 +1,6 @@
+import { useTranslation } from "react-i18next";
 import { Button, Dropdown, Label, type SortDescriptor } from "@heroui/react";
 import { EllipsisVertical } from "lucide-react";
-import { useText } from "@/lib/i18n/text";
 import type { Messages } from "@/messages";
 
 const ORDERS: { id: keyof Messages["dashboard"]["orders"]; sort: SortDescriptor }[] = [
@@ -12,17 +12,17 @@ const ORDERS: { id: keyof Messages["dashboard"]["orders"]; sort: SortDescriptor 
 export const FIRST_ORDER = ORDERS[0].sort;
 
 export function SortMenu({ onSort }: { onSort: (sort: SortDescriptor) => void }) {
-  const { sort, orders } = useText().t.dashboard;
+  const { t } = useTranslation();
   return (
     <Dropdown>
-      <Button isIconOnly variant="outline" aria-label={sort}>
+      <Button isIconOnly variant="outline" aria-label={t("dashboard.sort")}>
         <EllipsisVertical />
       </Button>
       <Dropdown.Popover placement="bottom end">
-        <Dropdown.Menu aria-label={sort} onAction={(i) => onSort(ORDERS[Number(i)].sort)}>
+        <Dropdown.Menu aria-label={t("dashboard.sort")} onAction={(i) => onSort(ORDERS[Number(i)].sort)}>
           {ORDERS.map(({ id }, i) => (
-            <Dropdown.Item key={id} id={String(i)} textValue={orders[id]}>
-              <Label>{orders[id]}</Label>
+            <Dropdown.Item key={id} id={String(i)} textValue={t(`dashboard.orders.${id}`)}>
+              <Label>{t(`dashboard.orders.${id}`)}</Label>
             </Dropdown.Item>
           ))}
         </Dropdown.Menu>

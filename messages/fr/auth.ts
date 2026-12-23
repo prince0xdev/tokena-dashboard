@@ -22,7 +22,7 @@ export const auth = {
   visit: "Visiter la démo sans compte",
   code: {
     title: "Regardez vos e-mails",
-    text: "Nous avons envoyé un code à 6 chiffres à {email}.",
+    text: "Nous avons envoyé un code à 6 chiffres à {{email}}.",
     label: "Code",
     wrong: "Ce code n'est pas le bon. Vérifiez-le et réessayez.",
     submit: "Confirmer",
@@ -31,16 +31,16 @@ export const auth = {
   },
   device: {
     title: "Confirmez cet appareil",
-    text: "Ouvrez le lien envoyé à {email}. Le code arrive juste après, et cette page continue toute seule.",
+    text: "Ouvrez le lien envoyé à {{email}}. Le code arrive juste après, et cette page continue toute seule.",
   },
   errors: {
     failed: "La connexion n'a pas marché. Réessayez.",
     send: "L'e-mail n'a pas pu être envoyé. Réessayez.",
-    wait: "Attendez {seconds} secondes avant de demander un autre e-mail.",
+    wait: "Attendez {{seconds}} secondes avant de demander un autre e-mail.",
     popup: "Votre navigateur a bloqué la fenêtre de Google. Autorisez-la, puis réessayez.",
   },
   questions: "Questions",
-  question: "Question {number} sur {count}",
+  question: "Question {{number}} sur {{count}}",
   skip: "Passer",
   back: "Retour",
   next: "Continuer",

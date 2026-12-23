@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useTranslation } from "react-i18next";
 import { Button, Form } from "@heroui/react";
 import { LangButton } from "@/components/layout/LangButton";
-import { useText } from "@/lib/i18n/text";
+import { PATHS } from "@/lib/routes";
 import { BigField } from "./BigField";
 import { Brand } from "./Brand";
 import { CodeForm } from "./CodeForm";
@@ -12,18 +13,17 @@ import { OtherWays } from "./OtherWays";
 import { Shapes } from "./Shapes";
 import { useSignIn } from "./useSignIn";
 
-const PATHS = {
-  signIn: "/SignUp",
-  signUp: "/SignIn",
+const OTHER = {
+  signIn: PATHS.signUp,
+  signUp: PATHS.signIn,
 };
 
 /** Sign in and sign up. Reown keeps the accounts, so there is no password here. */
-export function AuthForm({ mode }: { mode: keyof typeof PATHS }) {
+export function AuthForm({ mode }: { mode: keyof typeof OTHER }) {
   const account = useSignIn();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const texts = useText().t.auth;
-  const { title, submit, question, link } = texts[mode];
+  const { t } = useTranslation();
   const isNew = mode === "signUp";
   const newName = isNew ? name.trim() : undefined;
 
@@ -44,30 +44,34 @@ export function AuthForm({ mode }: { mode: keyof typeof PATHS }) {
           <CodeForm email={email} name={newName} account={account} />
         ) : (
           <>
-            <h1 className="text-center text-3xl font-semibold tracking-tight text-balance">{title}</h1>
+            <h1 className="text-center text-3xl font-semibold tracking-tight text-balance">
+              {t(`auth.${mode}.title`)}
+            </h1>
             <OtherWays isDisabled={account.isBusy} onGoogle={account.withGoogle} />
             <Form onSubmit={send} className="space-y-3">
-              {isNew && <BigField label={texts.name} value={name} onChange={setName} autoComplete="name" />}
+              {isNew && (
+                <BigField label={t("auth.name")} value={name} onChange={setName} autoComplete="name" />
+              )}
               <BigField
-                label={texts.email}
+                label={t("auth.email")}
                 type="email"
                 value={email}
                 onChange={setEmail}
                 autoComplete="email"
               />
               <Button type="submit" fullWidth isPending={account.isBusy} className="mt-2 h-12 text-base">
-                {submit}
+                {t(`auth.${mode}.submit`)}
               </Button>
-              <p className="text-center text-sm text-muted">{texts.hint}</p>
+              <p className="text-center text-sm text-muted">{t("auth.hint")}</p>
             </Form>
             <p className="text-center">
-              <span className="text-muted">{question} </span>
-              <Link href={PATHS[mode]} className="font-semibold text-brand-text hover:underline">
-                {link}
+              <span className="text-muted">{t(`auth.${mode}.question`)} </span>
+              <Link href={OTHER[mode]} className="font-semibold text-brand-text hover:underline">
+                {t(`auth.${mode}.link`)}
               </Link>
             </p>
-            <Link href="/Dashboard" className="text-center text-sm text-muted hover:underline">
-              {texts.visit}
+            <Link href={PATHS.dashboard} className="text-center text-sm text-muted hover:underline">
+              {t("auth.visit")}
             </Link>
           </>
         )}

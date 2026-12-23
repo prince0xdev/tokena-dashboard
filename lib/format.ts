@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import { NUMBERS, type Lang } from "@/lib/i18n/lang";
 import type { Currency, Rates } from "@/lib/types";
 import type { Messages } from "@/messages";
@@ -5,8 +6,8 @@ import type { Messages } from "@/messages";
 export const CURRENCIES: Currency[] = ["USD", "EUR", "XOF", "NGN"];
 
 /** "USD, US dollar", in the visitor's language. */
-export const currencyNames = ({ common }: Messages) =>
-  Object.fromEntries(CURRENCIES.map((id) => [id, `${id}, ${common.currencies[id]}`])) as Record<
+export const currencyNames = (t: TFunction) =>
+  Object.fromEntries(CURRENCIES.map((id) => [id, `${id}, ${t(`common.currencies.${id}`)}`])) as Record<
     Currency,
     string
   >;

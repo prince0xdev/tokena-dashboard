@@ -1,21 +1,21 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@heroui/react";
 import { CheckCheck } from "lucide-react";
 import { Empty } from "@/components/ui/Empty";
 import { Filter } from "@/components/ui/Filter";
 import { Panel } from "@/components/ui/Panel";
-import type { NoticeKind } from "@/lib/demo/types";
-import { useAccount } from "@/lib/account/store";
 import { useSend } from "@/lib/account/use-send";
-import { count } from "@/lib/i18n/fill";
-import { useText } from "@/lib/i18n/text";
+import type { NoticeKind } from "@/lib/demo/types";
+import { useLang } from "@/lib/i18n/use-lang";
+import { useAccount } from "@/lib/stores/account";
 import { NoticeRow } from "./NoticeRow";
 
 export function Notifications() {
-  const { lang, t } = useText();
-  const texts = t.notifications;
+  const { t } = useTranslation();
+  const lang = useLang();
   const { notices } = useAccount();
   const send = useSend();
   const [filter, setFilter] = useState<NoticeKind | "all" | "unread">("all");
@@ -27,17 +27,22 @@ export function Notifications() {
 
   return (
     <>
-      <Filter label={texts.label} options={texts.filters} value={filter} onChange={setFilter} />
+      <Filter
+        label={t("notifications.label")}
+        options={t("notifications.filters", { returnObjects: true })}
+        value={filter}
+        onChange={setFilter}
+      />
       <Panel
-        title={unread ? count(unread, texts, lang) : texts.allRead}
+        title={unread ? t("notifications.count", { count: unread }) : t("notifications.allRead")}
         action={
           <Button variant="outline" isDisabled={unread === 0} onPress={() => send("readNotices", {})}>
             <CheckCheck />
-            {texts.markAll}
+            {t("notifications.markAll")}
           </Button>
         }
       >
-        {shown.length === 0 && <Empty>{texts.empty}</Empty>}
+        {shown.length === 0 && <Empty>{t("notifications.empty")}</Empty>}
         <ul className="divide-y divide-separator">
           {shown.map((notice) => (
             <NoticeRow
