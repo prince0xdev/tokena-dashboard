@@ -1,38 +1,35 @@
 import { BriefcaseBusiness, Building2, Eye, User, UserRound, Users, UsersRound } from "lucide-react";
 import { BigField } from "@/components/auth/BigField";
 import { CURRENCIES } from "@/lib/format";
+import { useText } from "@/lib/i18n/text";
 import type { Currency } from "@/lib/types";
 import type { StepProps } from "./answers";
 import { CardStep } from "./CardStep";
 import { OptionList } from "./OptionList";
 
+/** The names of the choices are in messages/. */
 const USES = [
-  { id: "personal", name: "For my own money", icon: <User /> },
-  { id: "freelance", name: "For my freelance work", icon: <BriefcaseBusiness /> },
-  { id: "company", name: "For my company", icon: <Building2 /> },
-  { id: "look", name: "I am just looking around", icon: <Eye /> },
-];
+  { id: "personal", icon: <User /> },
+  { id: "freelance", icon: <BriefcaseBusiness /> },
+  { id: "company", icon: <Building2 /> },
+  { id: "look", icon: <Eye /> },
+] as const;
 
 const SIZES = [
-  { id: "1", name: "Just me", icon: <UserRound /> },
-  { id: "10", name: "2 to 10", icon: <Users /> },
-  { id: "100", name: "11 to 100", icon: <UsersRound /> },
-  { id: "more", name: "More than 100", icon: <Building2 /> },
-];
-
+  { id: "1", icon: <UserRound /> },
+  { id: "10", icon: <Users /> },
+  { id: "100", icon: <UsersRound /> },
+  { id: "more", icon: <Building2 /> },
+] as const;
 const SIGNS: Record<Currency, string> = { USD: "$", EUR: "€", XOF: "F", NGN: "₦" };
-const MONEY = Object.entries(CURRENCIES).map(([id, name]) => ({
-  id,
-  name: name.split(", ")[1],
-  icon: <span className="flex w-6 justify-center text-xl font-semibold">{SIGNS[id as Currency]}</span>,
-}));
 
 function UseStep({ answers, onChange }: StepProps) {
+  const texts = useText().t.auth;
   return (
     <OptionList
-      label="Use"
+      label={texts.use}
       hideLabel
-      options={USES}
+      options={USES.map((use) => ({ ...use, name: texts.uses[use.id] }))}
       value={answers.use}
       onChange={(use) => onChange({ use })}
     />
@@ -40,12 +37,13 @@ function UseStep({ answers, onChange }: StepProps) {
 }
 
 function TeamStep({ answers, onChange }: StepProps) {
+  const texts = useText().t.auth;
   return (
     <>
-      <BigField label="Team name" value={answers.team} onChange={(team) => onChange({ team })} />
+      <BigField label={texts.teamName} value={answers.team} onChange={(team) => onChange({ team })} />
       <OptionList
-        label="How big is your team?"
-        options={SIZES}
+        label={texts.teamSize}
+        options={SIZES.map((size) => ({ ...size, name: texts.sizes[size.id] }))}
         value={answers.size}
         onChange={(size) => onChange({ size })}
       />
@@ -54,21 +52,27 @@ function TeamStep({ answers, onChange }: StepProps) {
 }
 
 function CurrencyStep({ answers, onChange }: StepProps) {
+  const { currency, currencies } = useText().t.common;
+  const options = CURRENCIES.map((id) => ({
+    id,
+    name: currencies[id],
+    icon: <span className="flex w-6 justify-center text-xl font-semibold">{SIGNS[id]}</span>,
+  }));
   return (
     <OptionList
-      label="Currency"
+      label={currency}
       hideLabel
-      options={MONEY}
+      options={options}
       value={answers.currency}
-      onChange={(currency) => onChange({ currency: currency as Currency })}
+      onChange={(id) => onChange({ currency: id as Currency })}
     />
   );
 }
 
 /** The questions, in order. `needs` names the answers without which Continue stays off. */
 export const STEPS = [
-  { title: "How will you use Tokena?", needs: ["use"], Content: UseStep },
-  { title: "How would you name your team?", needs: ["team", "size"], Content: TeamStep },
-  { title: "Which currency do you use?", needs: ["currency"], Content: CurrencyStep },
-  { title: "Choose your card", needs: ["design"], Content: CardStep },
+  { id: "use", needs: ["use"], Content: UseStep },
+  { id: "team", needs: ["team", "size"], Content: TeamStep },
+  { id: "currency", needs: ["currency"], Content: CurrencyStep },
+  { id: "card", needs: ["design"], Content: CardStep },
 ] as const;

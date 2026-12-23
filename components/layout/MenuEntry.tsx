@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Button } from "@heroui/react";
 import { ChevronDown } from "lucide-react";
 import type { MenuItem } from "@/lib/menu";
+import { fill } from "@/lib/i18n/fill";
+import { useText } from "@/lib/i18n/text";
 
 interface Props {
   item: MenuItem;
@@ -14,8 +16,10 @@ interface Props {
   onNavigate?: () => void;
 }
 
-export function MenuEntry({ item: { name, href, icon: Icon, parts }, isCurrent, count, onNavigate }: Props) {
+export function MenuEntry({ item: { id, href, icon: Icon, parts }, isCurrent, count, onNavigate }: Props) {
   const [isOpen, setOpen] = useState(false);
+  const { t } = useText();
+  const name = t.pages[id].title;
   const entry = useRef<HTMLLIElement>(null);
   // On a low screen the current entry can be further down the menu.
   useEffect(() => {
@@ -36,7 +40,7 @@ export function MenuEntry({ item: { name, href, icon: Icon, parts }, isCurrent, 
           {count > 0 && (
             <span className="ml-auto rounded-full bg-down px-2 text-sm font-semibold text-background">
               {count}
-              <span className="sr-only"> unread</span>
+              <span className="sr-only"> {t.common.unread}</span>
             </span>
           )}
         </Link>
@@ -44,7 +48,7 @@ export function MenuEntry({ item: { name, href, icon: Icon, parts }, isCurrent, 
           <Button
             isIconOnly
             variant="ghost"
-            aria-label={`Parts of ${name}`}
+            aria-label={fill(t.common.partsOf, { page: name })}
             aria-expanded={isOpen}
             className="mr-1 text-current"
             onPress={() => setOpen(!isOpen)}
@@ -56,13 +60,13 @@ export function MenuEntry({ item: { name, href, icon: Icon, parts }, isCurrent, 
       {parts && isOpen && (
         <ul className="my-1 ml-6 border-l border-border pl-3">
           {parts.map((part) => (
-            <li key={part.id}>
+            <li key={part}>
               <Link
-                href={`${href}#${part.id}`}
+                href={`${href}#${part}`}
                 onClick={onNavigate}
                 className="block rounded-lg p-2 hover:bg-default hover:text-foreground"
               >
-                {part.name}
+                {t.reports.parts[part]}
               </Link>
             </li>
           ))}

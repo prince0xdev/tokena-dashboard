@@ -5,6 +5,8 @@ import { dateWriter, nearest, scale } from "@/lib/chart";
 import type { Point } from "@/lib/types";
 import { PriceLine } from "./PriceLine";
 import { PriceMarker } from "./PriceMarker";
+import { fill } from "@/lib/i18n/fill";
+import { useText } from "@/lib/i18n/text";
 
 const STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, PageDown: -10, PageUp: 10 };
 
@@ -18,12 +20,13 @@ interface Props {
 
 /** A value over time. The pointer, a finger or the arrow keys move a marker along it. */
 export function PriceChart({ points, write, label, className = "h-56" }: Props) {
+  const { lang, t } = useText();
   const [active, setActive] = useState<number | null>(null);
   if (points.length < 2) return null;
 
   const chart = scale(points);
   const { start, end, first, last, low, high } = chart;
-  const date = dateWriter(start, end);
+  const date = dateWriter(start, end, lang);
   const color = last >= first ? "var(--up)" : "var(--down)";
   const newest = points.length - 1;
   const marked = active === null ? null : points[Math.min(active, newest)];
@@ -51,7 +54,12 @@ export function PriceChart({ points, write, label, className = "h-56" }: Props) 
         aria-valuetext={
           marked
             ? `${write(marked[1])}, ${date(marked[0], true)}`
-            : `From ${write(first)} to ${write(last)}. Lowest ${write(low)}, highest ${write(high)}.`
+            : fill(t.common.chart, {
+                first: write(first),
+                last: write(last),
+                low: write(low),
+                high: write(high),
+              })
         }
         onPointerMove={follow}
         onPointerDown={follow}

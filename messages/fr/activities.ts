@@ -1,0 +1,33 @@
+import type { Messages } from "..";
+
+export const activities = {
+  kinds: {
+    all: "Tout",
+    deposit: "Reçu",
+    withdrawal: "Retraits",
+    card: "Carte",
+    bill: "Charges",
+    trade: "Échanges",
+  },
+  kind: "Type d'activité",
+  search: "Rechercher une activité",
+  one: "{count} activité",
+  many: "{count} activités",
+  download: "Télécharger en CSV",
+  file: "tokena-activites.csv",
+  list: "Activités",
+  empty: "Aucune activité ne correspond.",
+  activity: "Activité",
+  date: "Date",
+  category: "Catégorie",
+  method: "Moyen",
+  amount: "Montant",
+  amountInDollars: "Montant en USD",
+  status: "Statut",
+  completed: "Terminé",
+  reference: "Référence",
+  received: "Reçu en 30 jours",
+  spent: "Dépensé en 30 jours",
+  kept: "Gardé en 30 jours",
+  lost: "Perdu en 30 jours",
+} satisfies Messages["activities"];

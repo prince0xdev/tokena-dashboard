@@ -2,14 +2,10 @@
 
 import { Choice } from "@/components/ui/Choice";
 import { SearchBox } from "@/components/ui/SearchBox";
+import { useText } from "@/lib/i18n/text";
+import type { Messages } from "@/messages";
 
-const CATEGORIES = {
-  all: "All coins",
-  favorites: "Favorites",
-  gainers: "Going up today",
-  losers: "Going down today",
-};
-export type Category = keyof typeof CATEGORIES;
+export type Category = keyof Messages["dashboard"]["category"];
 
 interface Props {
   search: string;
@@ -19,16 +15,17 @@ interface Props {
 }
 
 export function Search({ search, onSearch, category, onCategory }: Props) {
+  const texts = useText().t.dashboard;
   return (
     <div className="flex flex-wrap justify-between gap-5">
-      <SearchBox label="Search crypto" value={search} onChange={onSearch} />
+      <SearchBox label={texts.search} value={search} onChange={onSearch} />
       <Choice
-        label="Categories"
+        label={texts.categories}
         hideLabel
-        options={CATEGORIES}
+        options={texts.category}
         value={category}
         onChange={onCategory}
-        text={category === "all" ? "Categories" : undefined}
+        text={category === "all" ? texts.categories : undefined}
         className="w-full lg:w-56"
       />
     </div>

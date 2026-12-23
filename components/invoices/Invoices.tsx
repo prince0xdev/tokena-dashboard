@@ -8,24 +8,32 @@ import { Filter } from "@/components/ui/Filter";
 import { Panel } from "@/components/ui/Panel";
 import { Stat } from "@/components/ui/Stat";
 import { useMoney } from "@/lib/currency";
+import { useDates } from "@/lib/demo/dates";
+import { useSay } from "@/lib/demo/say";
 import type { Invoice } from "@/lib/demo/types";
 import { useDemo } from "@/lib/demo/use-demo";
-import { COLUMNS, statusOf } from "./columns";
+import { useText } from "@/lib/i18n/text";
+import type { Messages } from "@/messages";
+import { columns, statusOf } from "./columns";
 import { InvoiceWindow } from "./InvoiceWindow";
 import { NewInvoice } from "./NewInvoice";
 
-const FILTERS = { all: "All", received: "To pay", sent: "Sent", late: "Late", paid: "Paid" };
+type Filters = Messages["invoices"]["filters"];
 const total = (list: Invoice[]) => list.reduce((sum, { amount }) => sum + amount, 0);
 
 export function Invoices() {
   const write = useMoney();
+  const { t } = useText();
+  const texts = t.invoices;
+  const { say } = useSay();
+  const { longDate } = useDates();
   const [{ invoices }] = useDemo();
-  const [filter, setFilter] = useState<keyof typeof FILTERS>("all");
+  const [filter, setFilter] = useState<keyof Filters>("all");
   const [openId, setOpenId] = useState<string | null>(null);
   const [isCreating, setCreating] = useState(false);
 
   const open = invoices.filter(({ paid }) => !paid);
-  const late = open.filter((invoice) => statusOf(invoice).name === "Late");
+  const late = open.filter((invoice) => statusOf(invoice).id === "late");
   const shown = {
     all: invoices,
     received: open.filter(({ way }) => way === "received"),
@@ -37,25 +45,25 @@ export function Invoices() {
   return (
     <>
       <div className="grid gap-4 md:grid-cols-3">
-        <Stat name="To pay" value={write(total(open.filter(({ way }) => way === "received")))} />
-        <Stat name="Waiting from clients" value={write(total(open.filter(({ way }) => way === "sent")))} />
-        <Stat name="Late invoices" value={String(late.length)} />
+        <Stat name={texts.toPay} value={write(total(open.filter(({ way }) => way === "received")))} />
+        <Stat name={texts.waiting} value={write(total(open.filter(({ way }) => way === "sent")))} />
+        <Stat name={texts.late} value={String(late.length)} />
       </div>
-      <Filter label="Invoices" options={FILTERS} value={filter} onChange={setFilter} />
+      <Filter label={texts.label} options={texts.filters} value={filter} onChange={setFilter} />
       <Panel
-        title={FILTERS[filter]}
+        title={texts.filters[filter]}
         action={
           <Button onPress={() => setCreating(true)}>
             <Plus />
-            New invoice
+            {texts.create}
           </Button>
         }
       >
         <DataTable
-          label="Invoices"
-          columns={COLUMNS}
+          label={texts.label}
+          columns={columns(t, say, longDate)}
           items={shown}
-          emptyText="No invoice here."
+          emptyText={texts.empty}
           onOpen={({ id }) => setOpenId(id)}
         />
       </Panel>

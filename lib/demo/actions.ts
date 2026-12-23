@@ -42,16 +42,18 @@ export function settleInvoice(demo: Demo, { id, client, way, amount, number }: I
     invoices: demo.invoices.map((invoice) => (invoice.id === id ? { ...invoice, paid: true } : invoice)),
   };
   const recorded = record(paid, {
-    label: received ? `Invoice ${number}, ${client}` : `Client payment, ${client}`,
-    category: received ? "Invoices" : "Income",
+    label: received
+      ? { key: "invoicePayment", values: { number, client } }
+      : { key: "clientPayment", values: { client } },
+    category: received ? "invoices" : "income",
     kind: received ? "bill" : "deposit",
     amount: received ? -amount : amount,
-    method: "Bank transfer",
+    method: "bank",
   });
   return notify(recorded, {
     kind: "payments",
-    title: received ? "Invoice paid" : "Money received",
-    text: received ? `${number} from ${client} is paid.` : `${client} paid ${number}.`,
+    note: received ? "invoicePaid" : "clientPaid",
+    values: { number, client },
     href: "/Invoices",
   });
 }

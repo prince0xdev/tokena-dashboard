@@ -1,0 +1,15 @@
+export const news = {
+  title: "Latest Crypto News",
+  topic: "Topic",
+  topics: { basics: "Basics", security: "Security", markets: "Markets", technology: "Technology" },
+  all: "All",
+  saved: "Saved",
+  search: "Search news",
+  noSaved: "You have not saved any article yet.",
+  noArticle: "No article matches.",
+  more: "Load More",
+  read: "Read",
+  readArticle: "Read {title}",
+  like: "Like {title}",
+  save: "Save {title}",
+};

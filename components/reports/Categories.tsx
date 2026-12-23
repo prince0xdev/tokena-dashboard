@@ -1,18 +1,22 @@
 import { useMoney } from "@/lib/currency";
+import type { Category } from "@/lib/demo/types";
+import { percent } from "@/lib/format";
+import { useText } from "@/lib/i18n/text";
 
-export function Categories({ items }: { items: { name: string; total: number }[] }) {
+export function Categories({ items }: { items: { category: Category; total: number }[] }) {
   const write = useMoney();
+  const { lang, t } = useText();
   const all = items.reduce((sum, { total }) => sum + total, 0);
   return (
     <ul className="space-y-4">
-      {items.map(({ name, total }) => (
-        <li key={name}>
+      {items.map(({ category, total }) => (
+        <li key={category}>
           <div className="flex justify-between gap-4">
-            <span>{name}</span>
+            <span>{t.categories[category]}</span>
             <span>
               <strong>{write(total)}</strong>{" "}
-              <span className="inline-block w-12 text-right text-muted">
-                {((total / all) * 100).toFixed(1)}%
+              <span className="inline-block w-14 text-right text-muted">
+                {percent((total / all) * 100, lang, 1)}
               </span>
             </span>
           </div>

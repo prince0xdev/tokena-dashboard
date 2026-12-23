@@ -1,12 +1,17 @@
 import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import { Money } from "@/components/ui/Money";
 import type { Column } from "@/components/ui/DataTable";
-import { longDate } from "@/lib/demo/dates";
+import type { useSay } from "@/lib/demo/say";
 import type { Transaction } from "@/lib/demo/types";
+import type { Messages } from "@/messages";
 
-export const COLUMNS: Column<Transaction>[] = [
+export const columns = (
+  { activities, categories, methods }: Messages,
+  say: ReturnType<typeof useSay>["say"],
+  longDate: (date: string) => string,
+): Column<Transaction>[] => [
   {
-    name: "Activity",
+    name: activities.activity,
     cell: ({ label, category, amount }) => {
       const Icon = amount > 0 ? ArrowDownLeft : ArrowUpRight;
       return (
@@ -15,14 +20,14 @@ export const COLUMNS: Column<Transaction>[] = [
             <Icon aria-hidden="true" className="size-5" />
           </span>
           <span>
-            <span className="block font-medium">{label}</span>
-            <span className="block text-sm text-muted">{category}</span>
+            <span className="block font-medium">{say(label)}</span>
+            <span className="block text-sm text-muted">{categories[category]}</span>
           </span>
         </span>
       );
     },
   },
-  { name: "Date", className: "max-md:hidden", cell: ({ date }) => longDate(date) },
-  { name: "Method", className: "max-lg:hidden", cell: ({ method }) => method },
-  { name: "Amount", className: "text-right", cell: ({ amount }) => <Money amount={amount} /> },
+  { name: activities.date, className: "max-md:hidden", cell: ({ date }) => longDate(date) },
+  { name: activities.method, className: "max-lg:hidden", cell: ({ method }) => methods[method] },
+  { name: activities.amount, className: "text-right", cell: ({ amount }) => <Money amount={amount} /> },
 ];

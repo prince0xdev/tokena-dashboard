@@ -1,9 +1,11 @@
 import type { PaymentCard } from "@/lib/demo/types";
+import { useText } from "@/lib/i18n/text";
 
 /** The back of the card: the magnetic stripe and the numbers. */
 export function CardBack({ card, isVisible }: { card: PaymentCard; isVisible: boolean }) {
+  const texts = useText().t.card;
   const facts = [
-    ["Expires", isVisible ? card.expires : "••/••"],
+    [texts.expires, isVisible ? card.expires : "••/••"],
     ["CVC", isVisible ? card.code : "•••"],
   ];
   return (
@@ -21,7 +23,7 @@ export function CardBack({ card, isVisible }: { card: PaymentCard; isVisible: bo
             </div>
           ))}
         </dl>
-        <p className="text-[2.7cqw] opacity-80">Example card. It cannot pay for anything real.</p>
+        <p className="text-[2.7cqw] opacity-80">{texts.example}</p>
       </div>
     </>
   );

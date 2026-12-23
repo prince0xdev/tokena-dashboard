@@ -1,22 +1,32 @@
-const DAY = 86_400_000;
-const now = Date.now();
+"use client";
 
-/** The date a number of days ago. Negative numbers are in the future. */
-export const daysAgo = (days: number) => new Date(now - days * DAY).toISOString();
-export const isWithin = (date: string, days: number) => Date.parse(date) > Date.now() - days * DAY;
+import { useMemo } from "react";
+import { DATES, type Lang } from "@/lib/i18n/lang";
+import { useText } from "@/lib/i18n/text";
 
-export const shortDate = (date: string | number) =>
-  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(new Date(date));
-export const longDate = (date: string) =>
-  new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(new Date(date));
-export const fullDate = (date: string) =>
-  new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(new Date(date));
+/** Writes dates in a language. */
+export function dateWriters(lang: Lang) {
+  const write = (options: Intl.DateTimeFormatOptions) => (date: string | number) =>
+    new Intl.DateTimeFormat(DATES[lang], options).format(new Date(date));
+  return {
+    shortDate: write({ day: "numeric", month: "short" }),
+    longDate: write({ dateStyle: "medium" }),
+    fullDate: write({ dateStyle: "medium", timeStyle: "short" }),
+  };
+}
 
-/** "5 minutes ago", "yesterday", "3 days ago". */
-export function timeAgo(date: string) {
-  const write = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-  const minutes = Math.round((Date.parse(date) - Date.now()) / 60_000);
-  if (Math.abs(minutes) < 60) return minutes === 0 ? "just now" : write.format(minutes, "minute");
-  if (Math.abs(minutes) < 1440) return write.format(Math.round(minutes / 60), "hour");
-  return write.format(Math.round(minutes / 1440), "day");
+export function useDates() {
+  const { lang, t } = useText();
+  return useMemo(() => {
+    /** "5 minutes ago", "yesterday", "3 days ago". */
+    const timeAgo = (date: string) => {
+      const write = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
+      const minutes = Math.round((Date.parse(date) - Date.now()) / 60_000);
+      if (minutes === 0) return t.common.justNow;
+      if (Math.abs(minutes) < 60) return write.format(minutes, "minute");
+      if (Math.abs(minutes) < 1440) return write.format(Math.round(minutes / 60), "hour");
+      return write.format(Math.round(minutes / 1440), "day");
+    };
+    return { ...dateWriters(lang), timeAgo };
+  }, [lang, t]);
 }

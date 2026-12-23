@@ -5,36 +5,28 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button, Form } from "@heroui/react";
 import { useDemo } from "@/lib/demo/use-demo";
+import { LangButton } from "@/components/layout/LangButton";
+import { useText } from "@/lib/i18n/text";
 import { BigField } from "./BigField";
 import { Brand } from "./Brand";
 import { GoogleLogo } from "./GoogleLogo";
 import { Shapes } from "./Shapes";
 
-const TEXTS = {
-  signIn: {
-    title: "Welcome back to your money",
-    submit: "Sign in",
-    question: "New to Tokena?",
-    link: { href: "/SignUp", name: "Create an account" },
-    next: "/Dashboard",
-  },
-  signUp: {
-    title: "One account for your money and your crypto",
-    submit: "Create my account",
-    question: "Already have an account?",
-    link: { href: "/SignIn", name: "Sign in" },
-    next: "/Welcome",
-  },
+const PATHS = {
+  signIn: { other: "/SignUp", next: "/Dashboard" },
+  signUp: { other: "/SignIn", next: "/Welcome" },
 };
 
 /** A simulation: every email and password work, and the password is never stored. */
-export function AuthForm({ mode }: { mode: keyof typeof TEXTS }) {
+export function AuthForm({ mode }: { mode: keyof typeof PATHS }) {
   const router = useRouter();
   const [, change] = useDemo();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const { title, submit, question, link, next } = TEXTS[mode];
+  const texts = useText().t.auth;
+  const { title, submit, question, link } = texts[mode];
+  const { other, next } = PATHS[mode];
   const isNew = mode === "signUp";
 
   const send = (event: React.FormEvent) => {
@@ -47,24 +39,25 @@ export function AuthForm({ mode }: { mode: keyof typeof TEXTS }) {
 
   return (
     <>
-      <header className="p-4 md:px-6 md:py-5">
+      <header className="flex items-center justify-between p-4 md:px-6 md:py-5">
         <Brand />
+        <LangButton />
       </header>
       <main className="mx-auto flex w-full max-w-108 flex-1 flex-col justify-center gap-5 px-4 pb-8">
         <Shapes />
         <h1 className="text-center text-3xl font-semibold tracking-tight text-balance">{title}</h1>
         <Button fullWidth variant="outline" className="h-12 text-base" onPress={() => router.push(next)}>
           <GoogleLogo />
-          Continue with Google
+          {texts.google}
         </Button>
         <p className="flex items-center gap-3 text-sm text-muted before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
-          or
+          {texts.or}
         </p>
         <Form onSubmit={send} className="space-y-3">
-          {isNew && <BigField label="Name" value={name} onChange={setName} autoComplete="name" />}
-          <BigField label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" />
+          {isNew && <BigField label={texts.name} value={name} onChange={setName} autoComplete="name" />}
+          <BigField label={texts.email} type="email" value={email} onChange={setEmail} autoComplete="email" />
           <BigField
-            label="Password"
+            label={texts.password}
             type="password"
             value={password}
             onChange={setPassword}
@@ -77,13 +70,11 @@ export function AuthForm({ mode }: { mode: keyof typeof TEXTS }) {
         </Form>
         <p className="text-center">
           <span className="text-muted">{question} </span>
-          <Link href={link.href} className="font-semibold text-brand-text hover:underline">
-            {link.name}
+          <Link href={other} className="font-semibold text-brand-text hover:underline">
+            {link}
           </Link>
         </p>
-        <p className="text-center text-sm text-muted">
-          This is a demo. Use any email and a made-up password: the password is not kept.
-        </p>
+        <p className="text-center text-sm text-muted">{texts.demo}</p>
       </main>
     </>
   );

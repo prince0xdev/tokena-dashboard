@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext } from "react";
 import { money } from "@/lib/format";
+import { useText } from "@/lib/i18n/text";
 import { useStored } from "@/lib/storage";
 import type { Currency, Rates } from "@/lib/types";
 
@@ -24,8 +25,9 @@ export function useCurrency() {
 export function useMoney() {
   const [currency] = useCurrency();
   const rates = useRates();
+  const { lang } = useText();
   return useCallback(
-    (dollars: number, short = false) => money(dollars, currency, rates, short),
-    [currency, rates],
+    (dollars: number, short = false) => money(dollars, currency, rates, lang, short),
+    [currency, rates, lang],
   );
 }

@@ -11,33 +11,30 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
+import { withoutLang } from "@/lib/i18n/lang";
+import type { Messages } from "@/messages";
 
 export interface MenuItem {
-  name: string;
+  /** The page in messages/, which gives the name of the entry. */
+  id: keyof Messages["pages"];
   href: string;
   icon: LucideIcon;
   /** Parts of the page, shown under the entry. */
-  parts?: { name: string; id: string }[];
+  parts?: (keyof Messages["reports"]["parts"])[];
 }
 
-const REPORT_PARTS = [
-  { name: "Balance", id: "balance" },
-  { name: "Income and spending", id: "flow" },
-  { name: "Categories", id: "categories" },
-];
-
 export const MENU: MenuItem[] = [
-  { name: "Dashboard", href: "/Dashboard", icon: House },
-  { name: "News", href: "/News", icon: Newspaper },
-  { name: "Activities", href: "/Activities", icon: ChartNoAxesColumn },
-  { name: "Card", href: "/Card", icon: CreditCard },
-  { name: "Reports", href: "/Reports", icon: ClipboardList, parts: REPORT_PARTS },
-  { name: "Notifications", href: "/Notifications", icon: Bell },
-  { name: "Billing", href: "/Billing", icon: Wallet },
-  { name: "Invoices", href: "/Invoices", icon: ShieldEllipsis },
-  { name: "Help Center", href: "/HelpCenter", icon: Headphones },
-  { name: "Settings", href: "/Settings", icon: Settings },
+  { id: "dashboard", href: "/Dashboard", icon: House },
+  { id: "news", href: "/News", icon: Newspaper },
+  { id: "activities", href: "/Activities", icon: ChartNoAxesColumn },
+  { id: "card", href: "/Card", icon: CreditCard },
+  { id: "reports", href: "/Reports", icon: ClipboardList, parts: ["balance", "flow", "categories"] },
+  { id: "notifications", href: "/Notifications", icon: Bell },
+  { id: "billing", href: "/Billing", icon: Wallet },
+  { id: "invoices", href: "/Invoices", icon: ShieldEllipsis },
+  { id: "help", href: "/HelpCenter", icon: Headphones },
+  { id: "settings", href: "/Settings", icon: Settings },
 ];
 
 /** The menu entry of an address. The home page is the dashboard too. */
-export const menuItemOf = (path: string) => MENU.find(({ href }) => href === path) ?? MENU[0];
+export const menuItemOf = (path: string) => MENU.find(({ href }) => href === withoutLang(path)) ?? MENU[0];

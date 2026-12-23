@@ -1,0 +1,47 @@
+import type { Messages } from "..";
+
+export const auth = {
+  signIn: {
+    title: "Retrouvez votre argent",
+    submit: "Se connecter",
+    question: "Nouveau sur Tokena ?",
+    link: "Créer un compte",
+  },
+  signUp: {
+    title: "Un seul compte pour votre argent et vos cryptos",
+    submit: "Créer mon compte",
+    question: "Vous avez déjà un compte ?",
+    link: "Se connecter",
+  },
+  google: "Continuer avec Google",
+  or: "ou",
+  name: "Nom",
+  email: "E-mail",
+  password: "Mot de passe",
+  showPassword: "Afficher le mot de passe",
+  hidePassword: "Masquer le mot de passe",
+  demo: "Ceci est une démo. Utilisez n'importe quel e-mail et un mot de passe inventé : il n'est pas conservé.",
+  questions: "Questions",
+  question: "Question {number} sur {count}",
+  skip: "Passer",
+  back: "Retour",
+  next: "Continuer",
+  finish: "Ouvrir mon tableau de bord",
+  ready: "Votre compte est prêt",
+  steps: {
+    use: "À quoi va vous servir Tokena ?",
+    team: "Quel nom donner à votre équipe ?",
+    currency: "Quelle devise utilisez-vous ?",
+    card: "Choisissez votre carte",
+  },
+  use: "Utilisation",
+  uses: {
+    personal: "Pour mon argent personnel",
+    freelance: "Pour mon activité de freelance",
+    company: "Pour mon entreprise",
+    look: "Je viens juste découvrir",
+  },
+  teamName: "Nom de l'équipe",
+  teamSize: "Combien de personnes compte votre équipe ?",
+  sizes: { "1": "Juste moi", "10": "De 2 à 10", "100": "De 11 à 100", more: "Plus de 100" },
+} satisfies Messages["auth"];

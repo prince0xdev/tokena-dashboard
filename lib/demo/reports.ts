@@ -1,5 +1,4 @@
-import { shortDate } from "./dates";
-import type { Demo, Transaction } from "./types";
+import type { Category, Demo, Transaction } from "./types";
 
 const DAY = 86_400_000;
 const sum = (list: Transaction[]) => list.reduce((total, { amount }) => total + amount, 0);
@@ -24,16 +23,16 @@ export function flow(list: Transaction[], days: number, periods: number) {
     const part = since(list, from).filter(
       ({ date }) => Date.parse(date) < from + length || i === periods - 1,
     );
-    return { label: shortDate(from), in: moneyIn(part), out: moneyOut(part) };
+    return { from, in: moneyIn(part), out: moneyOut(part) };
   });
 }
 
 /** Spending by category, largest first. */
 export function categories(list: Transaction[]) {
-  const totals = new Map<string, number>();
+  const totals = new Map<Category, number>();
   for (const { category, amount } of list)
     if (amount < 0) totals.set(category, (totals.get(category) ?? 0) - amount);
-  return [...totals].map(([name, total]) => ({ name, total })).sort((a, b) => b.total - a.total);
+  return [...totals].map(([category, total]) => ({ category, total })).sort((a, b) => b.total - a.total);
 }
 
 /** The balance over time, found by going back from today. */

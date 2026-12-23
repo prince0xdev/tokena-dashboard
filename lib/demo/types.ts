@@ -1,16 +1,22 @@
 import type { DesignId } from "@/data/card-designs";
+import type { Messages } from "@/messages";
+import type { Say, Values } from "./say";
+
+export type Category = keyof Messages["categories"];
+/** How a payment is made. A card uses its own id. */
+export type Method = keyof Messages["methods"];
 
 export type TransactionKind = "deposit" | "withdrawal" | "card" | "trade" | "bill";
 
 export interface Transaction {
   id: string;
   date: string;
-  label: string;
-  category: string;
+  label: Say;
+  category: Category;
   kind: TransactionKind;
   /** US dollars. Negative when money leaves the account. */
   amount: number;
-  method: string;
+  method: Method;
   cardId?: string;
 }
 
@@ -20,15 +26,15 @@ export interface Notice {
   id: string;
   date: string;
   kind: NoticeKind;
-  title: string;
-  text: string;
+  /** The name of its text in messages/, and what fills it. */
+  note: keyof Messages["notices"];
+  values?: Values;
   href: string;
   read: boolean;
 }
 
 export interface PaymentCard {
-  id: string;
-  name: string;
+  id: "main" | "travel";
   number: string;
   expires: string;
   code: string;
@@ -45,7 +51,7 @@ export interface Invoice {
   client: string;
   /** "received" is to be paid, "sent" is waiting for the client. */
   way: "received" | "sent";
-  subject: string;
+  subject: Say;
   amount: number;
   date: string;
   due: string;
@@ -57,8 +63,18 @@ export interface Ticket {
   date: string;
   subject: string;
   message: string;
-  reply?: string;
+  answered?: boolean;
 }
+
+export interface Profile {
+  name: string;
+  email: string;
+  phone: string;
+  team?: string;
+  photo?: string;
+}
+
+export type PlanId = keyof Messages["billing"]["plans"];
 
 export interface Demo {
   balance: number;
@@ -67,11 +83,16 @@ export interface Demo {
   cards: PaymentCard[];
   invoices: Invoice[];
   tickets: Ticket[];
-  plan: { id: string; yearly: boolean; cardId: string };
-  profile: { name: string; email: string; phone: string; team?: string };
+  plan: { id: PlanId; yearly: boolean; cardId: PaymentCard["id"] };
+  profile: Profile;
   alerts: Record<NoticeKind, boolean>;
   twoStep: boolean;
-  wallet: { name: string; address: string } | null;
+  wallet: {
+    address: string;
+    /** The email of a Google, GitHub or email sign in, and the profile that comes back after it. */
+    email?: string;
+    guest?: Profile;
+  } | null;
   likedNews: string[];
   savedNews: string[];
 }

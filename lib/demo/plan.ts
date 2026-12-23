@@ -1,20 +1,22 @@
 import { priceOf, type Plan } from "@/data/plans";
 import { addInvoice, notify, record } from "./actions";
+import type { Say } from "./say";
 import type { Demo } from "./types";
 
 /** Changes the plan, pays for it and files the invoice. */
 export function changePlan(demo: Demo, plan: Plan, yearly: boolean): Demo {
   const amount = priceOf(plan, yearly);
+  const name: Say = { key: plan.id };
   const card = demo.cards.find(({ id }) => id === demo.plan.cardId) ?? demo.cards[0];
   let next: Demo = { ...demo, plan: { ...demo.plan, id: plan.id, yearly } };
   if (amount > 0) {
-    const subject = `Tokena ${plan.name}, ${yearly ? "one year" : "one month"}`;
+    const subject: Say = { key: yearly ? "planYear" : "planMonth", values: { plan: name } };
     next = record(next, {
       label: subject,
-      category: "Software",
+      category: "software",
       kind: "card",
       amount: -amount,
-      method: card.name,
+      method: card.id,
       cardId: card.id,
     });
     next = addInvoice(next, {
@@ -26,10 +28,5 @@ export function changePlan(demo: Demo, plan: Plan, yearly: boolean): Demo {
       paid: true,
     });
   }
-  return notify(next, {
-    kind: "payments",
-    title: "Plan changed",
-    text: `You are now on the ${plan.name} plan.`,
-    href: "/Billing",
-  });
+  return notify(next, { kind: "payments", note: "planChanged", values: { plan: name }, href: "/Billing" });
 }

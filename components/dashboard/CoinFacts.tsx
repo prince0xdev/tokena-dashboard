@@ -4,6 +4,8 @@ import { useCurrency, useMoney } from "@/lib/currency";
 import { amount } from "@/lib/format";
 import type { CoinDetails } from "@/lib/types";
 import { CoinIcon } from "./CoinIcon";
+import { fill } from "@/lib/i18n/fill";
+import { useText } from "@/lib/i18n/text";
 
 interface Props {
   coin?: { name: string; symbol: string; image: string; price: number };
@@ -13,6 +15,10 @@ interface Props {
 
 export function CoinFacts({ coin, details, failed }: Props) {
   const write = useMoney();
+  const { lang, t } = useText();
+  const texts = t.dashboard.coin;
+  const inLang = details?.description[lang];
+  const description = inLang || details?.description.en;
   const [currency] = useCurrency();
   return (
     <>
@@ -28,22 +34,25 @@ export function CoinFacts({ coin, details, failed }: Props) {
       {details ? (
         <Facts
           facts={[
-            ["Crypto Market Rank", details.rank ? `Rank #${details.rank}` : "Not ranked"],
-            ["Market Cap", write(details.marketCap, true)],
-            ["Circulating Supply", `${amount(details.supply, true)} ${details.symbol}`],
-            ["24 Hour High", write(details.high24h)],
-            ["24 Hour Low", write(details.low24h)],
+            [texts.rank, details.rank ? fill(texts.ranked, { rank: details.rank }) : texts.notRanked],
+            [texts.marketCap, write(details.marketCap, true)],
+            [texts.supply, `${amount(details.supply, lang, true)} ${details.symbol}`],
+            [texts.high, write(details.high24h)],
+            [texts.low, write(details.low24h)],
           ]}
         />
       ) : failed ? (
-        <p className="text-muted">More details are unavailable right now.</p>
+        <p className="text-muted">{texts.noDetails}</p>
       ) : (
         <Skeleton className="h-44 rounded-lg" />
       )}
-      {details?.description && (
+      {description && (
         <section>
-          <h3 className="text-xl font-bold">Description</h3>
-          <p className="mt-3 leading-relaxed text-muted">{details.description}</p>
+          <h3 className="text-xl font-bold">{texts.description}</h3>
+          {!inLang && <p className="mt-1 text-sm text-muted">{texts.onlyEnglish}</p>}
+          <p lang={inLang ? undefined : "en"} className="mt-3 leading-relaxed text-muted">
+            {description}
+          </p>
         </section>
       )}
     </>

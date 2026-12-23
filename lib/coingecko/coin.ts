@@ -2,9 +2,17 @@ import type { CoinDetails, Point } from "@/lib/types";
 import { get, round, thin } from "./client";
 import type { RawDetails } from "./raw";
 
+/** Descriptions may contain links. Only their text is kept, and only the first paragraph. */
+const firstParagraph = (text = "") =>
+  text
+    .replace(/<[^>]*>/g, "")
+    .trim()
+    .split(/\r?\n/)[0]
+    .trim();
+
 export async function getCoin(id: string): Promise<CoinDetails> {
   const c = await get<RawDetails>(
-    `/coins/${id}?localization=false&tickers=false&community_data=false&developer_data=false`,
+    `/coins/${id}?localization=true&tickers=false&community_data=false&developer_data=false`,
     300,
   );
   const m = c.market_data;
@@ -25,11 +33,7 @@ export async function getCoin(id: string): Promise<CoinDetails> {
     maxSupply: m.max_supply,
     record: m.ath.usd,
     recordDate: m.ath_date.usd,
-    // Descriptions may contain links. Only their text is kept, and only the first paragraph.
-    description: (c.description.en ?? "")
-      .replace(/<[^>]*>/g, "")
-      .split(/\r?\n/)[0]
-      .trim(),
+    description: { en: firstParagraph(c.description.en), fr: firstParagraph(c.description.fr) },
     website,
   };
 }

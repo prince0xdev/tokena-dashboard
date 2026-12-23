@@ -8,35 +8,39 @@ import { FormWindow } from "@/components/ui/FormWindow";
 import { useMoney } from "@/lib/currency";
 import { notify, record } from "@/lib/demo/actions";
 import { useDemo } from "@/lib/demo/use-demo";
+import { fill } from "@/lib/i18n/fill";
+import { useText } from "@/lib/i18n/text";
 
-const METHODS = { bank: "Bank transfer", card: "Debit card", mobile: "Mobile money" };
+type Way = "bank" | "card" | "mobile";
 
 export function WithdrawWindow({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const write = useMoney();
+  const { methods, money, notices } = useText().t;
+  const texts = money.withdraw;
+  const ways = { bank: methods.bank, card: methods.card, mobile: methods.mobile };
   const [demo, change] = useDemo();
   const [amount, setAmount] = useState(NaN);
-  const [method, setMethod] = useState<keyof typeof METHODS>("bank");
+  const [method, setMethod] = useState<Way>("bank");
   const tooMuch = amount > demo.balance;
 
   const submit = () => {
-    const text = `${write(amount)} sent to you.`;
     change((account) => {
       const sent = record(account, {
-        label: "Withdrawal",
-        category: "Transfer",
+        label: { key: "withdrawal" },
+        category: "transfer",
         kind: "withdrawal",
         amount: -amount,
-        method: METHODS[method],
+        method,
       });
-      return notify(sent, { kind: "payments", title: "Withdrawal sent", text, href: "/Activities" });
+      return notify(sent, { kind: "payments", note: "withdrawn", values: { amount }, href: "/Activities" });
     });
-    toast.success(text);
+    toast.success(fill(notices.withdrawn.text, { amount: write(amount) }));
   };
 
   return (
     <FormWindow
-      title="Withdraw money"
-      submit="Withdraw"
+      title={texts.title}
+      submit={texts.submit}
       isOpen={isOpen}
       onClose={() => {
         setAmount(NaN);
@@ -47,9 +51,9 @@ export function WithdrawWindow({ isOpen, onClose }: { isOpen: boolean; onClose: 
     >
       <AmountInput
         onChange={setAmount}
-        hint={tooMuch ? "This is more than your balance." : `Your balance: ${write(demo.balance)}`}
+        hint={tooMuch ? texts.tooMuch : fill(texts.balance, { balance: write(demo.balance) })}
       />
-      <Choice label="To" options={METHODS} value={method} onChange={setMethod} />
+      <Choice label={texts.to} options={ways} value={method} onChange={setMethod} />
     </FormWindow>
   );
 }

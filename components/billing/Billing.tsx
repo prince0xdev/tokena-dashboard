@@ -8,37 +8,44 @@ import { Panel } from "@/components/ui/Panel";
 import { Window } from "@/components/ui/Window";
 import { PLANS, priceOf, type Plan } from "@/data/plans";
 import { useMoney } from "@/lib/currency";
+import type { PaymentCard } from "@/lib/demo/types";
 import { useDemo } from "@/lib/demo/use-demo";
 import { changePlan } from "@/lib/demo/plan";
+import { fill } from "@/lib/i18n/fill";
+import { useText } from "@/lib/i18n/text";
 import { PlanCard } from "./PlanCard";
-
-const RHYTHMS = { month: "Monthly", year: "Yearly, 2 months free" };
 
 export function Billing() {
   const write = useMoney();
+  const { t } = useText();
+  const texts = t.billing;
   const [{ plan: current, cards }, change] = useDemo();
-  const [rhythm, setRhythm] = useState<keyof typeof RHYTHMS>(current.yearly ? "year" : "month");
+  const [rhythm, setRhythm] = useState<"month" | "year">(current.yearly ? "year" : "month");
   const [chosen, setChosen] = useState<Plan | null>(null);
   const yearly = rhythm === "year";
   const card = cards.find(({ id }) => id === current.cardId) ?? cards[0];
   const names = Object.fromEntries(
-    cards.map(({ id, name, number }) => [id, `${name}, ending in ${number.slice(-4)}`]),
-  );
+    cards.map(({ id, number }) => [
+      id,
+      fill(texts.cardEnding, { card: t.methods[id], number: number.slice(-4) }),
+    ]),
+  ) as Record<PaymentCard["id"], string>;
+  const cardName = t.methods[card.id].toLowerCase();
 
   const confirm = () => {
     if (!chosen) return;
     if (card.frozen && chosen.price > 0) {
-      toast.danger(`Payment refused. Your ${card.name.toLowerCase()} is frozen.`);
+      toast.danger(fill(texts.frozen, { card: cardName }));
     } else {
       change((demo) => changePlan(demo, chosen, yearly));
-      toast.success(`You are now on the ${chosen.name} plan`);
+      toast.success(fill(texts.changed, { plan: t.demo[chosen.id] }));
     }
     setChosen(null);
   };
 
   return (
     <>
-      <Filter label="Payment rhythm" options={RHYTHMS} value={rhythm} onChange={setRhythm} />
+      <Filter label={texts.rhythm} options={texts.rhythms} value={rhythm} onChange={setRhythm} />
       <div className="grid gap-6 lg:grid-cols-3">
         {PLANS.map((plan) => (
           <PlanCard
@@ -50,9 +57,9 @@ export function Billing() {
           />
         ))}
       </div>
-      <Panel title="Payment method">
+      <Panel title={texts.method}>
         <Choice
-          label="Card used for the plan"
+          label={texts.cardUsed}
           options={names}
           value={current.cardId}
           onChange={(cardId) => change((demo) => ({ ...demo, plan: { ...demo.plan, cardId } }))}
@@ -60,16 +67,16 @@ export function Billing() {
         />
       </Panel>
       <Window
-        title={`Change to ${chosen?.name}`}
+        title={chosen ? fill(texts.change, { plan: t.demo[chosen.id] }) : ""}
         isOpen={chosen !== null}
         onClose={() => setChosen(null)}
-        footer={<Button onPress={confirm}>Confirm</Button>}
+        footer={<Button onPress={confirm}>{texts.confirm}</Button>}
       >
         {chosen && (
           <p>
             {chosen.price
-              ? `${write(priceOf(chosen, yearly))} will be paid now with your ${card.name.toLowerCase()}. The invoice will be in your invoices.`
-              : "Nothing to pay. You keep your data."}
+              ? fill(texts.willPay, { amount: write(priceOf(chosen, yearly)), card: cardName })
+              : texts.free}
           </p>
         )}
       </Window>

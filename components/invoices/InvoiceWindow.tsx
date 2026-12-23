@@ -4,47 +4,56 @@ import { Facts } from "@/components/ui/Facts";
 import { Window } from "@/components/ui/Window";
 import { useMoney } from "@/lib/currency";
 import { settleInvoice } from "@/lib/demo/actions";
-import { longDate } from "@/lib/demo/dates";
+import { useDates } from "@/lib/demo/dates";
+import { useSay } from "@/lib/demo/say";
 import { useDemo } from "@/lib/demo/use-demo";
 import { download } from "@/lib/download";
+import { fill } from "@/lib/i18n/fill";
+import { useText } from "@/lib/i18n/text";
 import { InvoiceStatus, statusOf } from "./columns";
 
 export function InvoiceWindow({ id, onClose }: { id: string | null; onClose: () => void }) {
   const write = useMoney();
+  const texts = useText().t.invoices;
+  const { say } = useSay();
+  const { longDate } = useDates();
   const [{ invoices, balance }, change] = useDemo();
   const invoice = invoices.find((other) => other.id === id);
   if (!invoice) return null;
 
+  const { number } = invoice;
   const received = invoice.way === "received";
   const facts: [string, string][] = [
-    [received ? "From" : "To", invoice.client],
-    ["For", invoice.subject],
-    ["Date", longDate(invoice.date)],
-    ["Due", longDate(invoice.due)],
-    ["Amount", write(invoice.amount)],
+    [received ? texts.from : texts.to, invoice.client],
+    [texts.for, say(invoice.subject)],
+    [texts.date, longDate(invoice.date)],
+    [texts.due, longDate(invoice.due)],
+    [texts.amount, write(invoice.amount)],
   ];
   const settle = () => {
-    if (received && invoice.amount > balance) return toast.danger("Your balance is too low");
+    if (received && invoice.amount > balance) return toast.danger(texts.tooLow);
     change((demo) => settleInvoice(demo, invoice));
-    toast.success(received ? `${invoice.number} is paid` : `${invoice.client} paid ${invoice.number}`);
+    toast.success(fill(received ? texts.isPaid : texts.clientPaid, { number, client: invoice.client }));
   };
   const save = () => {
-    const lines = [...facts, ["Status", statusOf(invoice).name]].map(([name, value]) => `${name}: ${value}`);
-    download(`${invoice.number}.txt`, [`Invoice ${invoice.number}`, "", ...lines].join("\n"));
+    const lines = [...facts, [texts.status, texts.statuses[statusOf(invoice).id]]].map(
+      ([name, value]) => `${name}: ${value}`,
+    );
+    download(`${invoice.number}.txt`, [fill(texts.file, { number }), "", ...lines].join("\n"));
   };
 
   const footer = (
     <>
       <Button variant="outline" onPress={save}>
         <Download />
-        Download
+        {texts.download}
       </Button>
-      {!invoice.paid && <Button onPress={settle}>{received ? "Pay now" : "Mark as paid"}</Button>}
+      {!invoice.paid && <Button onPress={settle}>{received ? texts.pay : texts.mark}</Button>}
     </>
   );
   return (
     <Window title={invoice.number} isOpen onClose={onClose} footer={footer}>
-      <Facts facts={[...facts, ["Status", <InvoiceStatus key="status" invoice={invoice} />]]} />
+      <Facts facts={[...facts, [texts.status, <InvoiceStatus key="status" invoice={invoice} />]]} />
     </Window>
   );
 }

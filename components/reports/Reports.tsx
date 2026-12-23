@@ -11,67 +11,70 @@ import { Panel } from "@/components/ui/Panel";
 import { Stat } from "@/components/ui/Stat";
 import { useMoney } from "@/lib/currency";
 import { balanceHistory, categories, flow, lastDays, moneyIn, moneyOut } from "@/lib/demo/reports";
+import { useDates } from "@/lib/demo/dates";
 import { useDemo } from "@/lib/demo/use-demo";
+import { percent } from "@/lib/format";
+import { fill } from "@/lib/i18n/fill";
+import { useText } from "@/lib/i18n/text";
 import { csv, download } from "@/lib/download";
 import { Categories } from "./Categories";
 
-const PERIODS = { "30": "30 days", "90": "3 months", "180": "6 months" };
 const BARS = 6;
 
 export function Reports() {
   const write = useMoney();
+  const { lang, t } = useText();
+  const texts = t.reports;
+  const { shortDate } = useDates();
   const [demo] = useDemo();
-  const [period, setPeriod] = useState<keyof typeof PERIODS>("90");
+  const [period, setPeriod] = useState<"30" | "90" | "180">("90");
   const days = Number(period);
   const list = lastDays(demo.transactions, days);
   const [received, spent] = [moneyIn(list), moneyOut(list)];
-  const periods = flow(list, days, BARS);
+  const periods = flow(list, days, BARS).map((row) => ({ ...row, label: shortDate(row.from) }));
   const spending = categories(list);
 
   const save = () =>
     download(
-      `tokena-report-${days}-days.csv`,
+      fill(texts.file, { days }),
       csv([
-        ["From", "Income in USD", "Spending in USD"],
+        [texts.from, texts.incomeInDollars, texts.spendingInDollars],
         ...periods.map((row) => [row.label, row.in, row.out]),
         [],
-        ["Category", "Spending in USD"],
-        ...spending.map(({ name, total }) => [name, total]),
+        [texts.category, texts.spendingInDollars],
+        ...spending.map(({ category, total }) => [t.categories[category], total]),
       ]),
     );
 
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <Filter label="Period" options={PERIODS} value={period} onChange={setPeriod} />
+        <Filter label={texts.period} options={texts.periods} value={period} onChange={setPeriod} />
         <Button variant="outline" onPress={save}>
           <Download />
-          Download report
+          {texts.download}
         </Button>
       </div>
       <div className="grid gap-4 md:grid-cols-3">
-        <Stat name="Income" value={write(received)} />
-        <Stat name="Spending" value={write(spent)} />
-        <Stat
-          name="Share of income kept"
-          value={received ? `${((1 - spent / received) * 100).toFixed(0)}%` : "0%"}
-        />
+        <Stat name={texts.income} value={write(received)} />
+        <Stat name={texts.spending} value={write(spent)} />
+        <Stat name={texts.kept} value={percent(received ? (1 - spent / received) * 100 : 0, lang)} />
       </div>
-      <Panel id="balance" title="Balance">
+      <Panel id="balance" title={texts.balance}>
         <div className="pt-8">
           <PriceChart
             points={balanceHistory(demo, days)}
             write={write}
-            label={`Balance over ${PERIODS[period]}`}
+            label={fill(texts.balanceOver, { period: texts.periods[period] })}
           />
         </div>
       </Panel>
       <div className="grid gap-6 xl:grid-cols-2">
-        <Panel id="flow" title="Income and spending">
+        <Panel id="flow" title={texts.flow}>
           <FlowChart periods={periods} />
         </Panel>
-        <Panel id="categories" title="Spending by category">
-          {spending.length ? <Categories items={spending} /> : <Empty>Nothing was spent.</Empty>}
+        <Panel id="categories" title={texts.byCategory}>
+          {spending.length ? <Categories items={spending} /> : <Empty>{texts.nothing}</Empty>}
         </Panel>
       </div>
     </>

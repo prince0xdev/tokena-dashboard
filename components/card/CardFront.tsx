@@ -1,9 +1,11 @@
 import { Coins, Nfc } from "lucide-react";
 import type { PaymentCard } from "@/lib/demo/types";
 import { CardChip } from "./CardChip";
+import { useText } from "@/lib/i18n/text";
 
 /** What is printed on the front. The parts stand a little above the metal. */
 export function CardFront({ card, owner }: { card: PaymentCard; owner: string }) {
+  const { methods } = useText().t;
   return (
     <div className="card-raised absolute inset-0 flex flex-col justify-between p-[6cqw]">
       <div className="flex items-start justify-between">
@@ -11,7 +13,7 @@ export function CardFront({ card, owner }: { card: PaymentCard; owner: string })
           <Coins aria-hidden="true" className="size-[8cqw]" />
           Tokena
         </span>
-        <span className="text-[3.6cqw] leading-[8cqw] font-medium">{card.name}</span>
+        <span className="text-[3.6cqw] leading-[8cqw] font-medium">{methods[card.id]}</span>
       </div>
       <div className="flex items-center gap-[3cqw]">
         <CardChip className="w-[13cqw]" />

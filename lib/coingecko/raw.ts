@@ -39,7 +39,7 @@ export interface RawDetails {
   name: string;
   image: { small: string };
   market_cap_rank: number | null;
-  description: { en?: string };
+  description: { en?: string; fr?: string };
   links: { homepage: string[] };
   market_data: {
     current_price: { usd: number };

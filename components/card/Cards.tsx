@@ -6,10 +6,12 @@ import { Filter } from "@/components/ui/Filter";
 import { Money } from "@/components/ui/Money";
 import { Panel } from "@/components/ui/Panel";
 import { updateCard } from "@/lib/demo/actions";
-import { fullDate } from "@/lib/demo/dates";
+import { useDates } from "@/lib/demo/dates";
 import { lastDays, moneyOut } from "@/lib/demo/reports";
+import { useSay } from "@/lib/demo/say";
 import type { PaymentCard } from "@/lib/demo/types";
 import { useDemo } from "@/lib/demo/use-demo";
+import { useText } from "@/lib/i18n/text";
 import { CardActions } from "./CardActions";
 import { CardControls } from "./CardControls";
 import { Card3D } from "./Card3D";
@@ -17,6 +19,10 @@ import { DesignPicker } from "./DesignPicker";
 import { PayWindow } from "./PayWindow";
 
 export function Cards() {
+  const { t } = useText();
+  const texts = t.card;
+  const { say } = useSay();
+  const { fullDate } = useDates();
   const [{ cards, transactions, profile }, change] = useDemo();
   const [id, setId] = useState(cards[0].id);
   const [isVisible, setVisible] = useState(false);
@@ -26,7 +32,10 @@ export function Cards() {
   const card = cards.find((other) => other.id === id) ?? cards[0];
   const payments = transactions.filter(({ cardId }) => cardId === card.id);
   const spent = moneyOut(lastDays(payments, 30));
-  const names = Object.fromEntries(cards.map(({ id, name }) => [id, name]));
+  const names = Object.fromEntries(cards.map(({ id }) => [id, t.methods[id]])) as Record<
+    PaymentCard["id"],
+    string
+  >;
   const update = (edit: Partial<PaymentCard>) => change((demo) => updateCard(demo, card.id, edit));
   const show = (next: boolean) => {
     setVisible(next);
@@ -37,14 +46,14 @@ export function Cards() {
     setFlipped(next);
     if (!next) setVisible(false);
   };
-  const choose = (next: string) => {
+  const choose = (next: PaymentCard["id"]) => {
     setId(next);
     show(false);
   };
 
   return (
     <>
-      <Filter label="Card" options={names} value={card.id} onChange={choose} />
+      <Filter label={texts.card} options={names} value={card.id} onChange={choose} />
       <div className="grid gap-6 xl:grid-cols-2">
         <Panel className="flex flex-col justify-center">
           <Card3D
@@ -63,19 +72,19 @@ export function Cards() {
           />
         </Panel>
         <div className="flex flex-col gap-6 [&>:last-child]:flex-1">
-          <Panel title="Design">
+          <Panel title={texts.design}>
             <DesignPicker value={card.design} onChange={(design) => update({ design })} />
           </Panel>
           <CardControls card={card} spent={spent} onChange={update} />
         </div>
       </div>
-      <Panel title="Latest payments">
-        {payments.length === 0 && <Empty>This card has not been used yet.</Empty>}
+      <Panel title={texts.latest}>
+        {payments.length === 0 && <Empty>{texts.unused}</Empty>}
         <ul className="divide-y divide-separator">
           {payments.slice(0, 6).map(({ id, label, date, amount }) => (
             <li key={id} className="flex items-center justify-between gap-4 py-3">
               <span>
-                <span className="block font-medium">{label}</span>
+                <span className="block font-medium">{say(label)}</span>
                 <span className="block text-sm text-muted">{fullDate(date)}</span>
               </span>
               <Money amount={amount} />

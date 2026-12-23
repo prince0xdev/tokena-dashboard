@@ -6,21 +6,23 @@ import { useMoney } from "@/lib/currency";
 import type { Market } from "@/lib/types";
 import { Change } from "./Change";
 import { CoinIcon } from "./CoinIcon";
+import { useText } from "@/lib/i18n/text";
 
 const SHOWN = 4;
 
 /** The coins people search for most on CoinGecko today. */
 export function Trending({ market, onOpen }: { market: Market; onOpen: (id: string) => void }) {
   const write = useMoney();
+  const texts = useText().t.dashboard;
   const [all, setAll] = useState(false);
   return (
     <section aria-labelledby="trending" className="flex min-w-0 flex-1 flex-col">
       <div className="flex items-center justify-between">
         <h2 id="trending" className="text-xl font-bold">
-          Trending
+          {texts.trending}
         </h2>
         <Button variant="ghost" className="-mr-4" onPress={() => setAll(!all)}>
-          {all ? "View less" : "View more"}
+          {all ? texts.viewLess : texts.viewMore}
         </Button>
       </div>
       <ul className="mt-2 grid flex-1 auto-rows-fr grid-cols-2 gap-3 md:grid-cols-4">

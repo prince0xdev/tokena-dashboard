@@ -13,7 +13,7 @@ export function Shapes() {
   return (
     <div aria-hidden="true" className="mx-auto grid w-fit grid-cols-2 gap-1">
       {SHAPES.map(({ design, shape }) => (
-        <div key={design.name} className={`@container relative size-12 overflow-hidden ${shape}`}>
+        <div key={design.edge} className={`@container relative size-12 overflow-hidden ${shape}`}>
           <CardSurface design={design} />
         </div>
       ))}

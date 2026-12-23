@@ -7,28 +7,31 @@ import { Choice } from "@/components/ui/Choice";
 import { WalletButton } from "@/components/wallet/WalletButton";
 import { useCurrency } from "@/lib/currency";
 import { useDemo } from "@/lib/demo/use-demo";
-import { CURRENCIES } from "@/lib/format";
+import { currencyNames } from "@/lib/format";
 import { useMounted } from "@/lib/storage";
+import { LangButton } from "./LangButton";
+import { useText } from "@/lib/i18n/text";
 
 export function Header({ title, onOpenMenu }: { title: string; onOpenMenu: () => void }) {
   const [{ profile }] = useDemo();
   const [currency, setCurrency] = useCurrency();
+  const { t } = useText();
   return (
     <header className="sticky top-0 z-20 flex h-20 items-center justify-between gap-3 border-b border-border bg-background px-4 md:px-5">
       <div className="flex min-w-0 items-center gap-3">
         <Button
           isIconOnly
           variant="outline"
-          aria-label="Open the menu"
+          aria-label={t.common.openMenu}
           className="shrink-0 lg:hidden"
           onPress={onOpenMenu}
         >
           <Menu />
         </Button>
         <div className="min-w-0">
-          <h1 className="truncate text-xl font-bold">{title}</h1>
+          <h1 className="truncate text-lg font-bold sm:text-xl">{title}</h1>
           <p className="truncate text-sm text-muted">
-            <span className="max-sm:hidden">Welcome back, </span>
+            <span className="max-sm:hidden">{t.common.welcomeBack}</span>
             {profile.name}
           </p>
         </div>
@@ -36,15 +39,16 @@ export function Header({ title, onOpenMenu }: { title: string; onOpenMenu: () =>
       </div>
       <div className="flex shrink-0 items-center gap-2 md:gap-3">
         <Choice
-          label="Currency"
+          label={t.common.currency}
           hideLabel
-          options={CURRENCIES}
+          options={currencyNames(t)}
           value={currency}
           onChange={setCurrency}
           text={currency}
           icon={<ChevronsUpDown />}
-          className="w-24"
+          className="w-20 sm:w-24"
         />
+        <LangButton className="max-md:hidden" />
         <ThemeButton />
       </div>
     </header>
@@ -52,6 +56,7 @@ export function Header({ title, onOpenMenu }: { title: string; onOpenMenu: () =>
 }
 
 function ThemeButton() {
+  const { lightTheme, darkTheme } = useText().t.common;
   const { resolvedTheme, setTheme } = useTheme();
   const dark = useMounted() && resolvedTheme === "dark";
   return (
@@ -59,7 +64,7 @@ function ThemeButton() {
       isIconOnly
       variant="outline"
       className="text-muted"
-      aria-label={dark ? "Use the light theme" : "Use the dark theme"}
+      aria-label={dark ? lightTheme : darkTheme}
       onPress={() => setTheme(dark ? "light" : "dark")}
     >
       {dark ? <Sun /> : <Moon />}

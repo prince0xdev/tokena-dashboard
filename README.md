@@ -21,13 +21,15 @@ A financial dashboard with live crypto prices, built from a Figma design.
 | Billing       | Change the plan                                                                             |
 | Invoices      | Create, pay and download invoices                                                           |
 | Help Center   | Search the answers or write to the support                                                  |
-| Settings      | Change the profile, the alerts, the currency and the theme                                  |
+| Settings      | Change the profile, the alerts, the language, the currency and the theme                    |
 
 **Coin prices are real, the money is a simulation.** The account of John Doe is an example kept in your browser, and the pages share it: a payment on the Card page changes the balance, the activities, the reports and the notifications.
 
-**Deposits and wallets use real services in test mode.** A deposit opens the test page of [FedaPay](https://fedapay.com): the number `0166000001` pays, any other number is refused. Connect Wallet opens [Reown](https://reown.com) with an email, Google, GitHub or a wallet such as MetaMask, on Sepolia, a network where coins are free and worth nothing.
+**Deposits and wallets use real services in test mode.** A deposit opens the test page of [FedaPay](https://fedapay.com): the number `0166000001` pays, any other number is refused. Connect Wallet opens [Reown](https://reown.com) with an email, Google, GitHub or a wallet such as MetaMask, on Sepolia, a network where coins are free and worth nothing. After a sign in with Google, GitHub or an email, the account shows the name and the email of the person. John Doe comes back when they sign out.
 
-**Signing in is a simulation too.** Any email and password work, the password is never stored, and the dashboard stays open to every visitor.
+**The sign in page is a simulation too.** Any email and password work, the password is never stored, and the dashboard stays open to every visitor.
+
+**The site speaks English and French.** It starts in the language of the browser, and the button at the top right changes it. A link such as `/fr/Card` opens a page in French.
 
 The site has a light and a dark theme, four currencies (US dollar, euro, CFA franc and naira), and works on a phone.
 
@@ -72,8 +74,8 @@ The Reown project number in `lib/reown.ts` is public. Replace it with yours, fro
 
 ```
 app/
-  (dashboard)/          One folder per page, with the menu and the top bar
-  (auth)/               Sign in, sign up and the first questions, without the menu
+  [lang]/(dashboard)/   One folder per page, with the menu and the top bar
+  [lang]/(auth)/        Sign in, sign up and the first questions, without the menu
   api/                  Coin details, price history and market as JSON
   *.css                 Colours, corners and scrollbars of the whole site
 components/
@@ -81,21 +83,27 @@ components/
   layout/               Side menu and top bar
   charts/               Price chart, bars and small 7 day lines
   dashboard/, news/...  One folder per page
-data/                   Example account, articles, plans, questions, saved prices
+messages/
+  en/, fr/              Every text of the site, one file per page, the same files in both languages
+data/                   Example account, dates of the articles, prices of the plans, saved prices
 lib/
   coingecko/            The only code that talks to CoinGecko
   fedapay.ts            The only code that talks to FedaPay
   reown.ts              The wallet window
   demo/                 The example account: its types, changes and reports
+  i18n/                 The language of the visitor, and how texts and dates are written
   menu.ts               The entries of the side menu
   storage.ts            Remembers values in the browser
+proxy.ts                Shows each page in the language of the visitor
 ```
 
 Each code file has 100 lines at most. `npm run check` refuses a longer one.
 
 **The payment card is made with CSS and SVG only.** `lib/card-patterns.ts` draws the engraved patterns with a few formulas, `data/card-designs.ts` gives them their colours, and `app/card.css` holds the 3D. To add a design, add an entry to `data/card-designs.ts`.
 
-**To change the example account**, edit the files in `data/`. **To add a page**, create `app/(dashboard)/Name/page.tsx` and add it to `lib/menu.ts`.
+**To change the example account**, edit the files in `data/`. **To add a page**, create `app/[lang]/(dashboard)/Name/page.tsx`, add its title to `messages/en/pages.ts` and `messages/fr/pages.ts`, and add it to `lib/menu.ts`.
+
+**To change a text**, edit the same line in `messages/en/` and `messages/fr/`. English is the reference: `npm run check` fails when a French text is missing. **To add a language**, copy `messages/en/`, translate it, then add the language to `messages/index.ts` and `lib/i18n/lang.ts`.
 
 ## How it works
 
@@ -106,6 +114,8 @@ Each code file has 100 lines at most. `npm run check` refuses a longer one.
 **The wallet window is loaded on the first click**, so the pages stay light.
 
 **If CoinGecko does not answer**, the live site keeps showing its last good page. In development, and when the site is built, it uses `data/snapshot.json` and says so at the top of the page.
+
+**The browser receives one language only.** Each page is built once per language and the address stays the same. The example account keeps the name of a text and not the text itself, so an old payment or notification follows the language too.
 
 **Amounts are stored in dollars** and converted when they are shown. CoinGecko does not list the CFA franc, so it is computed from the euro at the fixed rate of 655.957.
 

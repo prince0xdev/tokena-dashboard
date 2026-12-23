@@ -1,12 +1,16 @@
+import { fill } from "@/lib/i18n/fill";
+import { useText } from "@/lib/i18n/text";
+
 export function Progress({ step, count }: { step: number; count: number }) {
+  const texts = useText().t.auth;
   return (
     <div
       role="progressbar"
-      aria-label="Questions"
+      aria-label={texts.questions}
       aria-valuemin={1}
       aria-valuemax={count}
       aria-valuenow={step + 1}
-      aria-valuetext={`Question ${step + 1} of ${count}`}
+      aria-valuetext={fill(texts.question, { number: step + 1, count })}
       className="h-2 w-52 overflow-hidden rounded-full bg-default max-md:order-last max-md:w-full"
     >
       <div

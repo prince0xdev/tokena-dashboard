@@ -61,6 +61,7 @@ export interface CoinDetails {
   maxSupply: number | null;
   record: number;
   recordDate: string;
-  description: string;
+  /** Empty where CoinGecko has no text in that language. */
+  description: { en: string; fr: string };
   website: string | null;
 }

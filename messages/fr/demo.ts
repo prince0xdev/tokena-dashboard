@@ -1,0 +1,70 @@
+import type { Messages } from "..";
+
+export const categories = {
+  food: "Repas",
+  income: "Revenus",
+  rent: "Loyer",
+  salaries: "Salaires",
+  software: "Logiciels",
+  travel: "Voyages",
+  shopping: "Achats",
+  crypto: "Crypto",
+  transport: "Transport",
+  marketing: "Marketing",
+  insurance: "Assurance",
+  transfer: "Virement",
+  invoices: "Factures",
+} satisfies Messages["categories"];
+
+export const methods = {
+  main: "Carte principale",
+  travel: "Carte de voyage",
+  bank: "Virement bancaire",
+  card: "Carte bancaire",
+  mobile: "Mobile money",
+  fedapay: "Mobile money, FedaPay",
+  crypto: "Wallet crypto",
+  balance: "Solde Tokena",
+} satisfies Messages["methods"];
+
+export const demo = {
+  lunch: "Déjeuner d'équipe",
+  clientPayment: "Paiement client, {client}",
+  officeRent: "Loyer du bureau",
+  teamSalaries: "Salaires de l'équipe",
+  servers: "Serveurs cloud",
+  flight: "Vol pour Paris",
+  furniture: "Mobilier de bureau",
+  staking: "Gains de staking",
+  boughtBitcoin: "Achat de Bitcoin",
+  taxi: "Taxi",
+  advertising: "Publicité",
+  insurance: "Assurance",
+  shop: "Boutique en ligne",
+  subscription: "Abonnement logiciel",
+  restaurant: "Restaurant",
+  fuel: "Station-service",
+  deposit: "Dépôt",
+  withdrawal: "Retrait",
+  invoicePayment: "Facture {number}, {client}",
+  planMonth: "Tokena {plan}, un mois",
+  planYear: "Tokena {plan}, un an",
+
+  free: "Gratuit",
+  plus: "Plus",
+  pro: "Pro",
+
+  hosting: "Hébergement pour 12 mois",
+  website: "Site web, deuxième partie",
+  mobileDesign: "Design d'une application mobile",
+  contract: "Relecture d'un contrat",
+  store: "Boutique en ligne",
+  supplies: "Fournitures de bureau",
+  booking: "Site de réservation",
+  domains: "Noms de domaine",
+
+  frozen: "La carte est bloquée.",
+  offline: "Les paiements en ligne sont désactivés.",
+  overLimit: "Le plafond de la carte est dépassé.",
+  lowBalance: "Votre solde est insuffisant.",
+} satisfies Messages["demo"];

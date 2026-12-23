@@ -7,18 +7,16 @@ import { useMoney } from "@/lib/currency";
 import { notify, record } from "@/lib/demo/actions";
 import type { PaymentCard } from "@/lib/demo/types";
 import { useDemo } from "@/lib/demo/use-demo";
+import { fill } from "@/lib/i18n/fill";
+import { useText } from "@/lib/i18n/text";
 
 const SHOPS = {
-  shop: { name: "Online shop", category: "Shopping", online: true },
-  software: { name: "Software subscription", category: "Software", online: true },
-  restaurant: { name: "Restaurant", category: "Food", online: false },
-  fuel: { name: "Petrol station", category: "Transport", online: false },
-};
+  shop: { category: "shopping", online: true },
+  subscription: { category: "software", online: true },
+  restaurant: { category: "food", online: false },
+  fuel: { category: "transport", online: false },
+} as const;
 type Shop = keyof typeof SHOPS;
-const NAMES = Object.fromEntries(Object.entries(SHOPS).map(([id, { name }]) => [id, name])) as Record<
-  Shop,
-  string
->;
 
 interface Props {
   card: PaymentCard;
@@ -29,54 +27,66 @@ interface Props {
 
 export function PayWindow({ card, spent, isOpen, onClose }: Props) {
   const write = useMoney();
+  const { t } = useText();
+  const texts = t.card;
   const [{ balance }, change] = useDemo();
   const [amount, setAmount] = useState(NaN);
   const [shop, setShop] = useState<Shop>("shop");
-  const { name, category, online } = SHOPS[shop];
+  const { category, online } = SHOPS[shop];
+  const { subscription, restaurant, fuel } = t.demo;
+  const names = { shop: t.demo.shop, subscription, restaurant, fuel };
 
   const refusal = card.frozen
-    ? "The card is frozen."
+    ? "frozen"
     : online && !card.online
-      ? "Online payments are off."
+      ? "offline"
       : spent + amount > card.limit
-        ? "This is over the limit of the card."
+        ? "overLimit"
         : amount > balance
-          ? "Your balance is too low."
+          ? "lowBalance"
           : null;
 
   const pay = () => {
     const href = "/Card";
     if (refusal) {
-      toast.danger(`Payment refused. ${refusal}`);
+      toast.danger(fill(texts.refused, { reason: t.demo[refusal] }));
       change((demo) =>
-        notify(demo, { kind: "security", title: "Payment refused", text: `${name}: ${refusal}`, href }),
+        notify(demo, {
+          kind: "security",
+          note: "refused",
+          values: { shop: { key: shop }, reason: { key: refusal } },
+          href,
+        }),
       );
       return;
     }
-    const text = `${write(amount)} paid at ${name.toLowerCase()}.`;
+    const values = { amount, shop: { key: shop } } as const;
     const payment = {
-      label: name,
+      label: { key: shop },
       category,
       kind: "card",
       amount: -amount,
-      method: card.name,
+      method: card.id,
       cardId: card.id,
     } as const;
-    change((demo) => notify(record(demo, payment), { kind: "payments", title: "Card payment", text, href }));
-    toast.success(text);
+    change((demo) => notify(record(demo, payment), { kind: "payments", note: "cardPayment", values, href }));
+    toast.success(fill(t.notices.cardPayment.text, { amount: write(amount), shop: names[shop] }));
   };
 
   return (
     <FormWindow
-      title="Try a payment"
-      submit="Pay"
+      title={texts.pay}
+      submit={texts.submit}
       isOpen={isOpen}
       onClose={onClose}
       onSubmit={pay}
       isReady={amount > 0}
     >
-      <Choice label="Where" options={NAMES} value={shop} onChange={setShop} />
-      <AmountInput onChange={setAmount} hint={`Paid with your ${card.name.toLowerCase()}.`} />
+      <Choice label={texts.where} options={names} value={shop} onChange={setShop} />
+      <AmountInput
+        onChange={setAmount}
+        hint={fill(texts.paidWith, { card: t.methods[card.id].toLowerCase() })}
+      />
     </FormWindow>
   );
 }

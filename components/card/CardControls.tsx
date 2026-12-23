@@ -3,6 +3,9 @@ import { Panel } from "@/components/ui/Panel";
 import { Toggle } from "@/components/ui/Toggle";
 import { useMoney } from "@/lib/currency";
 import type { PaymentCard } from "@/lib/demo/types";
+import { fill } from "@/lib/i18n/fill";
+import { percent } from "@/lib/format";
+import { useText } from "@/lib/i18n/text";
 
 interface Props {
   card: PaymentCard;
@@ -13,18 +16,20 @@ interface Props {
 
 export function CardControls({ card, spent, onChange }: Props) {
   const write = useMoney();
+  const { lang, t } = useText();
+  const texts = t.card;
   const share = Math.min(100, (spent / card.limit) * 100);
   return (
-    <Panel title="Security and limit">
+    <Panel title={texts.security}>
       <Toggle
-        name="Freeze the card"
-        text="No payment goes through until you turn this off."
+        name={texts.freeze}
+        text={texts.freezeText}
         value={card.frozen}
         onChange={(frozen) => onChange({ frozen })}
       />
       <Toggle
-        name="Online payments"
-        text="Let this card pay on websites and in apps."
+        name={texts.online}
+        text={texts.onlineText}
         value={card.online}
         onChange={(online) => onChange({ online })}
       />
@@ -36,7 +41,7 @@ export function CardControls({ card, spent, onChange }: Props) {
         value={card.limit}
         onChange={(limit) => onChange({ limit: Number(limit) })}
       >
-        <Label className="text-base">Limit for 30 days</Label>
+        <Label className="text-base">{texts.limit}</Label>
         <Slider.Output className="text-base font-semibold normal-nums">{write(card.limit)}</Slider.Output>
         <Slider.Track>
           <Slider.Fill />
@@ -44,7 +49,7 @@ export function CardControls({ card, spent, onChange }: Props) {
         </Slider.Track>
       </Slider>
       <p className={`mt-4 text-sm ${share >= 100 ? "text-down" : "text-muted"}`}>
-        {write(spent)} spent, {share.toFixed(0)}% of the limit.
+        {fill(texts.spent, { amount: write(spent), share: percent(share, lang) })}
       </p>
     </Panel>
   );

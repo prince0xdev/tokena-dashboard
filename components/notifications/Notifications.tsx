@@ -6,22 +6,17 @@ import { CheckCheck } from "lucide-react";
 import { Empty } from "@/components/ui/Empty";
 import { Filter } from "@/components/ui/Filter";
 import { Panel } from "@/components/ui/Panel";
-import type { Notice } from "@/lib/demo/types";
+import type { Notice, NoticeKind } from "@/lib/demo/types";
 import { useDemo } from "@/lib/demo/use-demo";
+import { count } from "@/lib/i18n/fill";
+import { useText } from "@/lib/i18n/text";
 import { NoticeRow } from "./NoticeRow";
 
-const FILTERS = {
-  all: "All",
-  unread: "Unread",
-  payments: "Payments",
-  prices: "Prices",
-  news: "News",
-  security: "Security",
-};
-
 export function Notifications() {
+  const { lang, t } = useText();
+  const texts = t.notifications;
   const [{ notices }, change] = useDemo();
-  const [filter, setFilter] = useState<keyof typeof FILTERS>("all");
+  const [filter, setFilter] = useState<NoticeKind | "all" | "unread">("all");
   const update = (edit: (list: Notice[]) => Notice[]) =>
     change((demo) => ({ ...demo, notices: edit(demo.notices) }));
 
@@ -32,9 +27,9 @@ export function Notifications() {
 
   return (
     <>
-      <Filter label="Notifications" options={FILTERS} value={filter} onChange={setFilter} />
+      <Filter label={texts.label} options={texts.filters} value={filter} onChange={setFilter} />
       <Panel
-        title={unread ? `${unread} unread` : "Everything is read"}
+        title={unread ? count(unread, texts, lang) : texts.allRead}
         action={
           <Button
             variant="outline"
@@ -42,11 +37,11 @@ export function Notifications() {
             onPress={() => update((list) => list.map((notice) => ({ ...notice, read: true })))}
           >
             <CheckCheck />
-            Mark all as read
+            {texts.markAll}
           </Button>
         }
       >
-        {shown.length === 0 && <Empty>Nothing here.</Empty>}
+        {shown.length === 0 && <Empty>{texts.empty}</Empty>}
         <ul className="divide-y divide-separator">
           {shown.map((notice) => (
             <NoticeRow

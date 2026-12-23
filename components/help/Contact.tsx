@@ -4,11 +4,10 @@ import { Panel } from "@/components/ui/Panel";
 import { TextInput } from "@/components/ui/TextInput";
 import { newId, notify } from "@/lib/demo/actions";
 import { useDemo } from "@/lib/demo/use-demo";
-
-const REPLY =
-  "Thank you for your message. This is a simulation, so the answer is automatic. Your request is closed.";
+import { useText } from "@/lib/i18n/text";
 
 export function Contact() {
+  const texts = useText().t.help;
   const [, change] = useDemo();
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
@@ -23,30 +22,30 @@ export function Contact() {
       message: message.trim(),
     };
     change((demo) => ({ ...demo, tickets: [ticket, ...demo.tickets] }));
-    toast.success("Your message is sent");
+    toast.success(texts.sent);
     setSubject("");
     setMessage("");
     setTimeout(() => {
       change((demo) => {
         const tickets = demo.tickets.map((item) =>
-          item.id === ticket.id ? { ...item, reply: REPLY } : item,
+          item.id === ticket.id ? { ...item, answered: true } : item,
         );
-        const text = `About "${ticket.subject}".`;
+        const values = { subject: ticket.subject };
         return notify(
           { ...demo, tickets },
-          { kind: "security", title: "Support answered", text, href: "/HelpCenter" },
+          { kind: "security", note: "answered", values, href: "/HelpCenter" },
         );
       });
-      toast.info("The support team answered");
+      toast.info(texts.answeredToast);
     }, 3000);
   };
 
   return (
-    <Panel title="Write to us">
+    <Panel title={texts.write}>
       <Form onSubmit={send} className="space-y-4">
-        <TextInput label="Subject" value={subject} onChange={setSubject} />
-        <TextInput label="Message" value={message} onChange={setMessage} long />
-        <Button type="submit">Send</Button>
+        <TextInput label={texts.subject} value={subject} onChange={setSubject} />
+        <TextInput label={texts.message} value={message} onChange={setMessage} long />
+        <Button type="submit">{texts.send}</Button>
       </Form>
     </Panel>
   );

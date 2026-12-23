@@ -8,44 +8,51 @@ import { useMoney } from "@/lib/currency";
 import { useDeposit } from "@/lib/deposit";
 import { notify, record } from "@/lib/demo/actions";
 import { useDemo } from "@/lib/demo/use-demo";
+import { fill } from "@/lib/i18n/fill";
+import { useText } from "@/lib/i18n/text";
 import { usePayment } from "./use-payment";
+
+const ICONS = {
+  checking: <Spinner />,
+  paid: <CircleCheck className="text-up" />,
+  refused: <CircleX className="text-down" />,
+  waiting: <Clock />,
+  error: <CircleX className="text-down" />,
+  none: <Clock />,
+};
 
 export function DepositResult() {
   const router = useRouter();
   const write = useMoney();
+  const texts = useText().t.money.deposit;
   const [, change] = useDemo();
   const [deposit] = useDeposit();
-  const sum = write(deposit?.dollars ?? 0);
 
   const { state, again } = usePayment(deposit?.id, () => {
     if (!deposit) return;
     const id = `fedapay-${deposit.id}`;
-    const text = `${sum} added to your balance.`;
     change((demo) => {
       // Opening the page again must not add the money twice.
       if (demo.transactions.some((known) => known.id === id)) return demo;
       const paid = record(demo, {
         id,
-        label: "Deposit",
-        category: "Transfer",
+        label: { key: "deposit" },
+        category: "transfer",
         kind: "deposit",
         amount: deposit.dollars,
-        method: "Mobile money, FedaPay",
+        method: "fedapay",
       });
-      return notify(paid, { kind: "payments", title: "Deposit received", text, href: "/Activities" });
+      return notify(paid, {
+        kind: "payments",
+        note: "deposited",
+        values: { amount: deposit.dollars },
+        href: "/Activities",
+      });
     });
   });
 
-  const RESULTS = {
-    checking: [<Spinner key="i" />, "Checking your payment", "FedaPay confirms it in a few seconds."],
-    paid: [<CircleCheck key="i" className="text-up" />, "Deposit received", `${sum} added to your balance.`],
-    refused: [<CircleX key="i" className="text-down" />, "Payment refused", "Your balance has not changed."],
-    waiting: [<Clock key="i" />, "Still waiting", "The payment is not finished yet."],
-    error: [<CircleX key="i" className="text-down" />, "No answer from FedaPay", "Check again in a moment."],
-  } as const;
-  const [icon, title, text] = deposit
-    ? RESULTS[state]
-    : [<Clock key="i" />, "No deposit to show", "Start one from the dashboard."];
+  const shown = deposit ? state : "none";
+  const { icon, title, text } = { icon: ICONS[shown], ...texts.results[shown] };
   const canCheck = deposit && (state === "waiting" || state === "error");
 
   return (
@@ -55,15 +62,15 @@ export function DepositResult() {
       </div>
       <div role="status" className="space-y-1">
         <h2 className="text-2xl font-bold">{title}</h2>
-        <p className="text-muted">{text}</p>
+        <p className="text-muted">{fill(text, { amount: write(deposit?.dollars ?? 0) })}</p>
       </div>
       <div className="mt-3 flex flex-wrap justify-center gap-3">
         {canCheck && (
           <Button variant="outline" onPress={again}>
-            Check again
+            {texts.again}
           </Button>
         )}
-        <Button onPress={() => router.push("/Dashboard")}>Open the dashboard</Button>
+        <Button onPress={() => router.push("/Dashboard")}>{texts.back}</Button>
       </div>
     </Panel>
   );

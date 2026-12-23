@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { Button, Form } from "@heroui/react";
 import { Window } from "./Window";
+import { useText } from "@/lib/i18n/text";
 
 interface Props {
   title: string;
@@ -18,10 +19,11 @@ interface Props {
 export function FormWindow(props: Props) {
   const { title, submit, isOpen, onClose, onSubmit, isReady, staysOpen, children } = props;
   const id = useId();
+  const { cancel } = useText().t.common;
   const footer = (
     <>
       <Button variant="outline" onPress={onClose}>
-        Cancel
+        {cancel}
       </Button>
       <Button type="submit" form={id} isDisabled={!isReady}>
         {submit}

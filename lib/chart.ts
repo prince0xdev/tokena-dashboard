@@ -1,3 +1,4 @@
+import { DATES, type Lang } from "@/lib/i18n/lang";
 import type { Point } from "@/lib/types";
 
 const DAY = 86_400_000;
@@ -20,7 +21,7 @@ export function scale(points: Point[]) {
 export type Scale = ReturnType<typeof scale>;
 
 /** Writes the dates of a chart: hours for a day, the year for a year. */
-export function dateWriter(start: number, end: number) {
+export function dateWriter(start: number, end: number, lang: Lang) {
   const days = (end - start) / DAY;
   const time = { hour: "2-digit", minute: "2-digit" } as const;
   return (date: number, full = false) => {
@@ -33,7 +34,7 @@ export function dateWriter(start: number, end: number) {
             ...(days > 200 && { year: "2-digit" }),
             ...(full && days < 40 && time),
           };
-    return new Intl.DateTimeFormat("en-GB", options).format(date);
+    return new Intl.DateTimeFormat(DATES[lang], options).format(date);
   };
 }
 

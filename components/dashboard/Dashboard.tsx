@@ -10,8 +10,10 @@ import { MarketTable } from "./MarketTable";
 import { SavedPricesNotice } from "./SavedPricesNotice";
 import { Search, type Category } from "./Search";
 import { Trending } from "./Trending";
+import { useText } from "@/lib/i18n/text";
 
 export function Dashboard({ market }: { market: Market }) {
+  const texts = useText().t.dashboard;
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<Category>("all");
   const [openCoin, setOpenCoin] = useOpenCoin();
@@ -41,11 +43,7 @@ export function Dashboard({ market }: { market: Market }) {
       <MarketTable
         key={`${words} ${category}`}
         coins={coins}
-        emptyText={
-          category === "favorites" && !words
-            ? "No favorites yet. Open a coin to add it here."
-            : "No coin matches your search."
-        }
+        emptyText={category === "favorites" && !words ? texts.noFavorites : texts.noCoin}
         onOpen={setOpenCoin}
       />
       <CoinDetails id={openCoin} market={market} onClose={() => setOpenCoin(null)} />

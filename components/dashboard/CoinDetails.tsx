@@ -9,6 +9,7 @@ import { useFavorites } from "@/lib/favorites";
 import type { CoinDetails as Details, Market } from "@/lib/types";
 import { CoinChart } from "./CoinChart";
 import { CoinFacts } from "./CoinFacts";
+import { useText } from "@/lib/i18n/text";
 
 interface Props {
   id: string | null;
@@ -17,6 +18,7 @@ interface Props {
 }
 
 export function CoinDetails({ id, market, onClose }: Props) {
+  const texts = useText().t.dashboard.coin;
   // Keeps showing the coin while the window closes.
   const [shown, setShown] = useState(id);
   if (id && id !== shown) setShown(id);
@@ -31,13 +33,13 @@ export function CoinDetails({ id, market, onClose }: Props) {
   const footer = coin && (
     <Button fullWidth aria-pressed={chosen} variant="outline" onPress={() => toggle(shown)}>
       <Star className={chosen ? "fill-current" : ""} />
-      {chosen ? "In your favorites" : "Add to favorite"}
+      {chosen ? texts.inFavorites : texts.addFavorite}
     </Button>
   );
 
   return (
     <Window
-      title={coin?.name ?? (failed ? "Coin not found" : "Loading…")}
+      title={coin?.name ?? (failed ? texts.notFound : texts.loading)}
       isOpen={id !== null}
       onClose={onClose}
       footer={footer}
