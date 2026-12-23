@@ -30,6 +30,8 @@ export function Settings() {
   const [isResetting, setResetting] = useState(false);
   const [isBusy, setBusy] = useState(false);
   const [resets, setResets] = useState(0);
+  const text = (name: "restart" | "restartTitle" | "restartText" | "restartConfirm" | "restarted") =>
+    wallet ? t(`settings.zero.${name}`) : t(`settings.${name}`);
   const reset = async () => {
     setBusy(true);
     const isDone = await send("restart", {});
@@ -37,7 +39,7 @@ export function Settings() {
     setResetting(false);
     if (!isDone) return;
     setResets(resets + 1);
-    toast.success(t("settings.restarted"));
+    toast.success(text("restarted"));
   };
   return (
     <div className="grid gap-6 xl:grid-cols-2">
@@ -76,20 +78,20 @@ export function Settings() {
           onChange={(twoStep) => send("saveSettings", { twoStep })}
         />
         <Button variant="danger-soft" className="mt-3" onPress={() => setResetting(true)}>
-          {t("settings.restart")}
+          {text("restart")}
         </Button>
       </Panel>
       <Window
-        title={t("settings.restartTitle")}
+        title={text("restartTitle")}
         isOpen={isResetting}
         onClose={() => setResetting(false)}
         footer={
           <Button variant="danger" isPending={isBusy} onPress={reset}>
-            {t("settings.restartConfirm")}
+            {text("restartConfirm")}
           </Button>
         }
       >
-        <p>{t("settings.restartText")}</p>
+        <p>{text("restartText")}</p>
       </Window>
     </div>
   );

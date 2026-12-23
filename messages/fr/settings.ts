@@ -39,4 +39,12 @@ export const settings = {
   restartText: "Vos paiements, factures, messages et réglages de la démo seront effacés.",
   restartConfirm: "Recommencer",
   restarted: "Le compte est revenu à son état de départ",
+  zero: {
+    restart: "Remettre mon compte à 0",
+    restartTitle: "Remettre votre compte à 0 ?",
+    restartText:
+      "Votre solde, vos paiements, factures, messages et réglages seront effacés. Votre profil reste.",
+    restartConfirm: "Remettre à 0",
+    restarted: "Votre compte est à 0",
+  },
 } satisfies Messages["settings"];

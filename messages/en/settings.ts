@@ -37,4 +37,13 @@ export const settings = {
   restartText: "Your payments, invoices, messages and settings of the demo will be erased.",
   restartConfirm: "Start again",
   restarted: "The account is back to its first state",
+  /** The same button for a member, whose account has no example. */
+  zero: {
+    restart: "Set my account to 0",
+    restartTitle: "Set your account to 0?",
+    restartText:
+      "Your balance, payments, invoices, messages and settings will be erased. Your profile stays.",
+    restartConfirm: "Set to 0",
+    restarted: "Your account is at 0",
+  },
 };
