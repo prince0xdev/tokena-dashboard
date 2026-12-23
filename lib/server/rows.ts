@@ -65,7 +65,9 @@ export const writeUser = (demo: Demo) => ({
   liked_news: demo.likedNews,
   saved_news: demo.savedNews,
 });
-type UserRow = ReturnType<typeof writeUser> & { address: string };
+type UserRow = ReturnType<typeof writeUser> & { address: string; photo_version: string | null };
+
+export const photoAddress = (version: string) => `/api/account/photo?v=${version}`;
 
 export const readUser = (row: UserRow) => ({
   balance: row.balance,
@@ -74,6 +76,7 @@ export const readUser = (row: UserRow) => ({
     name: row.name,
     email: row.email,
     phone: row.phone,
+    photo: row.photo_version ? photoAddress(row.photo_version) : undefined,
     team: row.team,
     use: row.use ?? undefined,
     size: row.team_size ?? undefined,

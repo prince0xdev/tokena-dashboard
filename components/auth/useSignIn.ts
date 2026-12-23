@@ -3,21 +3,23 @@ import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { toast } from "@heroui/react";
 import { useWallet } from "@/components/wallet/context";
+import { homeOf } from "@/lib/account/session";
 import { openPopup } from "@/lib/popup";
 import { PATHS } from "@/lib/routes";
 import type { Next } from "@/lib/sign-in";
-import { useAccount } from "@/lib/stores/account";
+import { getMember, useAccount } from "@/lib/stores/account";
 
+export type Way = "email" | "google" | "wallet";
 type Step = "form" | Exclude<Next, "done">;
 
 /** Signs in through Reown, then opens the dashboard, or the questions the first time. */
 export function useSignIn() {
   const router = useRouter();
-  const { signIn, enter } = useWallet();
-  const { wallet, welcomed } = useAccount();
+  const { signIn, enter, isEntering } = useWallet();
+  const account = useAccount();
   const { t } = useTranslation();
   const [step, setStep] = useState<Step>("form");
-  const [isBusy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<Way | null>(null);
   const [isWrong, setWrong] = useState(false);
   const google = useRef<AbortController>(null);
 
@@ -26,13 +28,18 @@ export function useSignIn() {
     return () => google.current?.abort();
   }, [signIn]);
 
-  const isIn = wallet !== null;
   useEffect(() => {
-    if (isIn) router.replace(welcomed ? PATHS.dashboard : PATHS.welcome);
-  }, [isIn, welcomed, router]);
+    router.prefetch(PATHS.dashboard);
+    router.prefetch(PATHS.welcome);
+  }, [router]);
 
-  const run = async (work: () => Promise<void>, failed: string = t("auth.errors.failed")) => {
-    setBusy(true);
+  const next = account.wallet && homeOf(account);
+  useEffect(() => {
+    if (next) router.replace(next);
+  }, [next, router]);
+
+  const run = async (way: Way, work: () => Promise<void>, failed: string = t("auth.errors.failed")) => {
+    setBusy(way);
     try {
       await work();
       await enter();
@@ -40,28 +47,32 @@ export function useSignIn() {
       const seconds = /after (\d+) seconds/.exec(String(error))?.[1];
       toast.danger(seconds ? t("auth.errors.wait", { seconds }) : failed);
     }
-    setBusy(false);
+    if (!getMember()) setBusy(null);
   };
 
   return {
     step,
-    isBusy,
+    busy: busy ?? (isEntering ? "wallet" : null),
     isWrong,
     clear: () => setWrong(false),
     back: () => setStep("form"),
     sendCode: (email: string, name?: string) =>
-      run(async () => {
-        const reown = await signIn(name);
-        const after = await reown.sendCode(email);
-        setWrong(false);
-        if (after === "done") return;
-        setStep(after);
-        if (after === "code") return;
-        await reown.waitForDevice();
-        setStep("code");
-      }, t("auth.errors.send")),
+      run(
+        "email",
+        async () => {
+          const reown = await signIn(name);
+          const after = await reown.sendCode(email);
+          setWrong(false);
+          if (after === "done") return;
+          setStep(after);
+          if (after === "code") return;
+          await reown.waitForDevice();
+          setStep("code");
+        },
+        t("auth.errors.send"),
+      ),
     checkCode: (code: string, name?: string) =>
-      run(async () => {
+      run("email", async () => {
         const reown = await signIn(name);
         try {
           await reown.checkCode(code);
@@ -71,7 +82,7 @@ export function useSignIn() {
         await reown.enterWithCode();
       }),
     withGoogle: () =>
-      run(async () => {
+      run("google", async () => {
         const popup = openPopup();
         if (!popup) return void toast.danger(t("auth.errors.popup"));
         google.current?.abort();
@@ -79,7 +90,7 @@ export function useSignIn() {
         const { signal } = google.current;
         try {
           const reown = await signIn();
-          await reown.enterWithGoogle(popup, signal, setBusy);
+          await reown.enterWithGoogle(popup, signal, (isOn) => setBusy(isOn ? "google" : null));
         } catch (error) {
           popup.close();
           throw error;

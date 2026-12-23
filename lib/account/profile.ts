@@ -5,6 +5,7 @@ import type { Demo } from "@/lib/demo/demo";
 import type { NoticeKind, PaymentCard, Profile } from "@/lib/demo/types";
 import { CURRENCIES } from "@/lib/format";
 import { LANGS, type Lang } from "@/lib/i18n/lang";
+import { asPhone } from "@/lib/phone";
 import type { Currency } from "@/lib/types";
 import { find, flag, oneOf, refuseIf, text } from "./check";
 
@@ -38,7 +39,9 @@ export const profile = {
     refuseIf(email !== "" && !/^\S+@\S+\.\S+$/.test(email), "email");
     const name = text(input.name, 80);
     const team = text(input.team ?? "", 80, true);
-    return { ...demo, profile: { ...demo.profile, name, email, team, phone: text(input.phone, 30, true) } };
+    const phone = text(input.phone, 30, true);
+    refuseIf(phone !== "" && !asPhone(phone), "phone");
+    return { ...demo, profile: { ...demo.profile, name, email, team, phone } };
   },
 
   saveSettings(demo: Demo, { alert, on, twoStep, currency, lang, planCard }: Settings): Demo {

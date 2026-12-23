@@ -31,6 +31,9 @@ export function DepositWindow({ isOpen, onClose }: { isOpen: boolean; onClose: (
       useDepositStore.setState({ deposit: { id: answer.id, dollars: answer.dollars } });
       setLeaving(true);
       window.location.assign(answer.url);
+      // The loader stays until FedaPay is there. The browser can bring this page back as it was.
+      await new Promise((resolve) => window.addEventListener("pageshow", resolve, { once: true }));
+      setLeaving(false);
     } catch (error) {
       toast.danger(t(`errors.${error instanceof Refusal ? error.code : "notSaved"}`));
     }

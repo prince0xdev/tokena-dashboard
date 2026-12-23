@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import { Button } from "@heroui/react";
 import { ChartNoAxesColumn, Check, CreditCard, Newspaper, ShieldCheck, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { useDates } from "@/lib/demo/dates";
 import { useSay } from "@/lib/demo/say";
 import type { Notice } from "@/lib/demo/types";
@@ -10,8 +10,8 @@ const ICONS = { payments: CreditCard, prices: ChartNoAxesColumn, news: Newspaper
 
 interface Props {
   notice: Notice;
-  onRead: () => void;
-  onDelete: () => void;
+  onRead: () => unknown;
+  onDelete: () => unknown;
 }
 
 export function NoticeRow({ notice, onRead, onDelete }: Props) {

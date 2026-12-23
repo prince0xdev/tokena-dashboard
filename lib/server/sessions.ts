@@ -28,16 +28,21 @@ export async function startSession(db: PoolClient, userId: string) {
 
 export const hasSession = async () => (await cookies()).has(COOKIE);
 
+export async function userOfSession(db: PoolClient): Promise<string | null> {
+  const token = (await cookies()).get(COOKIE)?.value;
+  if (!token) return null;
+  const { rows } = await db.query(
+    "select user_id from sessions where token_hash = $1 and expires_at > now()",
+    [hash(token)],
+  );
+  return rows[0]?.user_id ?? null;
+}
+
 /** The person who asks, or a refusal when their session is over. */
 export async function currentUser(db: PoolClient): Promise<string> {
-  const token = (await cookies()).get(COOKIE)?.value;
-  const { rows } = token
-    ? await db.query("select user_id from sessions where token_hash = $1 and expires_at > now()", [
-        hash(token),
-      ])
-    : { rows: [] };
-  if (!rows[0]) throw new Refusal("signedOut", 401);
-  return rows[0].user_id;
+  const userId = await userOfSession(db);
+  if (!userId) throw new Refusal("signedOut", 401);
+  return userId;
 }
 
 export async function endSession(db: PoolClient) {

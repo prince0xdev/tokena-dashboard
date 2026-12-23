@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
-import { Button } from "@heroui/react";
+import { Button } from "@/components/ui/Button";
 import { useChangeLang } from "@/lib/account/use-change-lang";
 import { useLang } from "@/lib/i18n/use-lang";
 

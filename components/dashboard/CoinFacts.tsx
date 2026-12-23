@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Skeleton } from "@heroui/react";
+import { FactsSkeleton } from "@/components/skeletons/FactsSkeleton";
 import { Facts } from "@/components/ui/Facts";
 import { useMoney } from "@/lib/currency";
 import { amount } from "@/lib/format";
@@ -50,7 +50,7 @@ export function CoinFacts({ coin, details, failed }: Props) {
       ) : failed ? (
         <p className="text-muted">{t("dashboard.coin.noDetails")}</p>
       ) : (
-        <Skeleton className="h-44 rounded-lg" />
+        <FactsSkeleton />
       )}
       {description && (
         <section>

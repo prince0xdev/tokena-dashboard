@@ -3,6 +3,8 @@ export const errors = {
   input: "Some of the information is missing or not valid. Check it and try again.",
   amount: "This amount is not possible.",
   email: "This email address is not valid.",
+  phone: "Write the phone number with its country code, such as +229.",
+  photo: "This photo cannot be used. Choose a JPEG, PNG or WebP picture.",
   missing: "This item does not exist any more. Reload the page.",
   lowBalance: "Your balance is too low.",
   cardFrozen: "The card is frozen. Unfreeze it on the Card page, then try again.",

@@ -122,8 +122,9 @@ The pages never touch the database. They ask the routes in `app/api/`, which che
 | Route                                                    | Use                                                        |
 | -------------------------------------------------------- | ---------------------------------------------------------- |
 | `POST` `DELETE /api/session`                             | Sign in with the proof given by Reown, sign out            |
-| `GET /api/account`                                       | Read the account                                           |
+| `GET /api/account`                                       | Read the account, or `null` without a session              |
 | `PATCH /api/account/profile` and `/settings`             | Change the profile, the alerts, the language, the currency |
+| `GET` `PUT` `DELETE /api/account/photo`                  | Read, change or remove the profile photo                   |
 | `POST /api/account/welcome` and `/restart`               | Save the first questions, start again from the example     |
 | `PUT /api/account/plan`                                  | Change the plan                                            |
 | `POST /api/withdrawals`                                  | Withdraw                                                   |
@@ -145,9 +146,15 @@ A change answers with the whole account. A failure answers with a code such as `
 
 **The server asks Reown who is signing in.** What the browser says is not trusted. The session is then a cookie that the pages cannot read, and the database keeps only its fingerprint.
 
+**Nothing shows before the API has said who is here.** Each page has a skeleton of its own layout in `components/skeletons/`, so the account of someone else never appears. `components/ui/Button.tsx` shows a loader by itself when what it does takes time: give it a function that returns a promise.
+
 **Small changes show at once** and go back if they cannot be saved. When money moves, the page waits for the answer.
 
 **Prices are read on the server.** The key never reaches the browser, and the page is kept for 2 minutes. A thousand visitors cost CoinGecko the same as one.
+
+**The cookie alone decides who is signed in.** Each page asks the API who it belongs to when it opens, so the account comes back even in a browser that has lost its own copy. When Reown loses a connection by itself, nobody is signed out.
+
+**A new member completes their profile once.** The name, the email and the phone number are saved, then sent to FedaPay with each deposit, so that its page is already filled. A profile photo is cut to 256 by 256 pixels in the browser, which also removes where it was taken, and only its owner can read it.
 
 **A deposit is checked on the server.** The browser asks for a payment, the visitor pays at FedaPay, then the server asks FedaPay for the real state of the payment. The address of the page is not trusted, and a payment is added once only. The code refuses any key that is not a test key.
 

@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, Card } from "@heroui/react";
+import { Card } from "@heroui/react";
 import { MoveDown, MoveUp } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { DepositWindow } from "@/components/deposit/DepositWindow";
 import { WithdrawWindow } from "@/components/wallet/WithdrawWindow";
 import { useMoney } from "@/lib/currency";

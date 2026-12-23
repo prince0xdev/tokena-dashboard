@@ -7,7 +7,7 @@ export const generateMetadata = pageMetadata("deposit", { robots: { index: false
 /** Where FedaPay sends the visitor after the payment. */
 export default function Page() {
   return (
-    <Ready>
+    <Ready page="deposit">
       <DepositResult />
     </Ready>
   );

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { Drawer } from "@heroui/react";
+import { CompleteProfile } from "@/components/settings/CompleteProfile";
 import { menuItemOf } from "@/lib/menu";
 import { Header } from "./Header";
 import { SideBar } from "./SideBar";
@@ -27,6 +28,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </Drawer.Backdrop>
       <div className="min-w-0 flex-1">
         <Header title={t(`pages.${id}.title`)} onOpenMenu={() => setMenuOpen(true)} />
+        <CompleteProfile />
         <main className="mx-auto max-w-[100rem] p-4 md:p-5">{children}</main>
       </div>
     </div>

@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { DashboardSkeleton } from "@/components/skeletons/DashboardSkeleton";
 import { useOpenCoin } from "@/lib/open-coin";
 import { useAccount } from "@/lib/stores/account";
+import { useKnown } from "@/lib/stores/known";
 import type { Market } from "@/lib/types";
 import { Balance } from "./Balance";
 import { CoinDetails } from "./CoinDetails";
@@ -18,6 +20,7 @@ export function Dashboard({ market }: { market: Market }) {
   const [category, setCategory] = useState<Category>("all");
   const [openCoin, setOpenCoin] = useOpenCoin();
   const { favorites } = useAccount();
+  const isKnown = useKnown();
 
   const words = search.trim().toLowerCase();
   const coins = market.coins.filter(
@@ -31,6 +34,7 @@ export function Dashboard({ market }: { market: Market }) {
             : coin.change24h < 0)),
   );
 
+  if (!isKnown) return <DashboardSkeleton />;
   return (
     <div className="flex flex-col gap-10 pt-5">
       {!market.live && <SavedPricesNotice date={market.updatedAt} />}

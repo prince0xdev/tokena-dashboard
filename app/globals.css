@@ -17,6 +17,7 @@
     --default: #f3f4f6;
     --default-foreground: #1d1d1d;
     --surface-secondary: #f3f4f6;
+    --surface-tertiary: #e2e6eb;
     --border: #d1d5db;
     --separator: #d1d5db;
     --surface-shadow: none;
@@ -40,6 +41,7 @@
     --default-foreground: #f3f4f6;
     --surface: #14181f;
     --surface-secondary: #1f252f;
+    --surface-tertiary: #303947;
     --overlay: #1b212a;
     --field-background: #14181f;
     --border: #343c49;

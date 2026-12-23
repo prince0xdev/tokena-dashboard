@@ -1,21 +1,24 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
-import { Button } from "@heroui/react";
+import { Skeleton } from "@heroui/react";
 import { WalletMinimal } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { useAccount } from "@/lib/stores/account";
+import { useKnown } from "@/lib/stores/known";
 import { useWallet } from "./context";
 
 export function WalletButton({ className, onOpen }: { className: string; onOpen?: () => void }) {
   const { open } = useWallet();
   const { wallet } = useAccount();
   const { t } = useTranslation();
+  if (!useKnown()) return <Skeleton className={`h-10 w-36 rounded-lg md:h-9 ${className}`} />;
   return (
     <Button
       className={className}
       onPress={() => {
         onOpen?.();
-        open();
+        return open();
       }}
     >
       <WalletMinimal />

@@ -13,6 +13,8 @@ export function useChangeLang() {
     async (lang: Lang) => {
       if (getMember()) await send("saveSettings", { lang });
       changeLang(lang);
+      // The page is about to be replaced: what was pressed keeps its loader until then.
+      await new Promise(() => {});
     },
     [send],
   );

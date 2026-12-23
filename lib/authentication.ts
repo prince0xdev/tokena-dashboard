@@ -6,6 +6,12 @@ const UNKNOWN = "<<AccountAddress>>";
 const LONGEST_WAIT = 10_000;
 
 /**
+ * `cleared` is called when Reown forgets everyone, as it does on each disconnection that was asked for. It is
+ * apart from the class, because Reown works with a copy of the object.
+ */
+export const signals = { cleared: () => {} };
+
+/**
  * Asks for a signature after each connection, and tells when Reown has accepted it. With an email or Google
  * the signature is made alone, but the address is announced just before: without waiting here, the window
  * would ask for a second signature.
@@ -30,6 +36,11 @@ class Authentication extends ReownAuthentication {
     } finally {
       this.signed();
     }
+  }
+
+  async setSessions(sessions: SIWXSession[]) {
+    if (!sessions.length) signals.cleared();
+    return super.setSessions(sessions);
   }
 
   async getSessions(...where: Parameters<ReownAuthentication["getSessions"]>) {

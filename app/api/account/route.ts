@@ -1,12 +1,21 @@
 import { load } from "@/lib/server/accounts";
-import { transaction } from "@/lib/server/db";
-import { creditPaid } from "@/lib/server/deposits";
+import { isDatabaseReady, transaction } from "@/lib/server/db";
+import { creditPaid, waitingDeposits } from "@/lib/server/deposits";
 import { route } from "@/lib/server/handle";
-import { currentUser } from "@/lib/server/sessions";
+import { endSession, hasSession, userOfSession } from "@/lib/server/sessions";
 
-/** The account of the person who asks. A deposit paid after they left the site is added first. */
+/**
+ * The account of the person who asks, or null without a session. Every page asks this when it opens.
+ * A deposit paid after they left the site is added first.
+ */
 export const GET = route(async () => {
-  const userId = await transaction(currentUser);
-  await creditPaid(userId);
-  return { account: await transaction((db) => load(db, userId)) };
+  if (!isDatabaseReady() || !(await hasSession())) return { account: null };
+  const found = await transaction(async (db) => {
+    const userId = await userOfSession(db);
+    if (!userId) return void (await endSession(db));
+    return { userId, deposits: await waitingDeposits(db, userId), account: await load(db, userId) };
+  });
+  if (!found?.deposits.length) return { account: found?.account ?? null };
+  await creditPaid(found.userId, found.deposits);
+  return { account: await transaction((db) => load(db, found.userId)) };
 });

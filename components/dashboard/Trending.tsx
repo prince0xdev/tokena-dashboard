@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@heroui/react";
+import { Button } from "@/components/ui/Button";
 import { useMoney } from "@/lib/currency";
 import type { Market } from "@/lib/types";
 import { Change } from "./Change";

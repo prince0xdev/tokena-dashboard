@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import { Button } from "@heroui/react";
 import { ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import type { MenuItem } from "@/lib/menu";
 
 interface Props {

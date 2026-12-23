@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@heroui/react";
 import { Download } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { DataTable } from "@/components/ui/DataTable";
 import { Filter } from "@/components/ui/Filter";
 import { Pages } from "@/components/ui/Pages";

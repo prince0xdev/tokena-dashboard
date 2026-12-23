@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { Button, Dropdown, Label, type SortDescriptor } from "@heroui/react";
+import { Dropdown, Label, type SortDescriptor } from "@heroui/react";
 import { EllipsisVertical } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import type { Messages } from "@/messages";
 
 const ORDERS: { id: keyof Messages["dashboard"]["orders"]; sort: SortDescriptor }[] = [

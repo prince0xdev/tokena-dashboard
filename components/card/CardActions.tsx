@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { Button, toast } from "@heroui/react";
+import { toast } from "@heroui/react";
 import { Copy, Eye, EyeOff, RotateCw, ShoppingBag } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 
 interface Props {
   number: string;

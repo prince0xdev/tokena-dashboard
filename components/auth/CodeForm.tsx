@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, Form, InputOTP, REGEXP_ONLY_DIGITS } from "@heroui/react";
+import { Form, InputOTP, REGEXP_ONLY_DIGITS } from "@heroui/react";
+import { Button } from "@/components/ui/Button";
 import type { useSignIn } from "./useSignIn";
 
 interface Props {
@@ -15,7 +16,8 @@ interface Props {
 export function CodeForm({ email, name, account }: Props) {
   const [code, setCode] = useState("");
   const { t } = useTranslation();
-  const { step, isBusy, isWrong } = account;
+  const { step, busy, isWrong } = account;
+  const isBusy = busy !== null;
   const isCode = step === "code";
 
   const send = (event: React.FormEvent) => {

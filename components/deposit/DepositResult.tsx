@@ -2,8 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import { Button, Spinner } from "@heroui/react";
+import { Spinner } from "@heroui/react";
 import { CircleCheck, CircleX, Clock } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 import { useMoney } from "@/lib/currency";
 import { deposited } from "@/lib/demo/actions";

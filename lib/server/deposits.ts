@@ -1,4 +1,5 @@
 import "server-only";
+import type { PoolClient } from "pg";
 import { refuseIf } from "@/lib/account/check";
 import { deposited } from "@/lib/demo/actions";
 import { isFedapayReady, paymentState } from "@/lib/fedapay";
@@ -39,15 +40,16 @@ export async function checkDeposit(userId: string, id: string) {
   });
 }
 
-/** Looks at the deposits of the last day that were still waiting. */
-export async function creditPaid(userId: string) {
-  if (!isFedapayReady()) return;
-  const { rows } = await transaction((db) =>
-    db.query<{ id: string }>(
-      `select id from deposits where user_id = $1 and state = 'waiting' and created_at > now() - interval '1 day'
-       order by created_at desc limit 3`,
-      [userId],
-    ),
+/** The deposits of the last day that are not paid yet. */
+export async function waitingDeposits(db: PoolClient, userId: string) {
+  if (!isFedapayReady()) return [];
+  const { rows } = await db.query<{ id: string }>(
+    `select id from deposits where user_id = $1 and state = 'waiting' and created_at > now() - interval '1 day'
+     order by created_at desc limit 3`,
+    [userId],
   );
-  await Promise.all(rows.map(({ id }) => checkDeposit(userId, id).catch(console.error)));
+  return rows.map(({ id }) => id);
 }
+
+export const creditPaid = (userId: string, ids: string[]) =>
+  Promise.all(ids.map((id) => checkDeposit(userId, id).catch(console.error)));

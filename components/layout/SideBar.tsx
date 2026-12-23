@@ -8,6 +8,7 @@ import { WalletButton } from "@/components/wallet/WalletButton";
 import { MENU, menuItemOf } from "@/lib/menu";
 import { PATHS } from "@/lib/routes";
 import { useAccount } from "@/lib/stores/account";
+import { useKnown } from "@/lib/stores/known";
 import { Account } from "./Account";
 import { LangButton } from "./LangButton";
 import { MenuEntry } from "./MenuEntry";
@@ -15,6 +16,7 @@ import { MenuEntry } from "./MenuEntry";
 export function SideBar({ onNavigate }: { onNavigate?: () => void }) {
   const current = menuItemOf(usePathname());
   const { notices } = useAccount();
+  const isKnown = useKnown();
   const { t } = useTranslation();
   const unread = notices.filter(({ read }) => !read).length;
   return (
@@ -41,7 +43,7 @@ export function SideBar({ onNavigate }: { onNavigate?: () => void }) {
               key={item.href}
               item={item}
               isCurrent={item === current}
-              count={item.id === "notifications" ? unread : 0}
+              count={isKnown && item.id === "notifications" ? unread : 0}
               onNavigate={onNavigate}
             />
           ))}

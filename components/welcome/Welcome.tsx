@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import { Button, Form, toast } from "@heroui/react";
+import { Form, toast } from "@heroui/react";
+import { Button } from "@/components/ui/Button";
 import { Brand } from "@/components/auth/Brand";
 import { LangButton } from "@/components/layout/LangButton";
 import { useSend } from "@/lib/account/use-send";
@@ -20,7 +21,7 @@ export function Welcome() {
   const { t } = useTranslation();
   const send = useSend();
   const { wallet } = useAccount();
-  const [isBusy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"skip" | "finish" | null>(null);
   const [answers, setAnswers] = useState(START);
   const [step, setStep] = useState(0);
   const { id, needs, Content } = STEPS[step];
@@ -28,10 +29,10 @@ export function Welcome() {
   const isLast = step === STEPS.length - 1;
 
   const finish = async (given: Partial<Answers>) => {
-    setBusy(true);
+    setBusy(given.use ? "finish" : "skip");
     const isDone = await send("welcome", given);
-    setBusy(false);
-    if (!isDone) return;
+    // The loader stays until the dashboard is there.
+    if (!isDone) return setBusy(null);
     if (given.use) toast.success(t("auth.ready"));
     router.push(PATHS.dashboard);
   };
@@ -50,7 +51,12 @@ export function Welcome() {
         <Progress step={step} count={STEPS.length} />
         <div className="flex gap-2 md:ml-8">
           <LangButton />
-          <Button variant="ghost" isDisabled={isBusy} onPress={() => finish({})}>
+          <Button
+            variant="ghost"
+            isPending={busy === "skip"}
+            isDisabled={busy !== null}
+            onPress={() => finish({})}
+          >
             {t("auth.skip")}
           </Button>
         </div>
@@ -69,7 +75,12 @@ export function Welcome() {
         >
           {t("auth.back")}
         </Button>
-        <Button type="submit" isPending={isBusy} isDisabled={!isReady} className="h-12 px-6 text-base">
+        <Button
+          type="submit"
+          isPending={busy === "finish"}
+          isDisabled={!isReady || busy !== null}
+          className="h-12 px-6 text-base"
+        >
           {isLast ? t("auth.finish") : t("auth.next")}
         </Button>
       </footer>

@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, toast } from "@heroui/react";
+import { toast } from "@heroui/react";
+import { Button } from "@/components/ui/Button";
 import { Choice } from "@/components/ui/Choice";
 import { Filter } from "@/components/ui/Filter";
 import { Panel } from "@/components/ui/Panel";

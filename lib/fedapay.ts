@@ -5,6 +5,13 @@ const API = "https://sandbox-api.fedapay.com/v1";
 
 export const isFedapayReady = () => !!process.env.FEDAPAY_SECRET_KEY?.startsWith("sk_sandbox");
 
+export interface Customer {
+  firstname: string;
+  lastname: string;
+  email: string;
+  phone_number?: { number: string; country: string };
+}
+
 interface Payment {
   id: number;
   status: string;
@@ -28,13 +35,22 @@ async function call(path: string, body?: object): Promise<Payment> {
 }
 
 /** `francs` is a whole number of CFA francs. The visitor comes back to `returnTo` after the payment. */
-export const createPayment = (francs: number, returnTo: string) =>
-  call("/transactions", {
+export async function createPayment(francs: number, returnTo: string, customer?: Customer) {
+  const payment = {
     description: "Tokena test deposit",
     amount: francs,
     currency: { iso: "XOF" },
     callback_url: returnTo,
-  });
+  };
+  if (!customer) return call("/transactions", payment);
+  try {
+    return await call("/transactions", { ...payment, customer });
+  } catch (error) {
+    // FedaPay checks the phone number too. Its page then asks for it, and the deposit still works.
+    if (!/ (400|422)$/.test(String(error))) throw error;
+    return call("/transactions", payment);
+  }
+}
 
 export type PaymentState = "paid" | "waiting" | "refused";
 

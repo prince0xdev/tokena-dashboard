@@ -8,6 +8,19 @@ export const settings = {
   team: "Équipe (facultatif)",
   save: "Enregistrer",
   saved: "Votre profil est enregistré",
+  photo: {
+    choose: "Choisir ma photo",
+    remove: "Retirer",
+    signIn: "Se connecter pour ajouter une photo",
+    saved: "Votre photo est enregistrée",
+    removed: "Votre photo est retirée",
+  },
+  complete: {
+    title: "Complétez votre profil",
+    text: "Lors d'un dépôt, la page de paiement FedaPay sera remplie avec ces informations.",
+    phone: "Téléphone",
+    later: "Plus tard",
+  },
   notifications: "Notifications",
   alerts: {
     payments: { name: "Paiements", text: "Dépôts, retraits, cartes et factures." },

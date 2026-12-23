@@ -12,6 +12,12 @@ interface Context {
 }
 export type Fields = Record<string, unknown>;
 
+/** No answer is kept by a browser or a server on the way: each one is about one person. */
+const reply = (answer: object, status = 200) =>
+  answer instanceof Response
+    ? answer
+    : NextResponse.json(answer, { status, headers: { "cache-control": "no-store" } });
+
 /** Wraps a route: reads what is sent, and turns every failure into { error: code } with its status. */
 export const route =
   (work: (input: Fields, request: NextRequest) => Promise<object>) =>
@@ -22,12 +28,12 @@ export const route =
       const sent: unknown = request.method === "GET" ? {} : JSON.parse((await request.text()) || "{}");
       refuseIf(typeof sent !== "object" || sent === null || Array.isArray(sent), "input");
       const answer = await work({ ...(sent as Fields), ...(await params) }, request);
-      return NextResponse.json(answer, { headers: { "cache-control": "no-store" } });
+      return reply(answer);
     } catch (error) {
-      if (error instanceof Refusal) return NextResponse.json({ error: error.code }, { status: error.status });
-      if (error instanceof SyntaxError) return NextResponse.json({ error: "input" }, { status: 400 });
+      if (error instanceof Refusal) return reply({ error: error.code }, error.status);
+      if (error instanceof SyntaxError) return reply({ error: "input" }, 400);
       console.error(error);
-      return NextResponse.json({ error: "notSaved" }, { status: 500 });
+      return reply({ error: "notSaved" }, 500);
     }
   };
 

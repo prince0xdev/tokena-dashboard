@@ -1,11 +1,13 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, Form } from "@heroui/react";
+import { Form } from "@heroui/react";
+import { Button } from "@/components/ui/Button";
 import { Window } from "./Window";
 
 interface Props {
   title: string;
   submit: string;
+  cancel?: string;
   isOpen: boolean;
   onClose: () => void;
   /** The window stays open when this gives false. */
@@ -16,14 +18,14 @@ interface Props {
 
 /** A window with a form. It closes by itself once the form is saved. */
 export function FormWindow(props: Props) {
-  const { title, submit, isOpen, onClose, onSubmit, isReady, children } = props;
+  const { title, submit, cancel, isOpen, onClose, onSubmit, isReady, children } = props;
   const id = useId();
   const [isBusy, setBusy] = useState(false);
   const { t } = useTranslation();
   const footer = (
     <>
       <Button variant="outline" onPress={onClose}>
-        {t("common.cancel")}
+        {cancel ?? t("common.cancel")}
       </Button>
       <Button type="submit" form={id} isDisabled={!isReady} isPending={isBusy}>
         {submit}

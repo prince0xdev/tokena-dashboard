@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "@heroui/react";
 import { Refusal } from "@/lib/account/check";
-import { closeSession, isMember, openSession } from "@/lib/account/session";
-import { useLang } from "@/lib/i18n/use-lang";
-import { changeLang } from "@/lib/i18n/use-lang";
+import { closeSession, homeOf, isMember, openSession } from "@/lib/account/session";
+import { changeLang, useLang } from "@/lib/i18n/use-lang";
 import { getMember } from "@/lib/stores/account";
 import { usePreferences } from "@/lib/stores/preferences";
 
@@ -14,24 +13,21 @@ export function useReown() {
   const lang = useLang();
   const typedName = useRef("");
   const isLeaving = useRef(false);
-  const wasIn = useRef(false);
+  const [isEntering, setEntering] = useState(false);
   const entering = useRef<Promise<void> | null>(null);
   const loading = useRef<Promise<(typeof import("@/lib/reown"))["wallet"]> | null>(null);
   const events = useRef({ enter: () => Promise.resolve(), failed: (_: unknown) => {} });
 
   const load = useCallback(async () => {
     loading.current ??= Promise.all([import("@/lib/reown"), import("@/lib/authentication")]).then(
-      ([{ wallet }, { authentication }]) => {
+      ([{ wallet, isDisconnectButton }, { authentication, signals }]) => {
         authentication.on("sessionChanged", (session) => session && events.current.enter());
-        wallet.subscribeAccount(({ status }) => {
-          if (status === "connected") {
-            wasIn.current = true;
-            events.current.enter();
-          } else if (status === "disconnected" && wasIn.current) {
-            wasIn.current = false;
-            if (getMember() && !isLeaving.current) closeSession().catch(events.current.failed);
-          }
-        });
+        wallet.subscribeAccount(({ status }) => status === "connected" && events.current.enter());
+        // Reown can lose a connection by itself. Only its Disconnect button ends the session here.
+        signals.cleared = () => {
+          if (isLeaving.current || !getMember() || !isDisconnectButton()) return;
+          closeSession().catch(events.current.failed);
+        };
         return wallet;
       },
     );
@@ -66,6 +62,7 @@ export function useReown() {
     const { identity } = await import("@/lib/sign-in");
     const person = identity();
     if (!person || isLeaving.current || isMember(person.address)) return;
+    setEntering(true);
     entering.current ??= openSession({
       ...person,
       name: typedName.current || person.name,
@@ -74,14 +71,17 @@ export function useReown() {
     })
       .then((account) => {
         toast.success(t("money.wallet.signedIn", { name: account.profile.name }));
-        if (account.lang !== lang) changeLang(account.lang);
+        if (account.lang !== lang) changeLang(account.lang, homeOf(account));
       })
       .catch((error) => {
         failed(error);
         // Without an account here, staying connected at Reown would mean nothing.
         leave().catch(() => {});
       })
-      .finally(() => (entering.current = null));
+      .finally(() => {
+        entering.current = null;
+        setEntering(false);
+      });
     await entering.current;
   }, [lang, t, failed, leave]);
 
@@ -90,5 +90,5 @@ export function useReown() {
   }, [enter, failed]);
 
   const setName = useCallback((name: string) => void (typedName.current = name), []);
-  return { load, leave, enter, setName };
+  return { load, leave, enter, setName, isEntering };
 }

@@ -2,7 +2,7 @@ import { refuseIf, text } from "@/lib/account/check";
 import { CURRENCIES } from "@/lib/format";
 import { asLang } from "@/lib/i18n/lang";
 import { load, openAccount } from "@/lib/server/accounts";
-import { isDatabaseReady, transaction } from "@/lib/server/db";
+import { isDatabaseReady, transaction, wakeDatabase } from "@/lib/server/db";
 import { route } from "@/lib/server/handle";
 import { nameOf } from "@/lib/server/names";
 import { personOf } from "@/lib/server/reown";
@@ -14,7 +14,7 @@ export const POST = route(async (input, request) => {
   const token = text(input.token, 4_000);
   // Reown checks the address. The name and the email are only what the account shows.
   const typed = text(input.name ?? "", 80, true);
-  const person = await personOf(token, request.headers.get("host") ?? "");
+  const [person] = await Promise.all([personOf(token, request.headers.get("host") ?? ""), wakeDatabase()]);
   const email = person.email ?? text(input.email ?? "", 200, true);
   return transaction(async (db) => {
     const { address } = person;

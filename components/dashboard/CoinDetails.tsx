@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@heroui/react";
 import { Star } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { Window } from "@/components/ui/Window";
 import { useSend } from "@/lib/account/use-send";
 import { useApi } from "@/lib/api";

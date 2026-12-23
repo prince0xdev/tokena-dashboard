@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import { Button, Form } from "@heroui/react";
+import { Form } from "@heroui/react";
+import { Button } from "@/components/ui/Button";
 import { LangButton } from "@/components/layout/LangButton";
 import { PATHS } from "@/lib/routes";
 import { BigField } from "./BigField";
@@ -47,7 +48,7 @@ export function AuthForm({ mode }: { mode: keyof typeof OTHER }) {
             <h1 className="text-center text-3xl font-semibold tracking-tight text-balance">
               {t(`auth.${mode}.title`)}
             </h1>
-            <OtherWays isDisabled={account.isBusy} onGoogle={account.withGoogle} />
+            <OtherWays busy={account.busy} onGoogle={account.withGoogle} />
             <Form onSubmit={send} className="space-y-3">
               {isNew && (
                 <BigField label={t("auth.name")} value={name} onChange={setName} autoComplete="name" />
@@ -59,7 +60,13 @@ export function AuthForm({ mode }: { mode: keyof typeof OTHER }) {
                 onChange={setEmail}
                 autoComplete="email"
               />
-              <Button type="submit" fullWidth isPending={account.isBusy} className="mt-2 h-12 text-base">
+              <Button
+                type="submit"
+                fullWidth
+                isPending={account.busy === "email"}
+                isDisabled={account.busy !== null}
+                className="mt-2 h-12 text-base"
+              >
                 {t(`auth.${mode}.submit`)}
               </Button>
               <p className="text-center text-sm text-muted">{t("auth.hint")}</p>

@@ -1,16 +1,17 @@
 import { useTranslation } from "react-i18next";
-import { Button, ToggleButton } from "@heroui/react";
 import { Bookmark, Heart } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import type { Article } from "@/data/news";
 import { useDates } from "@/lib/demo/dates";
 import { Cover } from "./Cover";
+import { Mark } from "./Mark";
 
 interface Props {
   article: Article;
   isLiked: boolean;
   isSaved: boolean;
-  onLike: () => void;
-  onSave: () => void;
+  onLike: () => unknown;
+  onSave: () => unknown;
   onOpen: () => void;
 }
 
@@ -35,24 +36,8 @@ export function ArticleCard({ article, isLiked, isSaved, onLike, onSave, onOpen 
         >
           {t("news.read")}
         </Button>
-        <ToggleButton
-          isIconOnly
-          variant="ghost"
-          aria-label={t("news.like", { title })}
-          isSelected={isLiked}
-          onChange={onLike}
-        >
-          <Heart className={isLiked ? "fill-current" : ""} />
-        </ToggleButton>
-        <ToggleButton
-          isIconOnly
-          variant="ghost"
-          aria-label={t("news.save", { title })}
-          isSelected={isSaved}
-          onChange={onSave}
-        >
-          <Bookmark className={isSaved ? "fill-current" : ""} />
-        </ToggleButton>
+        <Mark label={t("news.like", { title })} isOn={isLiked} onChange={onLike} icon={Heart} />
+        <Mark label={t("news.save", { title })} isOn={isSaved} onChange={onSave} icon={Bookmark} />
       </div>
     </article>
   );

@@ -2,19 +2,22 @@
 
 import { useTheme } from "next-themes";
 import { useTranslation } from "react-i18next";
-import { Button } from "@heroui/react";
+import { Skeleton } from "@heroui/react";
 import { ChevronsUpDown, Menu, Moon, Sun } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { Choice } from "@/components/ui/Choice";
 import { WalletButton } from "@/components/wallet/WalletButton";
 import { useSend } from "@/lib/account/use-send";
 import { currencyNames } from "@/lib/format";
 import { useAccount } from "@/lib/stores/account";
+import { useKnown } from "@/lib/stores/known";
 import { useCurrency } from "@/lib/stores/preferences";
 import { useMounted } from "@/lib/use-mounted";
 import { LangButton } from "./LangButton";
 
 export function Header({ title, onOpenMenu }: { title: string; onOpenMenu: () => void }) {
   const { profile } = useAccount();
+  const isKnown = useKnown();
   const currency = useCurrency();
   const send = useSend();
   const { t } = useTranslation();
@@ -32,24 +35,32 @@ export function Header({ title, onOpenMenu }: { title: string; onOpenMenu: () =>
         </Button>
         <div className="min-w-0">
           <h1 className="truncate text-lg font-bold sm:text-xl">{title}</h1>
-          <p className="truncate text-sm text-muted">
-            <span className="max-sm:hidden">{t("common.welcomeBack")}</span>
-            {profile.name}
-          </p>
+          {isKnown ? (
+            <p className="truncate text-sm text-muted">
+              <span className="max-sm:hidden">{t("common.welcomeBack")}</span>
+              {profile.name}
+            </p>
+          ) : (
+            <Skeleton className="my-1 h-3 w-36 rounded-md" />
+          )}
         </div>
         <WalletButton className="shrink-0 max-md:hidden" />
       </div>
       <div className="flex shrink-0 items-center gap-2 md:gap-3">
-        <Choice
-          label={t("common.currency")}
-          hideLabel
-          options={currencyNames(t)}
-          value={currency}
-          onChange={(currency) => send("saveSettings", { currency })}
-          text={currency}
-          icon={<ChevronsUpDown />}
-          className="w-20 sm:w-24"
-        />
+        {isKnown ? (
+          <Choice
+            label={t("common.currency")}
+            hideLabel
+            options={currencyNames(t)}
+            value={currency}
+            onChange={(currency) => send("saveSettings", { currency })}
+            text={currency}
+            icon={<ChevronsUpDown />}
+            className="w-20 sm:w-24"
+          />
+        ) : (
+          <Skeleton className="h-10 w-20 rounded-lg sm:w-24 md:h-9" />
+        )}
         <LangButton className="max-md:hidden" />
         <ThemeButton />
       </div>

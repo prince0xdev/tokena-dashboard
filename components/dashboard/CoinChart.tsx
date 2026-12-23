@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Skeleton } from "@heroui/react";
 import { PriceChart } from "@/components/charts/PriceChart";
+import { ChartSkeleton } from "@/components/skeletons/ChartSkeleton";
 import { Filter } from "@/components/ui/Filter";
 import { useApi } from "@/lib/api";
 import { useMoney } from "@/lib/currency";
@@ -33,7 +33,7 @@ export function CoinChart({ id, name }: { id: string; name: string }) {
             {t("dashboard.coin.noChart")}
           </p>
         ) : (
-          <Skeleton className="h-54 rounded-lg" />
+          <ChartSkeleton className="h-54" />
         )}
       </div>
     </section>

@@ -6,7 +6,7 @@ export const generateMetadata = pageMetadata("news");
 
 export default function Page() {
   return (
-    <Ready>
+    <Ready page="news">
       <News />
     </Ready>
   );

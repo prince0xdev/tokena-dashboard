@@ -1,16 +1,17 @@
 import { useTranslation } from "react-i18next";
-import { Button } from "@heroui/react";
 import { Wallet } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { useWallet } from "@/components/wallet/context";
 import { GoogleLogo } from "./GoogleLogo";
+import type { Way } from "./useSignIn";
 
 interface Props {
-  isDisabled: boolean;
-  onGoogle: () => void;
+  busy: Way | null;
+  onGoogle: () => Promise<void>;
 }
 
 /** Google and wallets, above the email. */
-export function OtherWays({ isDisabled, onGoogle }: Props) {
+export function OtherWays({ busy, onGoogle }: Props) {
   const { open } = useWallet();
   const { t } = useTranslation();
   return (
@@ -20,13 +21,21 @@ export function OtherWays({ isDisabled, onGoogle }: Props) {
           fullWidth
           variant="outline"
           className="h-12 text-base"
-          isDisabled={isDisabled}
+          isPending={busy === "google"}
+          isDisabled={busy !== null}
           onPress={onGoogle}
         >
           <GoogleLogo />
           {t("auth.google")}
         </Button>
-        <Button fullWidth variant="outline" className="h-12 text-base" isDisabled={isDisabled} onPress={open}>
+        <Button
+          fullWidth
+          variant="outline"
+          className="h-12 text-base"
+          isPending={busy === "wallet"}
+          isDisabled={busy !== null}
+          onPress={open}
+        >
           <Wallet aria-hidden="true" />
           {t("auth.wallet")}
         </Button>

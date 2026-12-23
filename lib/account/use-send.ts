@@ -37,15 +37,19 @@ async function save(name: Command, input: Record<string, unknown>) {
   }
 }
 
-/** Reads the account again. A session that is over brings the example account back. */
+const addressOf = (demo: Demo | null) => demo?.wallet?.address;
+
+/**
+ * Reads the account of the session cookie, which alone decides who is signed in. A session that is over
+ * brings the example account back.
+ */
 export async function refresh() {
-  try {
-    const { account } = await request<{ account: Demo }>("GET", "/api/account");
-    if (waiting === 0 && getMember()) setMember(account);
-  } catch (error) {
-    if (error instanceof Refusal && error.code === "signedOut") setMember(null);
-    throw error;
-  }
+  const before = addressOf(getMember());
+  const { account } = await request<{ account: Demo | null }>("GET", "/api/account");
+  // Someone signed in or out while this was asked: the answer is about the past.
+  if (addressOf(getMember()) !== before || waiting > 0) return;
+  setMember(account);
+  if (before && !account) throw new Refusal("signedOut", 401);
 }
 
 /** Gives the function that does an action. It answers true when it is done, and shows why when it is not. */

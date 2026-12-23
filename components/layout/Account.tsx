@@ -2,13 +2,18 @@
 
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import { Avatar, Button, Dropdown, Label, toast } from "@heroui/react";
+import { Dropdown, Label, Spinner, toast } from "@heroui/react";
 import { ChevronDown, LogOut } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { Photo } from "@/components/ui/Photo";
 import { useWallet } from "@/components/wallet/context";
 import { Refusal } from "@/lib/account/check";
 import { MENU } from "@/lib/menu";
 import { PATHS } from "@/lib/routes";
 import { useAccount } from "@/lib/stores/account";
+import { useKnown } from "@/lib/stores/known";
+import { useWaiting } from "@/lib/use-waiting";
+import { AccountSkeleton } from "./AccountSkeleton";
 
 const LINKS = MENU.filter(({ id }) => ["billing", "settings", "help"].includes(id));
 const SIGN_OUT = PATHS.signIn;
@@ -18,6 +23,8 @@ export function Account({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useTranslation();
   const { signOut } = useWallet();
   const { profile } = useAccount();
+  const isKnown = useKnown();
+  const [isLeaving, follow] = useWaiting();
   const go = (href: string) => {
     onNavigate?.();
     router.push(href);
@@ -27,7 +34,7 @@ export function Account({ onNavigate }: { onNavigate?: () => void }) {
       () => go(SIGN_OUT),
       (error) => void toast.danger(t(`errors.${error instanceof Refusal ? error.code : "notSaved"}`)),
     );
-  const initials = profile.name.split(" ").map((word) => word.slice(0, 1));
+  if (!isKnown) return <AccountSkeleton />;
   return (
     <Dropdown>
       <Button
@@ -35,23 +42,18 @@ export function Account({ onNavigate }: { onNavigate?: () => void }) {
         className="h-auto w-full justify-between rounded-lg p-3 text-left font-normal"
       >
         <span className="flex min-w-0 items-center gap-2">
-          <Avatar className="size-10 shrink-0">
-            {profile.photo && <Avatar.Image src={profile.photo} alt="" />}
-            <Avatar.Fallback className="bg-brand-soft font-semibold text-brand-text">
-              {initials.slice(0, 2).join("").toUpperCase()}
-            </Avatar.Fallback>
-          </Avatar>
+          <Photo profile={profile} className="size-10" />
           <span className="flex min-w-0 flex-col text-base">
             <span className="truncate text-foreground">{profile.name}</span>
             <span className="truncate text-sm text-muted">{profile.email}</span>
           </span>
         </span>
-        <ChevronDown aria-hidden="true" />
+        {isLeaving ? <Spinner size="sm" /> : <ChevronDown aria-hidden="true" />}
       </Button>
       <Dropdown.Popover placement="top">
         <Dropdown.Menu
           aria-label={t("common.account")}
-          onAction={(href) => (href === SIGN_OUT ? leave() : go(String(href)))}
+          onAction={(href) => (href === SIGN_OUT ? follow(leave()) : go(String(href)))}
         >
           {LINKS.map(({ id, href, icon: Icon }) => (
             <Dropdown.Item key={href} id={href} textValue={t(`pages.${id}.title`)}>

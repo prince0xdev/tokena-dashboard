@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { Button } from "@heroui/react";
 import { Check } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { Status } from "@/components/ui/Status";
 import { priceOf, type Plan } from "@/data/plans";
 import { useMoney } from "@/lib/currency";

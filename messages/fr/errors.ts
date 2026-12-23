@@ -4,6 +4,8 @@ export const errors = {
   input: "Des informations manquent ou ne sont pas valides. Vérifiez-les et réessayez.",
   amount: "Ce montant n'est pas possible.",
   email: "Cette adresse e-mail n'est pas valide.",
+  phone: "Écrivez le numéro avec l'indicatif du pays, par exemple +229.",
+  photo: "Cette photo ne peut pas être utilisée. Choisissez une image JPEG, PNG ou WebP.",
   missing: "Cet élément n'existe plus. Rechargez la page.",
   lowBalance: "Votre solde est insuffisant.",
   cardFrozen: "La carte est bloquée. Débloquez-la sur la page Carte, puis réessayez.",
