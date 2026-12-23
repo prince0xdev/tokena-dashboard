@@ -22,7 +22,11 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
           status === "connected" && address
             ? { name: embeddedWalletInfo ? "Email wallet" : "Wallet", address }
             : null;
-        change((demo) => (demo.wallet?.address === next?.address ? demo : { ...demo, wallet: next }));
+        change((demo) => {
+          if (demo.wallet?.address === next?.address) return demo;
+          if (next) toast.success("Your wallet is connected");
+          return { ...demo, wallet: next };
+        });
       });
       return modal;
     });
@@ -37,6 +41,8 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   const open = async () => {
     try {
       const modal = await load();
+      // Opened too early, the window never loads its email and Google screens.
+      await modal.ready();
       modal.setThemeMode(resolvedTheme === "dark" ? "dark" : "light");
       await modal.open();
     } catch {
