@@ -19,7 +19,7 @@ A financial dashboard with live crypto prices, built from a Figma design.
 | Reports       | See the balance, the income and the spending over 1, 3 or 6 months                                 |
 | Notifications | Read, filter and delete what happened on the account                                               |
 | Billing       | Change the plan                                                                                    |
-| Invoices      | Create, pay and download invoices                                                                  |
+| Invoices      | Create and pay invoices, download them as PDF                                                      |
 | Help Center   | Search the answers or write to the support                                                         |
 | Settings      | Change the profile, the alerts, the language, the currency and the theme                           |
 

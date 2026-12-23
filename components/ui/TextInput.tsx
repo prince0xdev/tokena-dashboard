@@ -8,11 +8,22 @@ interface Props {
   placeholder?: string;
   optional?: boolean;
   long?: boolean;
+  /** The most characters that the account keeps. */
+  max?: number;
 }
 
-export function TextInput({ label, value, onChange, type = "text", placeholder, optional, long }: Props) {
+export function TextInput({
+  label,
+  value,
+  onChange,
+  type = "text",
+  placeholder,
+  optional,
+  long,
+  max,
+}: Props) {
   return (
-    <TextField fullWidth type={type} value={value} onChange={onChange} isRequired={!optional}>
+    <TextField fullWidth type={type} maxLength={max} value={value} onChange={onChange} isRequired={!optional}>
       <Label>{label}</Label>
       {long ? (
         <TextArea placeholder={placeholder} rows={8} className="text-base md:text-sm" />

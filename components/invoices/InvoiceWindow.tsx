@@ -9,9 +9,9 @@ import { useSend } from "@/lib/account/use-send";
 import { useMoney } from "@/lib/currency";
 import { useDates } from "@/lib/demo/dates";
 import { useSay } from "@/lib/demo/say";
-import { download } from "@/lib/download";
 import { useAccount } from "@/lib/stores/account";
-import { InvoiceStatus, statusOf } from "./columns";
+import { InvoiceStatus } from "./columns";
+import { useInvoicePdf } from "./use-invoice-pdf";
 
 export function InvoiceWindow({ id, onClose }: { id: string | null; onClose: () => void }) {
   const write = useMoney();
@@ -20,6 +20,7 @@ export function InvoiceWindow({ id, onClose }: { id: string | null; onClose: () 
   const { longDate } = useDates();
   const { invoices } = useAccount();
   const send = useSend();
+  const save = useInvoicePdf();
   const [isBusy, setBusy] = useState(false);
   const invoice = invoices.find((other) => other.id === id);
   if (!invoice) return null;
@@ -42,16 +43,10 @@ export function InvoiceWindow({ id, onClose }: { id: string | null; onClose: () 
         t(received ? "invoices.isPaid" : "invoices.clientPaid", { number, client: invoice.client }),
       );
   };
-  const save = () => {
-    const lines = [...facts, [t("invoices.status"), t(`invoices.statuses.${statusOf(invoice).id}`)]].map(
-      ([name, value]) => `${name}: ${value}`,
-    );
-    download(`${invoice.number}.txt`, [t("invoices.file", { number }), "", ...lines].join("\n"));
-  };
 
   const footer = (
     <>
-      <Button variant="outline" onPress={save}>
+      <Button variant="outline" onPress={() => save(invoice)}>
         <Download />
         {t("invoices.download")}
       </Button>

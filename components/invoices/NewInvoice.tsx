@@ -40,12 +40,14 @@ export function NewInvoice({ isOpen, onClose }: { isOpen: boolean; onClose: () =
         label={t("invoices.client")}
         value={client}
         onChange={setClient}
+        max={80}
         placeholder={t("invoices.clientExample")}
       />
       <TextInput
         label={t("invoices.for")}
         value={subject}
         onChange={setSubject}
+        max={120}
         placeholder={t("invoices.subjectExample")}
       />
       <AmountInput onChange={setAmount} />
