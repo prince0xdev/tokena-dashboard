@@ -1,7 +1,7 @@
 import { refuseIf, text } from "@/lib/account/check";
 import { CURRENCIES } from "@/lib/format";
 import { asLang } from "@/lib/i18n/lang";
-import { load, openAccount } from "@/lib/server/accounts";
+import { openAccount, openedAccount } from "@/lib/server/accounts";
 import { isDatabaseReady, transaction, wakeDatabase } from "@/lib/server/db";
 import { route } from "@/lib/server/handle";
 import { nameOf } from "@/lib/server/names";
@@ -25,7 +25,7 @@ export const POST = route(async (input, request) => {
     const { userId, isNew } = await openAccount(db, { address, name, email, lang, currency });
     await endSession(db);
     await startSession(db, userId);
-    return { account: await load(db, userId), isNew };
+    return { account: await openedAccount(db, userId), isNew };
   });
 });
 

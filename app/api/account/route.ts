@@ -1,4 +1,4 @@
-import { load } from "@/lib/server/accounts";
+import { load, openedAccount } from "@/lib/server/accounts";
 import { isDatabaseReady, transaction } from "@/lib/server/db";
 import { creditPaid, waitingDeposits } from "@/lib/server/deposits";
 import { route } from "@/lib/server/handle";
@@ -13,7 +13,8 @@ export const GET = route(async () => {
   const found = await transaction(async (db) => {
     const userId = await userOfSession(db);
     if (!userId) return void (await endSession(db));
-    return { userId, deposits: await waitingDeposits(db, userId), account: await load(db, userId) };
+    const deposits = await waitingDeposits(db, userId);
+    return { userId, deposits, account: await openedAccount(db, userId) };
   });
   if (!found?.deposits.length) return { account: found?.account ?? null };
   await creditPaid(found.userId, found.deposits);

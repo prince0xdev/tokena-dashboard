@@ -4,7 +4,6 @@ import type { Demo } from "@/lib/demo/demo";
 import type { Invoice, Notice, PaymentCard, Ticket, Transaction } from "@/lib/demo/types";
 
 type Row = Record<string, unknown> & { id: string };
-
 /** How the lists of an account are written in their table, and read back. */
 interface Table {
   write: (item: never) => Row;
@@ -57,7 +56,9 @@ export const writeUser = (demo: Demo) => ({
   balance: demo.balance,
   plan: demo.plan.id,
   plan_yearly: demo.plan.yearly,
-  plan_card: demo.plan.cardId,
+  plan_until: demo.plan.until,
+  plan_way: demo.plan.way,
+  plan_renews: demo.plan.renews,
   alerts: demo.alerts,
   two_step: demo.twoStep,
   welcomed: demo.welcomed,
@@ -71,7 +72,13 @@ export const photoAddress = (version: string) => `/api/account/photo?v=${version
 
 export const readUser = (row: UserRow) => ({
   balance: row.balance,
-  plan: { id: row.plan, yearly: row.plan_yearly, cardId: row.plan_card },
+  plan: {
+    id: row.plan,
+    yearly: row.plan_yearly,
+    until: row.plan_until,
+    way: row.plan_way,
+    renews: row.plan_renews,
+  },
   profile: {
     name: row.name,
     email: row.email,

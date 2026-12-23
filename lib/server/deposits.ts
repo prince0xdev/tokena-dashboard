@@ -2,18 +2,25 @@ import "server-only";
 import type { PoolClient } from "pg";
 import { refuseIf } from "@/lib/account/check";
 import { deposited } from "@/lib/demo/actions";
+import { subscribeWithFedapay } from "@/lib/demo/plan";
 import { isFedapayReady, paymentState } from "@/lib/fedapay";
 import { load, save } from "./accounts";
 import { transaction } from "./db";
 
-export const rememberDeposit = (userId: string, id: string, francs: number, dollars: number) =>
+interface Payment {
+  id: string;
+  francs: number;
+  dollars: number;
+  /** Set when the payment is for a plan. */
+  plan?: { id: string; yearly: boolean };
+}
+
+export const rememberDeposit = (userId: string, { id, francs, dollars, plan }: Payment) =>
   transaction((db) =>
-    db.query("insert into deposits (id, user_id, francs, dollars) values ($1, $2, $3, $4)", [
-      id,
-      userId,
-      francs,
-      dollars,
-    ]),
+    db.query(
+      "insert into deposits (id, user_id, francs, dollars, plan, plan_yearly) values ($1, $2, $3, $4, $5, $6)",
+      [id, userId, francs, dollars, plan?.id, plan?.yearly],
+    ),
   );
 
 /** Asks FedaPay about a deposit and adds the money if it is paid. It is never added twice. */
@@ -30,11 +37,14 @@ export async function checkDeposit(userId: string, id: string) {
     const before = await load(db, userId, true);
     const { rows } = await db.query(
       `update deposits set state = $2, credited_at = case when $2 = 'paid' then now() end
-       where id = $1 and credited_at is null returning dollars::float8`,
+       where id = $1 and credited_at is null returning dollars::float8, plan, plan_yearly`,
       [id, state],
     );
     if (state !== "paid" || !rows[0]) return { state, account: before };
-    const account = deposited(before, id, rows[0].dollars);
+    const { dollars, plan, plan_yearly: yearly } = rows[0];
+    const account = plan
+      ? subscribeWithFedapay(before, id, dollars, { id: plan, yearly })
+      : deposited(before, id, dollars);
     await save(db, userId, before, account);
     return { state, account };
   });

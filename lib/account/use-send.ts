@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "@heroui/react";
 import type { Demo } from "@/lib/demo/demo";
+import { renewPlan } from "@/lib/demo/plan";
 import { getMember, getVisitor, setMember, setVisitor } from "@/lib/stores/account";
 import { Refusal } from "./check";
 import { commands, ROUTES, type Command, type Input } from "./commands";
@@ -49,6 +50,7 @@ export async function refresh() {
   // Someone signed in or out while this was asked: the answer is about the past.
   if (addressOf(getMember()) !== before || waiting > 0) return;
   setMember(account);
+  if (!account) setVisitor(renewPlan(getVisitor()));
   if (before && !account) throw new Refusal("signedOut", 401);
 }
 

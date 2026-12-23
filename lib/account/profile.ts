@@ -2,12 +2,12 @@ import { ACCOUNT } from "@/data/account";
 import { DESIGNS, type DesignId } from "@/data/card-designs";
 import { updateCard } from "@/lib/demo/actions";
 import type { Demo } from "@/lib/demo/demo";
-import type { NoticeKind, PaymentCard, Profile } from "@/lib/demo/types";
+import type { NoticeKind, Profile } from "@/lib/demo/types";
 import { CURRENCIES } from "@/lib/format";
 import { LANGS, type Lang } from "@/lib/i18n/lang";
 import { asPhone } from "@/lib/phone";
 import type { Currency } from "@/lib/types";
-import { find, flag, oneOf, refuseIf, text } from "./check";
+import { flag, oneOf, refuseIf, text } from "./check";
 
 export const USES = ["personal", "freelance", "company", "look"] as const;
 export const SIZES = ["1", "10", "100", "more"] as const;
@@ -21,7 +21,6 @@ interface Settings {
   twoStep?: boolean;
   currency?: Currency;
   lang?: Lang;
-  planCard?: PaymentCard["id"];
 }
 
 /** Everything is empty when the questions are skipped. */
@@ -44,13 +43,12 @@ export const profile = {
     return { ...demo, profile: { ...demo.profile, name, email, team, phone } };
   },
 
-  saveSettings(demo: Demo, { alert, on, twoStep, currency, lang, planCard }: Settings): Demo {
+  saveSettings(demo: Demo, { alert, on, twoStep, currency, lang }: Settings): Demo {
     const next = { ...demo };
     if (alert !== undefined) next.alerts = { ...demo.alerts, [oneOf(alert, ALERTS)]: flag(on) };
     if (twoStep !== undefined) next.twoStep = flag(twoStep);
     if (currency !== undefined) next.currency = oneOf(currency, CURRENCIES);
     if (lang !== undefined) next.lang = oneOf(lang, LANGS);
-    if (planCard !== undefined) next.plan = { ...demo.plan, cardId: find(demo.cards, planCard).id };
     return next;
   },
 

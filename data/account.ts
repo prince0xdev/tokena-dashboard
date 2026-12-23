@@ -60,7 +60,7 @@ export const ACCOUNT: Demo = {
   cards: CARDS,
   invoices: INVOICES,
   tickets: [],
-  plan: { id: "plus", yearly: false, cardId: "main" },
+  plan: { id: "plus", yearly: false, until: daysAgo(-18), way: "balance", renews: true },
   profile: { name: "John Doe", email: "johndoe8@gmail.com", phone: "", photo: "/user.webp" },
   alerts: { payments: true, prices: true, news: true, security: true },
   twoStep: false,

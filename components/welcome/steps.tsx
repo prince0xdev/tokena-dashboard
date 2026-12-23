@@ -5,7 +5,7 @@ import { CURRENCIES } from "@/lib/format";
 import type { Currency } from "@/lib/types";
 import type { StepProps } from "./answers";
 import { CardStep } from "./CardStep";
-import { OptionList } from "./OptionList";
+import { OptionList } from "@/components/ui/OptionList";
 
 /** The names of the choices are in messages/. */
 const USES = [

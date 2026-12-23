@@ -17,5 +17,8 @@ export const notices = {
   invoicePaid: { title: "Invoice paid", text: "{{number}} from {{client}} is paid." },
   clientPaid: { title: "Money received", text: "{{client}} paid {{number}}." },
   planChanged: { title: "Plan changed", text: "You are now on the {{plan}} plan." },
+  planExtended: { title: "Plan extended", text: "Your {{plan}} plan is paid for longer." },
+  planStopped: { title: "Plan stopped", text: "You keep {{plan}} until the end of the time you paid." },
+  planEnded: { title: "Plan ended", text: "Your {{plan}} plan is over. You are now on the Free plan." },
   answered: { title: "Support answered", text: 'About "{{subject}}".' },
 };

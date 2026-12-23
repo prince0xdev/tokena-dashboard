@@ -16,7 +16,7 @@ interface Accounts {
 
 /** Change the version when the shape of an account changes: the old copies are then forgotten. */
 export const useAccountStore = create<Accounts>()(
-  persist((): Accounts => ({ visitor: ACCOUNT, member: null }), { name: "tokena:account", version: 1 }),
+  persist((): Accounts => ({ visitor: ACCOUNT, member: null }), { name: "tokena:account", version: 2 }),
 );
 followTabs(useAccountStore);
 

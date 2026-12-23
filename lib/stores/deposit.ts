@@ -2,11 +2,14 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import type { PlanId } from "@/lib/demo/types";
 
 export interface Deposit {
   /** Number of the payment at FedaPay. */
   id: string;
   dollars: number;
+  /** Set when the payment is for a plan. */
+  plan?: { id: PlanId; yearly: boolean };
 }
 
 interface Pending {

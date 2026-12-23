@@ -30,5 +30,11 @@ export const notices = {
   invoicePaid: { title: "Facture payée", text: "La facture {{number}} de {{client}} est payée." },
   clientPaid: { title: "Argent reçu", text: "{{client}} a payé la facture {{number}}." },
   planChanged: { title: "Formule modifiée", text: "Vous avez maintenant la formule {{plan}}." },
+  planExtended: { title: "Formule prolongée", text: "Votre formule {{plan}} est payée plus longtemps." },
+  planStopped: { title: "Formule arrêtée", text: "Vous gardez {{plan}} jusqu'à la fin de la période payée." },
+  planEnded: {
+    title: "Formule terminée",
+    text: "Votre formule {{plan}} est finie. Vous avez maintenant la formule Gratuit.",
+  },
   answered: { title: "Réponse de l'assistance", text: "À propos de « {{subject}} »." },
 } satisfies Messages["notices"];

@@ -33,6 +33,10 @@ export const SKELETONS = {
   ),
   billing: () => (
     <>
+      <Block action>
+        <Line className="h-6 w-56" />
+        <Line className="mt-3 h-4 w-80 max-w-full" />
+      </Block>
       <Filters count={2} />
       <div className="grid gap-6 lg:grid-cols-3">
         {times(3).map((i) => (
@@ -43,9 +47,6 @@ export const SKELETONS = {
           </Block>
         ))}
       </div>
-      <Block>
-        <Line className="h-10 w-full max-w-sm md:h-9" />
-      </Block>
     </>
   ),
   news: () => (

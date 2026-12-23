@@ -126,9 +126,9 @@ The pages never touch the database. They ask the routes in `app/api/`, which che
 | `PATCH /api/account/profile` and `/settings`             | Change the profile, the alerts, the language, the currency |
 | `GET` `PUT` `DELETE /api/account/photo`                  | Read, change or remove the profile photo                   |
 | `POST /api/account/welcome` and `/restart`               | Save the first questions, start again from the example     |
-| `PUT /api/account/plan`                                  | Change the plan                                            |
+| `PUT /api/account/plan`                                  | Pay a plan with the balance, or stop it                    |
 | `POST /api/withdrawals`                                  | Withdraw                                                   |
-| `POST /api/deposits` and `/api/deposits/[id]`            | Start a deposit, check it at FedaPay                       |
+| `POST /api/deposits` and `/api/deposits/[id]`            | Start a deposit or pay a plan, check it at FedaPay         |
 | `PATCH /api/cards/[id]`, `POST /api/cards/[id]/payments` | Change a card, pay with it                                 |
 | `POST /api/invoices` and `/api/invoices/[id]/payment`    | Create an invoice, pay it                                  |
 | `PATCH /api/notices`, `PATCH` `DELETE /api/notices/[id]` | Read and delete notifications                              |
@@ -155,6 +155,8 @@ A change answers with the whole account. A failure answers with a code such as `
 **The cookie alone decides who is signed in.** Each page asks the API who it belongs to when it opens, so the account comes back even in a browser that has lost its own copy. When Reown loses a connection by itself, nobody is signed out.
 
 **A new member completes their profile once.** The name, the email and the phone number are saved, then sent to FedaPay with each deposit, so that its page is already filled. A profile photo is cut to 256 by 256 pixels in the browser, which also removes where it was taken, and only its owner can read it.
+
+**A plan is paid for a month or a year**, with the Tokena balance or with mobile money at FedaPay. With the balance it renews by itself at the end, the first time the account is opened after that date. Mobile money cannot be taken without the person, so each period is paid by hand. Without a payment, or once stopped, the free plan follows. The server decides the price.
 
 **A deposit is checked on the server.** The browser asks for a payment, the visitor pays at FedaPay, then the server asks FedaPay for the real state of the payment. The address of the page is not trusted, and a payment is added once only. The code refuses any key that is not a test key.
 

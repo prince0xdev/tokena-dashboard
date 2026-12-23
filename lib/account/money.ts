@@ -1,7 +1,7 @@
 import { PLANS, priceOf } from "@/data/plans";
 import { notify, record, settleInvoice } from "@/lib/demo/actions";
 import type { Demo } from "@/lib/demo/demo";
-import { changePlan } from "@/lib/demo/plan";
+import { stopPlan, subscribe } from "@/lib/demo/plan";
 import { lastDays, moneyOut } from "@/lib/demo/reports";
 import { PATHS } from "@/lib/routes";
 import { dollars, find, flag, oneOf, refuseIf } from "./check";
@@ -70,12 +70,12 @@ export const money = {
     return settleInvoice(demo, invoice);
   },
 
+  /** Paid with the balance. The free plan stops the one that is paid, at its end. */
   changePlan(demo: Demo, input: { id: string; yearly: boolean }): Demo {
     const plan = find(PLANS, input.id);
     const yearly = flag(input.yearly);
-    const card = find(demo.cards, demo.plan.cardId);
-    refuseIf(card.frozen && plan.price > 0, "cardFrozen");
+    if (plan.price === 0) return stopPlan(demo);
     refuseIf(priceOf(plan, yearly) > demo.balance, "lowBalance");
-    return changePlan(demo, plan, yearly);
+    return subscribe(demo, plan, yearly, "balance");
   },
 };

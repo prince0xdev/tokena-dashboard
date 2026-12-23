@@ -9,10 +9,11 @@ interface Props {
   plan: Plan;
   yearly: boolean;
   isCurrent: boolean;
+  isNext: boolean;
   onChoose: () => void;
 }
 
-export function PlanCard({ plan, yearly, isCurrent, onChoose }: Props) {
+export function PlanCard({ plan, yearly, isCurrent, isNext, onChoose }: Props) {
   const write = useMoney();
   const { t } = useTranslation();
 
@@ -35,8 +36,17 @@ export function PlanCard({ plan, yearly, isCurrent, onChoose }: Props) {
           </li>
         ))}
       </ul>
-      <Button fullWidth variant={isCurrent ? "outline" : "primary"} isDisabled={isCurrent} onPress={onChoose}>
-        {isCurrent ? t("billing.current") : t("billing.choose", { plan: t(`demo.${plan.id}`) })}
+      <Button
+        fullWidth
+        variant={isCurrent ? "outline" : "primary"}
+        isDisabled={isCurrent || isNext}
+        onPress={onChoose}
+      >
+        {isCurrent
+          ? t("billing.current")
+          : isNext
+            ? t("billing.next")
+            : t("billing.choose", { plan: t(`demo.${plan.id}`) })}
       </Button>
     </div>
   );

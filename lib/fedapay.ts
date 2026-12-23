@@ -34,10 +34,18 @@ async function call(path: string, body?: object): Promise<Payment> {
   return answer["v1/transaction"];
 }
 
-/** `francs` is a whole number of CFA francs. The visitor comes back to `returnTo` after the payment. */
-export async function createPayment(francs: number, returnTo: string, customer?: Customer) {
+interface NewPayment {
+  /** A whole number of CFA francs. */
+  francs: number;
+  description: string;
+  /** Where the visitor comes back after the payment. */
+  returnTo: string;
+  customer?: Customer;
+}
+
+export async function createPayment({ francs, description, returnTo, customer }: NewPayment) {
   const payment = {
-    description: "Tokena test deposit",
+    description,
     amount: francs,
     currency: { iso: "XOF" },
     callback_url: returnTo,

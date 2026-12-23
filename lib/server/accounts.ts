@@ -3,6 +3,7 @@ import type { PoolClient } from "pg";
 import { ACCOUNT } from "@/data/account";
 import { Refusal } from "@/lib/account/check";
 import type { Demo } from "@/lib/demo/demo";
+import { renewPlan } from "@/lib/demo/plan";
 import type { Lang } from "@/lib/i18n/lang";
 import type { Currency } from "@/lib/types";
 import { readUser, TABLES, writeUser, type TableName } from "./rows";
@@ -53,6 +54,16 @@ export async function save(db: PoolClient, userId: string, before: Demo | null, 
       [userId, JSON.stringify(changed)],
     );
   }
+}
+
+/** Reads an account when someone opens the site: this is when a plan that is over is renewed or ended. */
+export async function openedAccount(db: PoolClient, userId: string) {
+  const account = await load(db, userId);
+  if (renewPlan(account) === account) return account;
+  const before = await load(db, userId, true);
+  const after = renewPlan(before);
+  if (after !== before) await save(db, userId, before, after);
+  return after;
 }
 
 /** Gives the account of an address. A new one starts with a copy of the example account. */
